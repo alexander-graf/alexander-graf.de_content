@@ -1,0 +1,76 @@
+---
+// Dunkelblauer Seitenkopf mit den drei Strichen aus dem Logo.
+interface Props {
+  title: string;
+  zeile?: string;
+  text?: string;
+}
+const { title, zeile, text } = Astro.props;
+---
+
+<section class="kopf">
+  <svg class="kopf-striche" viewBox="0 0 600 300" aria-hidden="true">
+    <path d="M60 340 L640 -60"></path>
+    <path d="M220 360 L760 -10"></path>
+    <path d="M380 380 L860 50"></path>
+  </svg>
+  <div class="container relative">
+    <h1 class="font-bold">
+      {zeile && <span>{zeile}</span>}
+      {title}
+    </h1>
+    {text && <p>{text}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .kopf {
+    position: relative;
+    overflow: hidden;
+    background: #16155c;
+    color: #fff;
+    padding: clamp(2.75rem, 5vw, 4.5rem) 0;
+  }
+  .kopf-striche {
+    position: absolute;
+    right: -3%;
+    top: 0;
+    height: 100%;
+    fill: none;
+    stroke: #29a3dc;
+    stroke-width: 24;
+    opacity: 0.9;
+  }
+  .kopf-striche path:nth-child(2) {
+    opacity: 0.6;
+  }
+  .kopf-striche path:nth-child(3) {
+    opacity: 0.3;
+  }
+  h1 {
+    color: #fff;
+    font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  h1 span {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: #7fd0f3;
+  }
+  p {
+    margin-top: 1rem;
+    max-width: 52ch;
+    font-size: 1.2rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 1023px) {
+    .kopf-striche {
+      opacity: 0.22;
+    }
+  }
+</style>

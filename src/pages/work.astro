@@ -1,5 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/components/SeitenKopf.astro";
 import { getCollection } from "astro:content";
 import { render } from "astro:content";
 
@@ -26,25 +27,13 @@ function formatWorkDate(input: Date | string) {
 ---
 
 <Base title="Mein Weg" description="Meilensteine — wie aus Neugier eine Leidenschaft wurde.">
-  <section class="section bg-light/30">
+  <SeitenKopf
+    zeile="Mein Weg"
+    title="Alexander Graf"
+    text="Vom ersten DOS-PC bis zu Servern, Netzwerken und Docker: wie aus Neugier ein Beruf wurde."
+  />
+  <section class="section bg-light">
     <div class="container max-w-4xl">
-      <!-- Profile Header -->
-      <div class="bg-white p-8 rounded-2xl border border-border shadow-sm mb-12 flex flex-col md:flex-row items-center md:items-start gap-8">
-        <img 
-          src="/avatar.webp" 
-          alt="Alexander Graf" 
-          class="w-32 h-32 rounded-full object-cover object-top border-4 border-light shadow-md flex-shrink-0"
-        />
-        <div class="text-center md:text-left">
-          <h1 class="h2 mb-2 font-semibold">Alexander Graf</h1>
-          <p class="text-primary font-medium text-lg mb-2">Systemarchitekt · Technik-Enthusiast · INTJ</p>
-          <p class="text-text/60 text-sm mb-4">Lauf a.d. Pegnitz, Deutschland</p>
-          <p class="text-text leading-relaxed text-base max-w-xl">
-            Meilensteine — wie aus Neugier eine Leidenschaft wurde. Hier dokumentiere ich meinen technischen Werdegang, vom ersten DOS-PC bis hin zu modernen Cloud- und Docker-Infrastrukturen.
-          </p>
-        </div>
-      </div>
-
       <!-- Timeline Title -->
       <div class="text-center mb-16">
         <h2 class="h3 font-semibold mb-3">Werdegang & Meilensteine</h2>

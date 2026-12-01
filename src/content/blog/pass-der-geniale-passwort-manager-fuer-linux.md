@@ -172,4 +172,4 @@ Herzlichen Glückwunsch! Du hast nun einen der sichersten, flexibelsten und ress
 
 Probier als nächsten Schritt am besten die Browser-Erweiterung **PassFF** aus – damit lassen sich die Logins im Browser genauso komfortabel ausfüllen wie bei Bitwarden oder 1Password, nur eben komplett unter deiner eigenen Flagge.
 
-Viel Spaß beim Ausprobieren! Wenn du Fragen zur Einrichtung hast, hinterlasse mir gerne einen Kommentar oder schreibe mir über das [Kontaktformular](/kontakt).
+Viel Spaß beim Ausprobieren! Wenn du Fragen zur Einrichtung hast, hinterlasse mir gerne einen Kommentar oder schreibe mir über das [Kontaktformular](/kontakt/).

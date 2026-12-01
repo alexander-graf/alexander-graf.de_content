@@ -7,7 +7,7 @@ tags:
   - Gamification
   - Newsletter
   - Entwicklung
-draft: false
+draft: true
 ---
 
 Wer kennt es nicht? Man besucht eine Website und wird sofort mit einem Popup bombardiert: *„Trage dich jetzt ein und erhalte mein 50-seitiges E-Book gratis!“*

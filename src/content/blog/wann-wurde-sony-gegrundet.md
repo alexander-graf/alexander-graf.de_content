@@ -6,7 +6,7 @@ tags:
   - Allgemein
   - AI
   - KI-Antwort
-draft: false
+draft: true
 ---
 
 Sony wurde am **7. Mai 1946** in Tokyo, Japan, gegründet. Die Gründer, **Masaru Ibuka** und **Akio Morita**, starteten das Unternehmen ursprünglich unter dem Namen **Tokyo Tsushin Kogyo K.K.** (Totsuko), das sich auf die Entwicklung von elektrischen Geräten konzentrierte.

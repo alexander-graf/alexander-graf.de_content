@@ -1,182 +1,283 @@
 ---
-import { Image } from "astro:assets";
 import Base from "@/layouts/Base.astro";
-import Cta from "@/layouts/components/Cta.astro";
 import { markdownify } from "@/lib/utils/textConverter";
 import { getEntry } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-
-import { Swiper, SwiperWrapper, SwiperSlide, SwiperPagination } from "astro-swiper";
-import type { SwiperOptions } from 'swiper/types'
-const swiperOptions: SwiperOptions = {
-  autoplay: {
-    delay: 3000,
-  },
-  pagination: {
-    type: "bullets",
-    el: ".service-carousel .pagination",
-    clickable: true,
-  },
-}
 
 const homepage = (await getEntry(
   "homepage",
   "-index"
 )) as CollectionEntry<"homepage">;
-const { banner, feature, services, workflow, call_to_action } = homepage.data;
+const { banner, sections, offer } = homepage.data;
+
+// Angaben wie im Google-Unternehmensprofil (dort ohne oeffentliche Strasse).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": "https://alexandergraf.de/#business",
+  name: "Alexander Graf IT-Service",
+  url: "https://alexandergraf.de/",
+  telephone: "+49 179 1577763",
+  email: "info@alexander-graf.de",
+  image: "https://alexandergraf.de/images/og-image.png",
+  foundingDate: "2000",
+  founder: { "@type": "Person", name: "Alexander Graf" },
+  address: {
+    "@type": "PostalAddress",
+    postalCode: "91207",
+    addressLocality: "Lauf an der Pegnitz",
+    addressCountry: "DE",
+  },
+  areaServed: ["Lauf an der Pegnitz", "Nürnberger Land", "Nürnberg"],
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "09:00",
+      closes: "19:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: "Saturday",
+      opens: "09:00",
+      closes: "14:00",
+    },
+  ],
+};
+
+// Auszug aus dem Musterbefund, damit man sieht, was man bekommt.
+const befund = [
+  { punkt: "Backup läuft überhaupt", text: "Tägliche Sicherung auf externe Platte ist eingerichtet und aktiv.", stufe: "ok" },
+  { punkt: "Letzter erfolgreicher Lauf", text: "Letzte fehlerfreie Sicherung vor 9 Tagen. Seitdem bricht der Lauf ab, gemeldet wird das niemandem.", stufe: "pruefen" },
+  { punkt: "Rücksicherung getestet", text: "Es wurde nie geprüft, ob sich aus der Sicherung tatsächlich etwas zurückholen lässt.", stufe: "kritisch" },
+  { punkt: "Kopie getrennt vom Netz", text: "Die Sicherungsplatte hängt dauerhaft am Rechner.", stufe: "kritisch" },
+  { punkt: "Passwörter auffindbar", text: "Zugangsdaten liegen teils im Kopf, teils auf einem Notizzettel.", stufe: "pruefen" },
+];
+const stufen: Record<string, string> = {
+  ok: "● In Ordnung",
+  pruefen: "▲ Prüfen",
+  kritisch: "■ Kritisch",
+};
 ---
 
-<Base>
-  <!-- banner -->
-  <section class="section pb-[50px]">
-    <div class="container">
-      <div class="row text-center">
-        <div class="mx-auto lg:col-10">
-          <h1 class="font-primary font-bold">{banner?.title}</h1>
-          {
-            banner?.content && (
-              <p class="mt-4" set:html={markdownify(banner.content)} />
-            )
-          }
-
-          {
-            banner?.button?.enable && (
-              <a class="btn btn-primary mt-4" href={banner.button.link}>
-                {banner.button.label}
-              </a>
-            )
-          }
-
-          {
-            banner?.image && (
-              <Image
-                class="mx-auto mt-12"
-                src={banner?.image}
-                width={750}
-                height={390}
-                alt="banner image"
-              />
-            )
-          }
-        </div>
-      </div>
+<Base jsonLd={jsonLd}>
+  <section class="hero">
+    <svg class="hero-striche" viewBox="0 0 600 600" aria-hidden="true">
+      <path d="M40 620 L640 180" /><path d="M140 680 L700 270" /><path d="M240 740 L760 360" />
+    </svg>
+    <div class="container relative">
+      <h1 class="font-primary font-bold">
+        <span class="hero-zeile">{banner.eyebrow}</span>
+        {banner.title}
+      </h1>
+      <p class="hero-text">{banner.content}</p>
+      <a class="hero-tel" href={banner.button.link}>
+        <span>Rufen Sie an</span>
+        0179 1577763
+      </a>
+      <p class="mt-6 text-white/80">
+        Mo–Fr 9–19 Uhr, Sa 9–14 Uhr, oder
+        <a class="underline" href="/kontakt/">eine Nachricht schreiben</a>
+      </p>
     </div>
   </section>
 
-  <!-- Features -->
+  <section class="section">
+    <div class="container grid items-start gap-12 lg:grid-cols-2">
+      <div>
+        <p class="font-semibold text-primary">{offer.eyebrow}</p>
+        <h2 class="mt-2 font-bold">{offer.title}</h2>
+        <div class="content mt-4" set:html={markdownify(offer.content, true)} />
+        <a class="btn btn-primary mt-8" href={offer.button.link}>
+          {offer.button.label}
+        </a>
+      </div>
+
+      <figure class="befund">
+        <div class="befund-kopf">
+          <span><strong>Alexander Graf</strong> IT-Service</span>
+          <span>IT-Kurzbefund</span>
+        </div>
+        <p class="befund-firma">Musterfirma GmbH</p>
+        <ul>
+          {
+            befund.map((b) => (
+              <li>
+                <div>
+                  <strong>{b.punkt}</strong>
+                  <p>{b.text}</p>
+                </div>
+                <span class={`ampel ampel-${b.stufe}`}>{stufen[b.stufe]}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <figcaption>Auszug aus einem Musterbefund. So sieht Ihr Ergebnis aus.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="section bg-light">
     <div class="container">
-      <div class="text-center">
-        <h2>{markdownify(feature.title)}</h2>
-      </div>
-      <div class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          feature.features.map((item) => (
-            <div class="feature-card rounded-xl bg-white p-5 pb-8 text-center">
-              {item.icon && (
-                <Image
-                  class="mx-auto"
-                  alt={item.icon}
-                  src={item.icon}
-                  width={30}
-                  height={30}
-                />
-              )}
-              <div class="mt-4">
-                <p class="h5" set:html={markdownify(item.name)} />
-                <p class="mt-3">{item.content}</p>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- Services -->
-  {
-    services!.map((service, index) => {
-      const isOdd = index % 2 > 0;
-      return (
-        <section class={`section ${isOdd && "bg-light"}`}>
-          <div class="container">
-            <div class="items-center gap-8 md:grid md:grid-cols-2">
-              <div class={`service-carousel ${!isOdd && "md:order-2"}`}>
-                {service!.images!.length > 1 ? (
-                  <Swiper class=".service-carousel" options={swiperOptions}>
-                    <SwiperWrapper>
-                      {service.images?.map((image) => (
-                        <SwiperSlide>
-                          <Image
-                            class="mx-auto"
-                            src={image}
-                            width={538}
-                            height={328}
-                            alt=""
-                          />
-                        </SwiperSlide>
-                      ))}
-                    </SwiperWrapper>
-                    <SwiperPagination class="pagination" />
-                  </Swiper>
-                ) : (
-                  <Image
-                    class="mx-auto"
-                    src={service!.images![0]}
-                    width={538}
-                    height={328}
-                    alt=""
-                  />
-                )}
-              </div>
-
-              {/* Content */}
-              <div
-                class={`service-content mt-5 md:mt-0 ${!isOdd && "md:order-1"}`}
-              >
-                <h2 class="font-bold leading-[40px]">{service?.title}</h2>
-                <p class="mt-4 mb-2">{service?.content}</p>
-                {service?.button?.enable && (
-                  <a
-                    href={service?.button.link}
-                    class="cta-link inline-flex items-center text-primary"
-                  >
-                    {service?.button.label}
-                    <img
-                      class="ml-1"
-                      src="/images/arrow-right.svg"
-                      width={18}
-                      height={14}
-                      alt="arrow"
-                    />
-                  </a>
-                )}
-              </div>
-            </div>
+      {
+        sections.map((section) => (
+          <div class="abschnitt">
+            <h2 class="font-bold">{section.title}</h2>
+            <div class="content" set:html={markdownify(section.content, true)} />
           </div>
-        </section>
-      );
-    })
-  }
-  <!-- /End service -->
-
-  <!-- Workflow -->
-  <section class="section pb-0">
-    <div class="mb-8 text-center">
-      <h2
-        class="mx-auto max-w-[400px] font-bold leading-[44px]"
-        set:html={workflow?.title}
-      />
-      <p class="mt-3" set:html={workflow?.description} />
+        ))
+      }
     </div>
-    <Image
-      src={workflow!.image}
-      alt="workflow image"
-      width={1920}
-      height={414}
-    />
   </section>
-
-  <!-- Call to Action -->
-  <Cta cta={call_to_action} />
 </Base>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: #16155c;
+    color: #fff;
+    padding: clamp(4rem, 9vw, 8rem) 0;
+  }
+  .hero-striche {
+    position: absolute;
+    right: -4%;
+    bottom: 0;
+    height: 110%;
+    fill: none;
+    stroke: #29a3dc;
+    stroke-width: 34;
+    stroke-linecap: round;
+    opacity: 0.9;
+  }
+  .hero-striche path:nth-child(2) {
+    opacity: 0.6;
+  }
+  .hero-striche path:nth-child(3) {
+    opacity: 0.3;
+  }
+  .hero h1 {
+    color: #fff;
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 6.2vw, 4.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero-zeile {
+    display: block;
+    max-width: none;
+    margin-bottom: 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: #7fd0f3;
+  }
+  .hero-text {
+    margin-top: 1.5rem;
+    max-width: 34ch;
+    font-size: 1.375rem;
+    line-height: 1.5;
+  }
+  .hero-tel {
+    display: inline-block;
+    margin-top: 2.25rem;
+    padding: 1rem 1.75rem;
+    border-radius: 6px;
+    background: #fff;
+    color: #16155c;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .hero-tel:hover {
+    background: #7fd0f3;
+  }
+  .hero-tel span {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .befund {
+    border: 1px solid #d5d8e0;
+    border-top: 6px solid #16155c;
+    background: #fff;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    color: #222;
+  }
+  .befund-kopf {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #222;
+  }
+  .befund-firma {
+    padding: 0.75rem 0 0.25rem;
+    color: #666;
+  }
+  .befund li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e3e5ea;
+  }
+  .befund li p {
+    font-size: 0.925rem;
+    line-height: 1.45;
+    color: #555;
+  }
+  .ampel {
+    flex: none;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ampel-ok {
+    color: #1d6442;
+    background: #e6f2ec;
+  }
+  .ampel-pruefen {
+    color: #805300;
+    background: #fbf2dd;
+  }
+  .ampel-kritisch {
+    color: #b3211c;
+    background: #fdeaea;
+  }
+  .befund figcaption {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: #666;
+  }
+  .abschnitt {
+    display: grid;
+    gap: 1rem 3rem;
+    padding: 2.5rem 0;
+    border-top: 2px solid #16155c;
+  }
+  .abschnitt + .abschnitt {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .abschnitt {
+      grid-template-columns: 2fr 3fr;
+    }
+  }
+  @media (max-width: 899px) {
+    .hero-striche {
+      opacity: 0.25;
+    }
+    .befund li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+  }
+</style>

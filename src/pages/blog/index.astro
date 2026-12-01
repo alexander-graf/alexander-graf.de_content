@@ -1,6 +1,7 @@
 ---
 import config from "@/config/config.json";
 import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/components/SeitenKopf.astro";
 import BlogSearch from "@/components/BlogSearch";
 import { getSinglePage } from "@/lib/contentParser.astro";
 import { sortByDate } from "@/lib/utils/sortFunctions";
@@ -28,17 +29,12 @@ const postsForSearch = sortedPosts.map(post => ({
 ---
 
 <Base title={postIndex?.data.title} description={postIndex?.data.description}>
+  <SeitenKopf
+    title={postIndex?.data.title || "Blog"}
+    text={postIndex?.data.description}
+  />
   <section class="section">
     <div class="container">
-      <div class="text-center mb-8">
-        <h1 class="font-semibold lg:text-[56px] mb-4">
-          {postIndex?.data.title || "Blog"}
-        </h1>
-        <p class="text-text/70 max-w-xl mx-auto">
-          {postIndex?.data.description || "Technische Notizen, Anleitungen und Gedanken zu IT-Systemen."}
-        </p>
-      </div>
-
       <BlogSearch client:load posts={postsForSearch} summaryLength={summary_length} />
     </div>
   </section>

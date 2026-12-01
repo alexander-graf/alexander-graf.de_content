@@ -6,19 +6,19 @@
     },
     {
       "name": "Blog",
-      "url": "/blog"
+      "url": "/blog/"
     },
     {
       "name": "Mein Weg",
-      "url": "/work"
+      "url": "/work/"
     },
     {
       "name": "Häufige Fragen",
-      "url": "/faq"
+      "url": "/faq/"
     },
     {
       "name": "Kontakt",
-      "url": "/kontakt"
+      "url": "/kontakt/"
     }
   ],
   "footer": [
@@ -27,15 +27,15 @@
       "menu": [
         {
           "text": "Mein Weg",
-          "url": "/work"
+          "url": "/work/"
         },
         {
           "text": "Häufige Fragen",
-          "url": "/faq"
+          "url": "/faq/"
         },
         {
           "text": "Kontakt",
-          "url": "/kontakt"
+          "url": "/kontakt/"
         }
       ]
     },
@@ -44,7 +44,7 @@
       "menu": [
         {
           "text": "Blog",
-          "url": "/blog"
+          "url": "/blog/"
         }
       ]
     },
@@ -53,11 +53,11 @@
       "menu": [
         {
           "text": "Impressum",
-          "url": "/impressum"
+          "url": "/impressum/"
         },
         {
           "text": "Datenschutz",
-          "url": "/datenschutz"
+          "url": "/datenschutz/"
         }
       ]
     }

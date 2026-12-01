@@ -27,15 +27,20 @@ export interface Props {
   image?: string;
   noindex?: boolean;
   canonical?: string;
+  jsonLd?: Record<string, unknown>;
 }
 
 // destructure frontmatter
-const { title, meta_title, description, image, noindex, canonical } =
-  Astro.props;
+const { title, meta_title, description, image, noindex, jsonLd } = Astro.props;
+
+// Jede Seite nennt ihre eigene Adresse; Fehlerseiten (noindex) nicht.
+const canonical =
+  Astro.props.canonical ??
+  (noindex ? undefined : new URL(Astro.url.pathname, config.site.base_url).href);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <!-- google tag manager -->
     {
@@ -84,7 +89,7 @@ const { title, meta_title, description, image, noindex, canonical } =
     </title>
 
     <!-- canonical url -->
-    {canonical && <link rel="canonical" href={canonical} item-prop="url" />}
+    {canonical && <link rel="canonical" href={canonical} />}
 
     <!-- noindex robots -->
     {noindex && <meta name="robots" content="noindex,nofollow" />}
@@ -96,6 +101,16 @@ const { title, meta_title, description, image, noindex, canonical } =
         description ? description : config.metadata.meta_description
       )}
     />
+
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd)}
+        />
+      )
+    }
 
     <ClientRouter />
 

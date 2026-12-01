@@ -8,7 +8,7 @@ tags:
   - Automatisiert
   - KI-Antwort
   - Perplexity
-draft: false
+draft: true
 ---
 
 ## Einführung in Golang

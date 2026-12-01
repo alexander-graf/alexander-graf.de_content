@@ -83,7 +83,7 @@ export default function GlobalSearch({ posts: postsProp, pages: pagesProp }: Pro
     if (isOpen) {
       const allTags = posts.flatMap(p => p.tags || []);
       const uniqueTags = [...new Set(allTags)].filter(t => t.toLowerCase() !== 'others');
-      const defaultList = ['Docker', 'Mautic', 'Traefik', 'Newsletter', 'Linux', 'Vhost', 'Gewinde'];
+      const defaultList = ['Linux', 'Passwort', 'Git', 'Claude', 'Typst', 'Bash'];
       const merged = [...new Set([...uniqueTags, ...defaultList])];
       const shuffled = merged.sort(() => 0.5 - Math.random()).slice(0, 5);
       setSuggestions(shuffled);

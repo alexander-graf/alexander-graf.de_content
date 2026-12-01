@@ -6,7 +6,7 @@ tags:
   - Allgemein
   - AI
   - KI-Antwort
-draft: false
+draft: true
 ---
 
 WebSocket ist ein auf dem Transmission Control Protocol (TCP) basierendes Netzwerkprotokoll, das eine **bidirektionale** und **vollduplex** Kommunikation zwischen Webanwendungen und Servern ermöglicht. Im Gegensatz zu herkömmlichen HTTP-Verbindungen, die ein Anfrage-Antwort-Modell verwenden, erlaubt WebSocket eine kontinuierliche Datenübertragung, was besonders für Echtzeitanwendungen von Vorteil ist[1][2][4].

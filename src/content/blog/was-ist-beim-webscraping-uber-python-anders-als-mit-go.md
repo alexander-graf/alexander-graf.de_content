@@ -6,7 +6,7 @@ tags:
   - Allgemein
   - AI
   - KI-Antwort
-draft: false
+draft: true
 ---
 
 Beim Vergleich von Web-Scraping mit Python und Go gibt es mehrere bedeutende Unterschiede, die sich auf die Leistung, Benutzerfreundlichkeit und die verfügbaren Bibliotheken auswirken.

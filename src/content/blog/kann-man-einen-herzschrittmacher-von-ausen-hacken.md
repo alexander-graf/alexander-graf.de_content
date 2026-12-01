@@ -6,7 +6,7 @@ tags:
   - Allgemein
   - AI
   - KI-Antwort
-draft: false
+draft: true
 ---
 
 Herzschrittmacher können theoretisch von außen gehackt werden, was erhebliche Sicherheitsrisiken birgt. Diese Geräte, die drahtlos kommunizieren, sind anfällig für Cyberangriffe, insbesondere wenn Sicherheitslücken in der Software bestehen.

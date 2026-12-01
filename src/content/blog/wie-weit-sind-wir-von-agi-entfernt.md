@@ -7,7 +7,7 @@ tags:
   - AI
   - AGI
   - Technologie
-draft: false
+draft: true
 ---
 
 Die Diskussion über den Fortschritt zur **Artificial General Intelligence (AGI)** ist von unterschiedlichen Meinungen und Prognosen geprägt. Doch wie weit sind wir wirklich von einer künstlichen allgemeinen Intelligenz entfernt? Hier sind die wichtigsten Aspekte.

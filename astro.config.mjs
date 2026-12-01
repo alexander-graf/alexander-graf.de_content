@@ -72,8 +72,11 @@ export default defineConfig({
   fonts: fontsConfig,
   integrations: [
     react(),
-    // /zeichnung ist ein Werkzeug, keine Inhaltsseite — nicht in die Sitemap.
-    sitemap({ filter: (page) => !page.includes("/zeichnung") }),
+    // /zeichnung ist ein Werkzeug, /sion-datenschutz gehoert zu einer App —
+    // beides keine Inhaltsseiten, nicht in die Sitemap.
+    sitemap({
+      filter: (page) => !/\/(zeichnung|sion-datenschutz)\//.test(page),
+    }),
     AutoImport({
       imports: [
         "@/shortcodes/Button",

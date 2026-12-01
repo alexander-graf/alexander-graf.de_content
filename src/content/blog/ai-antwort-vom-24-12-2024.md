@@ -4,7 +4,7 @@ description: "Deine Python-venv ist kaputt? Keine Sorge. Mit diesen bewährten M
 date: 2024-12-24
 tags:
   - Allgemein
-draft: false
+draft: true
 ---
 
 Um eine kaputte virtuelle Umgebung (venv) in einem Python-Projekt zu reparieren, gibt es verschiedene Ansätze, je nach Art des Problems. Hier sind einige bewährte Methoden:

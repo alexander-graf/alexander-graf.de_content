@@ -43,7 +43,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
   useEffect(() => {
     const allTags = posts.flatMap(p => p.data.tags || []);
     const uniqueTags = [...new Set(allTags)].filter(t => t.toLowerCase() !== 'others');
-    const defaultList = ['Docker', 'Mautic', 'Traefik', 'Newsletter', 'Linux', 'Vhost', 'Gewinde'];
+    const defaultList = ['Linux', 'Passwort', 'Git', 'Claude', 'Typst', 'Bash'];
     const merged = [...new Set([...uniqueTags, ...defaultList])];
     const shuffled = merged.sort(() => 0.5 - Math.random()).slice(0, 5);
     setSuggestions(shuffled);
@@ -287,7 +287,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
               )}
 
               <h3 className="h4 font-bold text-text-dark mb-3 hover:text-primary transition-colors">
-                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
               </h3>
 
               <p className="text-text/80 mb-6 leading-relaxed">
@@ -307,7 +307,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
                 </div>
 
                 <a 
-                  href={`/blog/${post.id}`} 
+                  href={`/blog/${post.id}/`} 
                   className="btn btn-primary btn-sm rounded-full text-center"
                 >
                   Weiterlesen

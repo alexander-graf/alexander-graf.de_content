@@ -21,7 +21,7 @@ export const GET: APIRoute = async () => {
     tags: post.data.tags || [],
     body: searchExcerpt(post.body ?? ""),
     type: "blog",
-    url: `/blog/${post.id}`,
+    url: `/blog/${post.id}/`,
   }));
 
   const pages = allPages.filter(visible).map((page) => ({
@@ -31,7 +31,7 @@ export const GET: APIRoute = async () => {
     tags: [],
     body: searchExcerpt(page.body ?? ""),
     type: "page",
-    url: `/${page.id}`,
+    url: `/${page.id}/`,
   }));
 
   return new Response(JSON.stringify({ posts, pages }), {

@@ -6,7 +6,7 @@ tags:
   - Allgemein
   - AI
   - Perplexity
-draft: false
+draft: true
 ---
 
 Das G3-Gewehr, ein Schnellfeuergewehr des deutschen Herstellers Heckler & Koch, wurde 1959 als Standardwaffe der Bundeswehr eingeführt und war bis Ende der 1990er Jahre im Einsatz. Im Dezember 1997 beschloss die Bundeswehr, das G3 durch das G36 zu ersetzen. In den folgenden Jahren wurden viele der älteren G3-Modelle vernichtet, um eine unkontrollierte Verbreitung in Krisenregionen zu verhindern. Dennoch sind in den Depots der Bundeswehr weiterhin mehrere hunderttausend G3-Gewehre vorhanden, die für den Fall der Landesverteidigung gewartet werden[1][2][3].

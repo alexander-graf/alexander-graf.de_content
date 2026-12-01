@@ -8,7 +8,7 @@ tags:
   - Automatisiert
   - KI-Antwort
   - Perplexity
-draft: false
+draft: true
 ---
 
 Um aus einem Go-Projekt eine Android-App zu erstellen, können Sie die folgenden Schritte befolgen, die die Verwendung des **Gomobile**-Tools und die Integration von Go-Code in Android umfassen.

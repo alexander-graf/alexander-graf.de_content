@@ -6,7 +6,7 @@ tags:
   - Allgemein
   - AI
   - KI-Antwort
-draft: false
+draft: true
 ---
 
 Ein **Mol** ist eine grundlegende Einheit in der Chemie, die verwendet wird, um die Menge einer Substanz zu messen. Es ist eine sehr nützliche Größe, weil sie es Chemikern ermöglicht, mit Atomen und Molekülen auf eine praktische Weise zu arbeiten.

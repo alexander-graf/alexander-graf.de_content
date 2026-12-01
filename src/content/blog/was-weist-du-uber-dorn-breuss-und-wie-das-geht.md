@@ -6,7 +6,7 @@ tags:
   - Allgemein
   - AI
   - KI-Antwort
-draft: false
+draft: true
 ---
 
 Die **Dorn-Breuss-Massage** ist eine alternative Heilmethode, die zwei Techniken kombiniert: die **Dorn-Therapie** und die **Breuss-Massage**. Diese Methode zielt darauf ab, Wirbelfehlstellungen zu korrigieren und Blockaden im Rücken zu lösen.

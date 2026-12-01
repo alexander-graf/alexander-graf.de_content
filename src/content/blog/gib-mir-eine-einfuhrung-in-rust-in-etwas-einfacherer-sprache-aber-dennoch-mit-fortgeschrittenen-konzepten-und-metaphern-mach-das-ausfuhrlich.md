@@ -8,7 +8,7 @@ tags:
   - Automatisiert
   - KI-Antwort
   - Perplexity
-draft: false
+draft: true
 ---
 
 Rust ist eine moderne, systemnahe Programmiersprache, die für ihre **hohe Leistung**, **Zuverlässigkeit** und **Produktivität** bekannt ist. Sie wurde ursprünglich von Graydon Hoare bei Mozilla entwickelt und erstmals 2010 vorgestellt. Rust hat sich schnell zu einer beliebten Wahl für Entwickler entwickelt, die sichere und effiziente Software erstellen möchten. In dieser Einführung werden wir grundlegende und fortgeschrittene Konzepte von Rust in einer verständlichen Sprache erläutern.

@@ -48,6 +48,7 @@ Diese Daten werden nicht mit anderen Datenquellen zusammengeführt. Die Erfassun
 
 #### Kontaktformular
 Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben aus dem Anfrageformular inklusive der von Ihnen dort angegebenen Kontaktdaten zwecks Bearbeitung der Anfrage und für den Fall von Anschlussfragen bei uns gespeichert. Diese Daten geben wir nicht ohne Ihre Einwilligung weiter.  
+Das Formular wird von der Software Ratatosk auf unserem eigenen Server (https://ratatosk.alexandergraf.de) bereitgestellt. Gespeichert werden Ihre Angaben, der Zeitpunkt der Übermittlung und Ihrer Zustimmung sowie Ihre IP-Adresse und der Browsertyp. Zum Schutz vor Spam ist Cloudflare Turnstile eingebunden; dabei werden technische Daten wie Ihre IP-Adresse an Cloudflare übertragen. Die E-Mail, die uns über Ihre Anfrage benachrichtigt, wird über Amazon SES (Region Frankfurt) versendet.  
 Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO, sofern Ihre Anfrage mit der Erfüllung eines Vertrags zusammenhängt oder zur Durchführung vorvertraglicher Maßnahmen erforderlich ist. In allen übrigen Fällen beruht die Verarbeitung auf unserem berechtigten Interesse an der effektiven Bearbeitung der an uns gerichteten Anfragen (Art. 6 Abs. 1 lit. f DSGVO) oder auf Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) falls diese abgefragt wurde.
 
 ---
@@ -67,7 +68,7 @@ Wir bereiten den Einsatz des Webanalysedienstes Matomo auf unserer Website vor. 
 
 #### Ratatosk (Newsletter & Formular-Tracking)
 Wir nutzen auf dieser Website die Formular- und Newsletter-Management-Software Ratatosk. Ratatosk ist eine Open-Source-Lösung, die wir selbst auf unserem eigenen Server hosten (https://ratatosk.alexandergraf.de).
-* **Einwilligung:** Die Erfassung, Speicherung und Auswertung der Daten (z. B. aufgerufene Seiten, Klicks oder Formularübermittlungen) erfolgt ausschließlich, wenn Sie uns über den Cookie-Banner Ihre aktive Einwilligung erteilt haben (Art. 6 Abs. 1 lit. a DSGVO).
+* **Einwilligung:** Die Erfassung, Speicherung und Auswertung der Daten (z. B. aufgerufene Seiten und Klicks) erfolgt ausschließlich, wenn Sie uns über den Cookie-Banner Ihre aktive Einwilligung erteilt haben (Art. 6 Abs. 1 lit. a DSGVO).
 * **Zweck:** Ratatosk hilft uns, Formular-Interaktionen und Besucheraktivitäten zu analysieren, um Newsletter-Anmeldungen zu verwalten und Spam (z. B. über Cloudflare Turnstile) abzuwehren.
 * **Widerruf:** Sie können Ihre Einwilligung jederzeit für die Zukunft widerrufen, indem Sie unten links auf das **Zahnrad-Symbol** klicken und die Cookie-Einstellungen ändern.
 

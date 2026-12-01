@@ -4,7 +4,7 @@ description: "Viele iso auf einem Stick, Betriebssysteme ausprobieren"
 date: 2022-03-10
 tags:
   - Allgemein
-draft: false
+draft: true
 ---
 
 

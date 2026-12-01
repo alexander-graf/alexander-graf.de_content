@@ -1,9 +1,9 @@
 {
   "site": {
-    "title": "Alexander Graf · Privater Blog",
+    "title": "Alexander Graf · IT-Service in Lauf a. d. Pegnitz",
     "base_url": "https://alexandergraf.de",
     "base_path": "/",
-    "trailing_slash": false,
+    "trailing_slash": true,
     "favicon": "/favicon.ico",
     "logo": "/images/logo.png",
     "logo_width": "200",
@@ -19,19 +19,19 @@
   "nav_button": {
     "enable": true,
     "label": "Kontakt",
-    "link": "/kontakt"
+    "link": "/kontakt/"
   },
 
   "params": {
     "contact_form_action": "#",
-    "footer_content": "Privater Blog und persönliche Vorstellung eines Technik-Enthusiasten aus Lauf a.d. Pegnitz.",
+    "footer_content": "IT-Service für kleine Betriebe und Privatleute in Lauf a. d. Pegnitz und im Nürnberger Land. Telefon: [0179 1577763](tel:+491791577763)",
     "copyright": "© 2026 Alexander Graf."
   },
 
   "metadata": {
     "meta_author": "Alexander Graf",
     "meta_image": "/images/og-image.png",
-    "meta_description": "Privater Blog und persönliche Vorstellung eines Technik-Enthusiasten aus Lauf a.d. Pegnitz. Mein Notizbuch – technisch, manchmal quer, immer ehrlich."
+    "meta_description": "IT-Betreuung für kleine Betriebe im Nürnberger Land, seit 2000: Fernwartung in Minuten, Server, Netzwerk, Datensicherung. Auch PC-Hilfe für Privatleute. 0179 1577763"
   },
   "google_tag_manager": {
     "enable": false,

@@ -6,7 +6,7 @@ tags:
   - Satire
   - Kaffee
   - Humor
-draft: false
+draft: true
 ---
 
 **Ein Manifest der Bohnenbefreiungsfront (BBF)**

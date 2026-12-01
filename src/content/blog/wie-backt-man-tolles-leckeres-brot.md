@@ -8,7 +8,7 @@ tags:
   - Automatisiert
   - KI-Antwort
   - Perplexity
-draft: false
+draft: true
 ---
 
 Um leckeres Brot zu backen, gibt es verschiedene Methoden und Rezepte, die einfach zu befolgen sind. Hier sind zwei beliebte Ansätze:

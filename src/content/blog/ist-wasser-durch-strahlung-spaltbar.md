@@ -4,7 +4,7 @@ description: "Die Vorstellung, Wasser durch einfache Strahlung oder bestimmte Fr
 date: 2026-03-28
 tags:
   - Allgemein
-draft: false
+draft: true
 ---
 
 

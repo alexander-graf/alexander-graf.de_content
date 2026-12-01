@@ -5,7 +5,7 @@ date: 2024-12-24
 tags:
   - Allgemein
   - Geschichte
-draft: false
+draft: true
 ---
 
 Die **Konquistadoren** waren spanische Eroberer, die im 16. Jahrhundert eine entscheidende Rolle bei der Kolonisierung großer Teile Amerikas spielten. Sie sind besonders bekannt für ihre militärischen Expeditionen, die zur Eroberung der Azteken und Inkas führten.
