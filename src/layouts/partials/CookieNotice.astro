@@ -15,7 +15,7 @@
     <h3 class="font-black text-xl tracking-tight text-gray-900">Datenschutz</h3>
   </div>
   <p class="text-sm text-gray-500 font-medium leading-relaxed mb-6">
-    Wir setzen Marketing- und Tracking-Cookies (Matomo, Mautic & Ratatosk) ein — nur mit Ihrer Zustimmung. Weitere Details in unserer <a href="/datenschutz/" class="text-primary hover:underline font-bold">Datenschutzerklärung</a>.
+    Wir setzen Marketing- und Tracking-Cookies (Matomo & Ratatosk) ein — nur mit Ihrer Zustimmung. Weitere Details in unserer <a href="/datenschutz/" class="text-primary hover:underline font-bold">Datenschutzerklärung</a>.
   </p>
   
   <div class="mb-6 p-3 bg-gray-50 rounded-xl text-xs font-semibold text-gray-600 flex justify-between items-center">
@@ -56,18 +56,6 @@
   function initTracking(all) {
     if (!all) return;
     
-    // Mautic Tracking
-    if (!window.MauticTrackingObject) {
-      (function(w,d,t,u,n,a,m){w['MauticTrackingObject']=n;
-        w[n]=w[n]||function(){(w[n].q=w[n].q||[]).push(arguments)},a=d.createElement(t),
-        m=d.getElementsByTagName(t)[0];a.async=1;a.src=u;m.parentNode.insertBefore(a,m)
-      })(window,document,'script','https://mautic.alexandergraf.de/mtc.js','mt');
-    }
-    
-    if (window.mt) {
-      window.mt('send', 'pageview');
-    }
-
     // Ratatosk Tracking
     if (!window.RatatoskTrackingObject) {
       window.RatatoskTrackingObject = true;

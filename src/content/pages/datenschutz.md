@@ -55,12 +55,6 @@ Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSG
 
 ### 3. Analyse-Tools und Tracking
 
-#### Mautic (Marketing Automation)
-Wir nutzen auf dieser Website die Marketing-Automation-Software Mautic. Mautic ist eine Open-Source-Lösung, die wir selbst auf unserem eigenen Server hosten (https://mautic.alexandergraf.de). Es findet keine Weitergabe von Daten an Server von Dritten statt.
-* **Einwilligung:** Die Erfassung und Auswertung der Daten erfolgt ausschließlich, wenn Sie uns über den Cookie-Banner Ihre aktive Einwilligung erteilt haben (Art. 6 Abs. 1 lit. a DSGVO).
-* **Zweck:** Mautic hilft uns, die Nutzung unserer Website zu verstehen, das Informationsangebot zu optimieren und Ihnen personalisierte Inhalte bereitzustellen. Hierbei werden Daten wie besuchte Seiten, Verweildauer und Interaktionen erfasst.
-* **Widerruf:** Sie können Ihre Einwilligung jederzeit für die Zukunft widerrufen, indem Sie unten links auf das **Zahnrad-Symbol** klicken und die Cookie-Einstellungen ändern.
-
 #### Matomo (Webanalyse - in Vorbereitung)
 Wir bereiten den Einsatz des Webanalysedienstes Matomo auf unserer Website vor. Auch Matomo ist eine Open-Source-Software, die wir selbst auf unserem eigenen Server hosten werden (https://matomo.alexandergraf.de). 
 * **Einwilligung:** Sobald aktiv, werden Analyse-Cookies von Matomo erst nach Ihrer ausdrücklichen Einwilligung gesetzt (Art. 6 Abs. 1 lit. a DSGVO).
