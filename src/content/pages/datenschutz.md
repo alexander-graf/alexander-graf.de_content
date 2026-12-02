@@ -55,10 +55,11 @@ Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSG
 
 ### 3. Analyse-Tools und Tracking
 
-#### Matomo (Webanalyse - in Vorbereitung)
-Wir bereiten den Einsatz des Webanalysedienstes Matomo auf unserer Website vor. Auch Matomo ist eine Open-Source-Software, die wir selbst auf unserem eigenen Server hosten werden (https://matomo.alexandergraf.de). 
-* **Einwilligung:** Sobald aktiv, werden Analyse-Cookies von Matomo erst nach Ihrer ausdrücklichen Einwilligung gesetzt (Art. 6 Abs. 1 lit. a DSGVO).
-* **Widerruf:** Auch hierfür können Sie die Einstellungen jederzeit über das **Zahnrad-Symbol** unten links anpassen.
+#### Matomo (Webanalyse)
+Wir nutzen auf dieser Website den Webanalysedienst Matomo. Matomo ist eine Open-Source-Software, die wir selbst auf unserem eigenen Server hosten (https://matomo.alexandergraf.de). Es findet keine Weitergabe von Daten an Server von Dritten statt.
+* **Einwilligung:** Matomo wird erst geladen und setzt erst Cookies, wenn Sie über den Cookie-Banner Ihre ausdrückliche Einwilligung erteilt haben (Art. 6 Abs. 1 lit. a DSGVO).
+* **Zweck:** Matomo zeigt uns, welche Seiten aufgerufen werden und wie Besucher sich auf der Website bewegen, damit wir das Angebot verbessern können. Erfasst werden dabei unter anderem besuchte Seiten, Verweildauer, Herkunftsseite, Browser und Gerätetyp.
+* **Widerruf:** Sie können Ihre Einwilligung jederzeit für die Zukunft widerrufen, indem Sie unten links auf das **Zahnrad-Symbol** klicken und die Cookie-Einstellungen ändern.
 
 #### Ratatosk (Newsletter & Formular-Tracking)
 Wir nutzen auf dieser Website die Formular- und Newsletter-Management-Software Ratatosk. Ratatosk ist eine Open-Source-Lösung, die wir selbst auf unserem eigenen Server hosten (https://ratatosk.alexandergraf.de).
