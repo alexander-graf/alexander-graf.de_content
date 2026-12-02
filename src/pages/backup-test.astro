@@ -1,0 +1,180 @@
+---
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/components/SeitenKopf.astro";
+
+const title = "Läuft Ihr Backup wirklich? Der Selbsttest für Betriebe";
+const description =
+  "Zehn Fragen zum Ankreuzen, eine Seite, mit Ampel-Auswertung: Prüfen Sie in zehn Minuten, ob Ihre Datensicherung im Ernstfall trägt. Kostenlos als PDF.";
+
+const bereiche = [
+  {
+    titel: "Läuft die Sicherung überhaupt?",
+    beispiel:
+      "Können Sie heute in zwei Minuten nachsehen, wann die letzte fehlerfreie Sicherung lief?",
+  },
+  {
+    titel: "Kommen Sie wieder an Ihre Daten?",
+    beispiel:
+      "Wurde in den letzten zwölf Monaten tatsächlich etwas aus der Sicherung zurückgeholt, und hat es geklappt?",
+  },
+  {
+    titel: "Übersteht die Sicherung den Ernstfall?",
+    beispiel:
+      "Gibt es eine Kopie, die nicht ständig am Rechner oder im Netz hängt?",
+  },
+];
+---
+
+<Base title={title} description={description}>
+  <SeitenKopf
+    zeile="Selbsttest für Betriebe, kostenlos als PDF"
+    title="Läuft Ihr Backup wirklich?"
+    text="Zehn Fragen, eine Seite, zum Ausdrucken und Ankreuzen. Am Ende steht eine Ampel, und Sie wissen, ob Sie sich im Ernstfall auf Ihre Sicherung verlassen können."
+  />
+
+  <section class="section">
+    <div class="container grid items-start gap-12 lg:grid-cols-5">
+      <div class="lg:col-span-3">
+        <h2 class="font-bold">Eine Sicherung, die läuft, ist noch keine, die hilft</h2>
+        <div class="content mt-4">
+          <p>
+            In fast jedem Betrieb gibt es eine Datensicherung. Ob sie im Ernstfall trägt,
+            weiß meistens niemand so genau. Die Platte hängt dauerhaft am Rechner und wird
+            von einem Verschlüsselungstrojaner gleich mit erwischt. Der letzte fehlerfreie
+            Lauf ist Wochen her, gemeldet hat das niemand. Oder es wurde nie ausprobiert,
+            ob sich aus der Sicherung überhaupt etwas zurückholen lässt.
+          </p>
+          <p>
+            Der Selbsttest fragt genau diese Punkte ab, ohne Fachbegriffe. Sie brauchen
+            dafür etwa zehn Minuten und keine Technikkenntnisse. Gedacht ist er für
+            Inhaber und Geschäftsführer von Betrieben mit etwa drei bis dreißig
+            Arbeitsplätzen.
+          </p>
+        </div>
+
+        <h3 class="mt-10 font-bold">Die drei Teile des Tests</h3>
+        <ol class="bereiche">
+          {
+            bereiche.map((b) => (
+              <li>
+                <strong>{b.titel}</strong>
+                <p>Zum Beispiel: {b.beispiel}</p>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h3 class="mt-10 font-bold">Die Auswertung</h3>
+        <ul class="ampeln">
+          <li><span class="ampel ampel-ok">● Grün</span> Ihre Sicherung ist gut aufgestellt.</li>
+          <li><span class="ampel ampel-pruefen">▲ Gelb</span> Die Sicherung läuft, hat aber Lücken.</li>
+          <li><span class="ampel ampel-kritisch">■ Rot</span> Im Ernstfall ist offen, ob Sie Ihre Daten zurückbekommen.</li>
+        </ul>
+        <div class="content mt-6">
+          <p>
+            Steht bei Ihnen Gelb oder Rot, rufen Sie mich an. Im kostenlosen
+            20-Minuten-IT-Check sehen wir uns Ihre Sicherung gemeinsam am Bildschirm an,
+            per Telefon und Bildschirmfreigabe, unverbindlich:
+            <a href="tel:+491791577763"><strong>0179 1577763</strong></a>.
+          </p>
+        </div>
+      </div>
+
+      <aside class="anfordern lg:col-span-2">
+        <h2 class="font-bold">Selbsttest anfordern</h2>
+        <p class="mt-3">
+          Tragen Sie sich in meinen Newsletter ein und bestätigen Sie die E-Mail, die
+          danach in Ihrem Postfach liegt. Direkt im Anschluss bekommen Sie den Link zum
+          PDF.
+        </p>
+        <p class="mt-3 leise">
+          Der Newsletter kommt selten und bringt praktische Tipps rund um die IT im Büro.
+          Abmelden können Sie sich mit einem Klick in jeder E-Mail.
+        </p>
+        <div class="mt-4 flex justify-center">
+          <iframe
+            title="Newsletter-Anmeldung"
+            src="https://ratatosk.alexandergraf.de/f/8040a9f7-ed7e-4ed0-83d1-22efed2cac34"
+            style="width:100%;max-width:460px;height:600px;border:0"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .bereiche {
+    margin-top: 1rem;
+    counter-reset: bereich;
+  }
+  .bereiche li {
+    counter-increment: bereich;
+    position: relative;
+    padding: 1rem 0 1rem 3rem;
+    border-top: 1px solid #e3e5ea;
+  }
+  .bereiche li::before {
+    content: counter(bereich, upper-alpha);
+    position: absolute;
+    left: 0;
+    top: 1rem;
+    width: 2rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #16155c;
+  }
+  .bereiche p {
+    margin-top: 0.25rem;
+    color: #555;
+  }
+  .ampeln {
+    margin-top: 1rem;
+  }
+  .ampeln li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+  .ampel {
+    flex: none;
+    min-width: 5.5rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ampel-ok {
+    color: #1d6442;
+    background: #e6f2ec;
+  }
+  .ampel-pruefen {
+    color: #805300;
+    background: #fbf2dd;
+  }
+  .ampel-kritisch {
+    color: #b3211c;
+    background: #fdeaea;
+  }
+  .anfordern {
+    border: 1px solid #d5d8e0;
+    border-top: 6px solid #16155c;
+    background: #fff;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .leise {
+    font-size: 0.95rem;
+    color: #666;
+  }
+  @media (min-width: 1024px) {
+    .anfordern {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+</style>
