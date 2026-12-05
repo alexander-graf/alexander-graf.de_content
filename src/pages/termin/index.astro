@@ -82,7 +82,7 @@ const description =
             </label>
           </div>
 
-          <div id="turnstile" class="mt-6"></div>
+          <div id="turnstile-feld" class="mt-6"></div>
           <p id="meldung" class="hinweis mt-6" role="alert" hidden></p>
           <button type="submit" class="btn btn-primary mt-6" id="absenden">Termin verbindlich buchen</button>
         </form>
@@ -324,7 +324,7 @@ const description =
   function zeigeTurnstile() {
     if (!turnstileKey || turnstileId !== undefined) return;
     const los = () => {
-      turnstileId = (window as any).turnstile.render("#turnstile", { sitekey: turnstileKey, language: "de" });
+      turnstileId = (window as any).turnstile.render("#turnstile-feld", { sitekey: turnstileKey, language: "de" });
     };
     if ((window as any).turnstile) return los();
     const s = document.createElement("script");
