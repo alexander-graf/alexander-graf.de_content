@@ -48,6 +48,45 @@ services:
       - "traefik.http.routers.alex-zeichnung-sync.middlewares=alex-zeichnung-sync-strip"
       - "traefik.http.services.alex-zeichnung-sync.loadbalancer.server.port=80"
 
+  # Terminbuchung fuer /termin/: Traefik schneidet /buchung-api ab. Quelle und
+  # Einrichtung: buchung/README.md. Geheimnisse nur in .env auf dem Server.
+  buchung:
+    build:
+      context: ./buchung
+      additional_contexts:
+        inhalt: ./src/content
+    container_name: alexander-graf-buchung
+    restart: unless-stopped
+    environment:
+      - BASIS_URL=https://${DOMAIN}
+      - KALENDER=${BUCHUNG_KALENDER:-google}
+      - GOOGLE_DIENSTKONTO_B64=${BUCHUNG_GOOGLE_DIENSTKONTO_B64}
+      - KALENDER_BUCHUNGEN=${BUCHUNG_KALENDER_BUCHUNGEN}
+      - KALENDER_BELEGT=${BUCHUNG_KALENDER_BELEGT}
+      - TURNSTILE_SITEKEY=${BUCHUNG_TURNSTILE_SITEKEY}
+      - TURNSTILE_SECRET=${BUCHUNG_TURNSTILE_SECRET}
+      - MAIL_ABSENDER=${BUCHUNG_MAIL_ABSENDER:-info@alexander-graf.de}
+      - MAIL_AN_ALEX=${BUCHUNG_MAIL_AN:-info@alexander-graf.de}
+      - AWS_REGION=${BUCHUNG_AWS_REGION}
+      - AWS_ACCESS_KEY_ID=${BUCHUNG_AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${BUCHUNG_AWS_SECRET_ACCESS_KEY}
+      - TELEGRAM_TOKEN=${BUCHUNG_TELEGRAM_TOKEN}
+      - TELEGRAM_CHAT_ID=${BUCHUNG_TELEGRAM_CHAT_ID}
+    volumes:
+      - buchung-daten:/daten
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.alex-buchung.rule=(Host(`${DOMAIN}`) || Host(`alexander-graf.de`)) && PathPrefix(`/buchung-api/`)"
+      - "traefik.http.routers.alex-buchung.priority=1000"
+      - "traefik.http.routers.alex-buchung.entrypoints=websecure"
+      - "traefik.http.routers.alex-buchung.tls.certresolver=myresolver"
+      - "traefik.http.middlewares.alex-buchung-strip.stripprefix.prefixes=/buchung-api"
+      - "traefik.http.routers.alex-buchung.middlewares=alex-buchung-strip"
+      - "traefik.http.services.alex-buchung.loadbalancer.server.port=8788"
+
   # IT-Tools und draw.io: fertige Images, je eine eigene Subdomain (Wildcard-DNS
   # zeigt schon hierher). Unterpfade gehen nicht, beide laden von /assets bzw. /.
   it-tools:
@@ -97,6 +136,9 @@ services:
       - "traefik.http.routers.alex-cms-auth.tls.certresolver=myresolver"
       - "traefik.http.routers.alex-cms-auth.middlewares=alex-redirect"
       - "traefik.http.services.alex-cms-auth.loadbalancer.server.port=3000"
+
+volumes:
+  buchung-daten:
 
 networks:
   proxy:

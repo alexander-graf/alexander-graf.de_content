@@ -71,10 +71,16 @@ const stufen: Record<string, string> = {
         {banner.title}
       </h1>
       <p class="hero-text">{banner.content}</p>
-      <a class="hero-tel" href={banner.button.link}>
-        <span>Rufen Sie an</span>
-        0179 1577763
-      </a>
+      <div class="hero-wege">
+        <a class="hero-tel" href={banner.button.link}>
+          <span>Rufen Sie an</span>
+          0179 1577763
+        </a>
+        <a class="hero-termin" href="/termin/">
+          <span>oder Termin online buchen</span>
+          Erstgespräch, 20 Min.
+        </a>
+      </div>
       <p class="mt-6 text-white/80">
         Mo–Fr 9–19 Uhr, Sa 9–14 Uhr, oder
         <a class="underline" href="/kontakt/">eine Nachricht schreiben</a>
@@ -195,9 +201,35 @@ const stufen: Record<string, string> = {
     font-size: 1.375rem;
     line-height: 1.5;
   }
+  .hero-wege {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: 2.25rem;
+  }
+  .hero-termin {
+    display: inline-block;
+    padding: 1rem 1.5rem;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    color: #fff;
+    font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    align-content: center;
+  }
+  .hero-termin:hover {
+    border-color: #7fd0f3;
+    color: #7fd0f3;
+  }
+  .hero-termin span {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
   .hero-tel {
     display: inline-block;
-    margin-top: 2.25rem;
     padding: 1rem 1.75rem;
     border-radius: 6px;
     background: #fff;

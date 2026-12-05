@@ -51,6 +51,16 @@ Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben a
 Das Formular wird von der Software Ratatosk auf unserem eigenen Server (https://ratatosk.alexandergraf.de) bereitgestellt. Gespeichert werden Ihre Angaben, der Zeitpunkt der Übermittlung und Ihrer Zustimmung sowie Ihre IP-Adresse und der Browsertyp. Zum Schutz vor Spam ist Cloudflare Turnstile eingebunden; dabei werden technische Daten wie Ihre IP-Adresse an Cloudflare übertragen. Die E-Mail, die uns über Ihre Anfrage benachrichtigt, wird über Amazon SES (Region Frankfurt) versendet.  
 Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO, sofern Ihre Anfrage mit der Erfüllung eines Vertrags zusammenhängt oder zur Durchführung vorvertraglicher Maßnahmen erforderlich ist. In allen übrigen Fällen beruht die Verarbeitung auf unserem berechtigten Interesse an der effektiven Bearbeitung der an uns gerichteten Anfragen (Art. 6 Abs. 1 lit. f DSGVO) oder auf Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) falls diese abgefragt wurde.
 
+#### Online-Terminbuchung
+Auf der Seite /termin/ können Sie ein Gespräch buchen. Dafür geben Sie Ihren Namen, Ihre Telefonnummer, Ihre E-Mail-Adresse, Ihr Anliegen und freiwillig Ihre Firma an. Wir verwenden diese Angaben nur, um den Termin durchzuführen, Ihnen die Bestätigung zu schicken und Sie zur vereinbarten Zeit anzurufen. Sie werden nicht für den Newsletter oder für Werbung verwendet.
+* **Speicherung:** Die Buchung wird auf unserem eigenen Server gespeichert und dort 30 Tage nach dem Termin automatisch gelöscht.
+* **Kalender:** Der Termin wird mit diesen Angaben in unseren Kalender bei Google eingetragen (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Google verarbeitet die Daten als Auftragsverarbeiter; eine Übermittlung in die USA ist dabei nicht ausgeschlossen und erfolgt auf Grundlage des EU-US Data Privacy Framework, nach dem Google zertifiziert ist.
+* **E-Mail:** Die Bestätigung und die Benachrichtigung an uns werden über Amazon SES (Amazon Web Services EMEA SARL, Region Frankfurt) versendet.
+* **Spamschutz:** Zum Schutz vor automatisierten Buchungen ist Cloudflare Turnstile eingebunden; dabei werden technische Daten wie Ihre IP-Adresse an Cloudflare übertragen.
+* **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage).
+
+Einen gebuchten Termin können Sie über den Link in der Bestätigungsmail absagen; die Daten werden dann ebenfalls nach 30 Tagen gelöscht.
+
 ---
 
 ### 3. Analyse-Tools und Tracking

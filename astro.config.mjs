@@ -66,6 +66,11 @@ export default defineConfig({
           ws: true,
           rewrite: (p) => p.replace(/^\/zeichnung-sync/, ""),
         },
+        // Buchung lokal: npm start in buchung/ (Port 8788), siehe buchung/README.md
+        "/buchung-api": {
+          target: "http://localhost:8788",
+          rewrite: (p) => p.replace(/^\/buchung-api/, ""),
+        },
       },
     },
   },
@@ -75,7 +80,7 @@ export default defineConfig({
     // /zeichnung ist ein Werkzeug, /sion-datenschutz gehoert zu einer App —
     // beides keine Inhaltsseiten, nicht in die Sitemap.
     sitemap({
-      filter: (page) => !/\/(zeichnung|sion-datenschutz)\//.test(page),
+      filter: (page) => !/\/(zeichnung|sion-datenschutz|termin\/absagen)\//.test(page),
     }),
     AutoImport({
       imports: [

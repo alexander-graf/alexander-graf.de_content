@@ -65,3 +65,58 @@ collections:
       - { label: "Von", name: "dateStart", widget: "datetime" }
       - { label: "Bis", name: "dateEnd", widget: "string" }
       - { label: "Inhalt", name: "body", widget: "markdown" }
+
+  # Terminbuchung /termin/: Zeiten und Regeln. Speichern = Deploy, der Buchungs-
+  # Container liest die Datei beim Bauen ein (buchung/README.md).
+  - name: "einstellungen"
+    label: "Einstellungen"
+    files:
+      - name: "buchung"
+        label: "Terminbuchung"
+        file: "src/content/buchung.json"
+        format: "json"
+        fields:
+          - label: "Termintypen"
+            name: "termintypen"
+            widget: "list"
+            fields:
+              - { label: "Kennung (nicht ändern)", name: "id", widget: "string" }
+              - { label: "Name auf der Website", name: "name", widget: "string" }
+              - { label: "Titel im Kalender", name: "titel_kalender", widget: "string" }
+              - { label: "Dauer (Minuten)", name: "dauer", widget: "number", value_type: "int" }
+              - { label: "Beschreibung", name: "beschreibung", widget: "text" }
+          - label: "Zeitfenster"
+            name: "zeiten"
+            widget: "list"
+            summary: "{{fields.tag}}: {{fields.von}}–{{fields.bis}}"
+            fields:
+              - label: "Wochentag"
+                name: "tag"
+                widget: "select"
+                options:
+                  - { label: "Montag", value: 1 }
+                  - { label: "Dienstag", value: 2 }
+                  - { label: "Mittwoch", value: 3 }
+                  - { label: "Donnerstag", value: 4 }
+                  - { label: "Freitag", value: 5 }
+                  - { label: "Samstag", value: 6 }
+                  - { label: "Sonntag", value: 7 }
+              - { label: "Von (HH:MM)", name: "von", widget: "string", pattern: ['^\d\d:\d\d$', "Format 10:00"] }
+              - { label: "Bis (HH:MM)", name: "bis", widget: "string", pattern: ['^\d\d:\d\d$', "Format 17:00"] }
+          - label: "Regeln"
+            name: "regeln"
+            widget: "object"
+            fields:
+              - { label: "Raster (Minuten zwischen Beginnzeiten)", name: "raster_minuten", widget: "number", value_type: "int" }
+              - { label: "Puffer vor und nach Terminen (Minuten)", name: "puffer_minuten", widget: "number", value_type: "int" }
+              - { label: "Frühestens (Stunden ab jetzt)", name: "frueheste_stunden", widget: "number", value_type: "int" }
+              - { label: "Höchstens (Wochen voraus)", name: "max_wochen", widget: "number", value_type: "int" }
+              - { label: "Höchstens Termine pro Tag", name: "max_pro_tag", widget: "number", value_type: "int" }
+              - { label: "Online absagen bis (Stunden vorher)", name: "absage_bis_stunden", widget: "number", value_type: "int" }
+              - { label: "Daten löschen nach (Tagen nach dem Termin)", name: "loeschen_nach_tagen", widget: "number", value_type: "int" }
+          - label: "Feiertage"
+            name: "feiertage"
+            widget: "object"
+            fields:
+              - { label: "Bayerische Feiertage, die NICHT sperren (z. B. mariae_himmelfahrt)", name: "ohne", widget: "list", required: false }
+              - { label: "Zusätzlich gesperrt, jedes Jahr (MM-TT)", name: "zusaetzlich_gesperrt", widget: "list", required: false }

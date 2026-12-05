@@ -1,0 +1,399 @@
+---
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/components/SeitenKopf.astro";
+
+const title = "Termin für ein kostenloses Erstgespräch";
+const description =
+  "Buchen Sie online ein kostenloses Erstgespräch über 20 Minuten. Ich rufe Sie zur gewählten Zeit an, unverbindlich.";
+---
+
+<Base title={title} description={description}>
+  <SeitenKopf
+    zeile="20 Minuten am Telefon, kostenlos"
+    title="Erstgespräch vereinbaren"
+    text="Suchen Sie sich eine Zeit aus. Ich rufe Sie dann unter Ihrer Nummer an, und wir besprechen, wo es bei Ihrer IT hakt."
+  />
+
+  <section class="section">
+    <div class="container grid items-start gap-12 lg:grid-cols-5">
+      <div class="lg:col-span-3" id="buchung">
+        <p id="vorschau" class="hinweis mb-8" hidden>
+          Vorschau: Diese Buchung landet in einem Testkalender, nicht bei Alexander Graf.
+        </p>
+
+        <div id="laden" class="text-text/70">Freie Zeiten werden geladen …</div>
+        <div id="fehler-laden" class="hinweis" hidden>
+          Die freien Zeiten lassen sich gerade nicht abrufen. Rufen Sie mich bitte an:
+          <a href="tel:+491791577763"><strong>0179 1577763</strong></a>.
+        </div>
+        <div id="nichts-frei" class="hinweis" hidden>
+          In den nächsten Wochen ist online leider nichts mehr frei. Rufen Sie mich
+          gerne direkt an: <a href="tel:+491791577763"><strong>0179 1577763</strong></a>.
+        </div>
+
+        <div id="auswahl" hidden>
+          <h2 class="h4 font-bold">1. Tag wählen</h2>
+          <div id="tage" class="knoepfe mt-4" role="group" aria-label="Tag"></div>
+
+          <div id="block-zeiten" hidden>
+            <h2 class="h4 mt-10 font-bold">2. Uhrzeit wählen</h2>
+            <div id="zeiten" class="knoepfe mt-4" role="group" aria-label="Uhrzeit"></div>
+          </div>
+        </div>
+
+        <form id="formular" class="mt-10" hidden novalidate>
+          <h2 class="h4 font-bold">3. Ihre Angaben</h2>
+          <p class="mt-2">Ihr Termin: <strong id="gewaehlt"></strong></p>
+
+          <div class="felder mt-6">
+            <label>
+              <span>Name *</span>
+              <input name="name" required maxlength="100" autocomplete="name" />
+            </label>
+            <label>
+              <span>Firma <em>(optional)</em></span>
+              <input name="firma" maxlength="120" autocomplete="organization" />
+            </label>
+            <label>
+              <span>Telefon *</span>
+              <input name="telefon" type="tel" required maxlength="40" autocomplete="tel" />
+              <small>Unter dieser Nummer rufe ich Sie an.</small>
+            </label>
+            <label>
+              <span>E-Mail *</span>
+              <input name="email" type="email" required maxlength="200" autocomplete="email" />
+              <small>Dorthin kommt die Bestätigung mit dem Termin für Ihren Kalender.</small>
+            </label>
+            <label class="breit">
+              <span>Worum geht's? *</span>
+              <textarea name="anliegen" required maxlength="2000" rows="4"
+                placeholder="z. B. „Unsere Datensicherung meldet seit Wochen Fehler“ oder „Wir brauchen neue Rechner und wissen nicht, welche“"></textarea>
+            </label>
+            <!-- Honigtopf: bleibt bei Menschen leer -->
+            <label class="honig" aria-hidden="true">
+              Webseite <input name="webseite" tabindex="-1" autocomplete="off" />
+            </label>
+            <label class="haken breit">
+              <input name="datenschutz" type="checkbox" required />
+              <span>
+                Ich habe die <a href="/datenschutz/" target="_blank">Datenschutzerklärung</a> gelesen.
+                Meine Angaben werden nur für diesen Termin verwendet. *
+              </span>
+            </label>
+          </div>
+
+          <div id="turnstile" class="mt-6"></div>
+          <p id="meldung" class="hinweis mt-6" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary mt-6" id="absenden">Termin verbindlich buchen</button>
+        </form>
+
+        <div id="fertig" class="erfolg" hidden>
+          <h2 class="h4 font-bold">Ihr Termin steht</h2>
+          <p class="mt-3">
+            <strong id="fertig-wann"></strong><br />
+            Ich rufe Sie zu dieser Zeit an.
+          </p>
+          <p class="mt-3" id="fertig-mail">
+            Die Bestätigung mit dem Termin für Ihren Kalender ist unterwegs an Ihre E-Mail-Adresse.
+            Darin steht auch ein Link, falls Sie absagen müssen.
+          </p>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-2 seitenblock">
+        <h2 class="h5 font-bold">So läuft das Gespräch</h2>
+        <div class="content mt-3">
+          <p>
+            Ich rufe Sie pünktlich an. Sie erzählen, was Sie beschäftigt, ich frage nach
+            und sage Ihnen ehrlich, ob und wie ich helfen kann.
+          </p>
+          <p>
+            Das Gespräch ist kostenlos und verpflichtet Sie zu nichts. Vorbereiten müssen
+            Sie nichts.
+          </p>
+          <p>
+            Lieber gleich sprechen? Rufen Sie an:
+            <a href="tel:+491791577763"><strong>0179 1577763</strong></a>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .knoepfe :global(button) {
+    min-width: 6.5rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #c9ccd6;
+    border-radius: 6px;
+    background: #fff;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .knoepfe :global(button small) {
+    display: block;
+    color: #666;
+  }
+  .knoepfe :global(button:hover) {
+    border-color: #16155c;
+  }
+  .knoepfe :global(button[aria-pressed="true"]) {
+    background: #16155c;
+    border-color: #16155c;
+    color: #fff;
+  }
+  .knoepfe :global(button[aria-pressed="true"] small) {
+    color: #d8d9f0;
+  }
+  .felder {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .felder {
+      grid-template-columns: 1fr 1fr;
+    }
+    .felder .breit {
+      grid-column: 1 / -1;
+    }
+  }
+  .felder label > span {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+  .felder em {
+    font-weight: 400;
+    font-style: normal;
+    color: #666;
+  }
+  .felder input:not([type="checkbox"]),
+  .felder textarea {
+    width: 100%;
+    border: 1px solid #c9ccd6;
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+  }
+  .felder small {
+    display: block;
+    margin-top: 0.25rem;
+    color: #666;
+  }
+  .haken {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .haken input {
+    margin-top: 0.3rem;
+  }
+  .haken span {
+    font-weight: 400 !important;
+  }
+  .honig {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .hinweis {
+    padding: 0.9rem 1.1rem;
+    border-left: 4px solid #c58b00;
+    background: #fff8e6;
+  }
+  .erfolg {
+    padding: 1.5rem;
+    border-left: 4px solid #2e7d32;
+    background: #eef7ee;
+  }
+  .seitenblock {
+    padding: 1.5rem;
+    border: 1px solid #e3e5ea;
+    border-radius: 12px;
+    background: #f7f8fa;
+  }
+</style>
+
+<script>
+  const API = "/buchung-api";
+  const TYP = "erstgespraech";
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const tagFmt = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" });
+  const langFmt = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" });
+  const uhrFmt = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+  const schluesselFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }); // JJJJ-MM-TT
+
+  let gewaehlt: number | null = null;
+  let turnstileKey = "";
+  let turnstileId: string | undefined;
+
+  function knopf(text: string, klein?: string): HTMLButtonElement {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.textContent = text;
+    if (klein) {
+      const s = document.createElement("small");
+      s.textContent = klein;
+      b.append(s);
+    }
+    return b;
+  }
+
+  function druecken(gruppe: HTMLElement, b: HTMLButtonElement) {
+    gruppe.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+  }
+
+  async function ladeZeiten() {
+    $("laden").hidden = false;
+    $("auswahl").hidden = true;
+    $("formular").hidden = true;
+    gewaehlt = null;
+    let j: any;
+    try {
+      j = await (await fetch(`${API}/zeiten/?typ=${TYP}`)).json();
+      if (!j.ok) throw new Error(j.meldung);
+    } catch {
+      $("laden").hidden = true;
+      $("fehler-laden").hidden = false;
+      return;
+    }
+    $("laden").hidden = true;
+    $("vorschau").hidden = !j.vorschau;
+    turnstileKey = j.turnstile || "";
+    if (!j.zeiten.length) {
+      $("nichts-frei").hidden = false;
+      return;
+    }
+
+    const proTag = new Map<string, number[]>();
+    for (const t of j.zeiten as number[]) {
+      const k = schluesselFmt.format(new Date(t * 1000));
+      proTag.set(k, [...(proTag.get(k) ?? []), t]);
+    }
+    const tage = $("tage");
+    tage.replaceChildren();
+    $("block-zeiten").hidden = true;
+    for (const [, zeiten] of proTag) {
+      const [wt, datum] = tagFmt.format(new Date(zeiten[0] * 1000)).split(", ");
+      const b = knopf(wt.replace(".", ""), datum);
+      b.addEventListener("click", () => {
+        druecken(tage, b);
+        zeigeZeiten(zeiten);
+      });
+      tage.append(b);
+    }
+    $("auswahl").hidden = false;
+  }
+
+  function zeigeZeiten(zeiten: number[]) {
+    const box = $("zeiten");
+    box.replaceChildren();
+    for (const t of zeiten) {
+      const b = knopf(uhrFmt.format(new Date(t * 1000)) + " Uhr");
+      b.addEventListener("click", () => {
+        druecken(box, b);
+        waehle(t);
+      });
+      box.append(b);
+    }
+    $("block-zeiten").hidden = false;
+    $("formular").hidden = true;
+    gewaehlt = null;
+  }
+
+  function waehle(t: number) {
+    gewaehlt = t;
+    const d = new Date(t * 1000);
+    $("gewaehlt").textContent = `${langFmt.format(d)}, ${uhrFmt.format(d)} Uhr`;
+    $("formular").hidden = false;
+    $("meldung").hidden = true;
+    zeigeTurnstile();
+    $("formular").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function zeigeTurnstile() {
+    if (!turnstileKey || turnstileId !== undefined) return;
+    const los = () => {
+      turnstileId = (window as any).turnstile.render("#turnstile", { sitekey: turnstileKey, language: "de" });
+    };
+    if ((window as any).turnstile) return los();
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    s.async = true;
+    s.onload = los;
+    document.head.append(s);
+  }
+
+  function melde(text: string) {
+    const m = $("meldung");
+    m.textContent = text;
+    m.hidden = false;
+  }
+
+  $<HTMLFormElement>("formular").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.currentTarget as HTMLFormElement;
+    const w = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value.trim();
+    if (gewaehlt === null) return melde("Bitte wählen Sie zuerst Tag und Uhrzeit.");
+    if (!w("name") || !w("telefon") || !w("email") || !w("anliegen")) return melde("Bitte füllen Sie alle Felder mit * aus.");
+    if (!(f.elements.namedItem("datenschutz") as HTMLInputElement).checked) return melde("Bitte setzen Sie das Häkchen bei der Datenschutzerklärung.");
+
+    const knopf = $<HTMLButtonElement>("absenden");
+    knopf.disabled = true;
+    knopf.textContent = "Wird gebucht …";
+    $("meldung").hidden = true;
+    try {
+      const r = await fetch(`${API}/buchen/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          typ: TYP,
+          beginn: gewaehlt,
+          name: w("name"),
+          firma: w("firma"),
+          telefon: w("telefon"),
+          email: w("email"),
+          anliegen: (f.elements.namedItem("anliegen") as HTMLTextAreaElement).value,
+          webseite: w("webseite"),
+          datenschutz: true,
+          turnstile: turnstileKey ? (window as any).turnstile?.getResponse(turnstileId) ?? "" : "",
+        }),
+      });
+      const j = await r.json();
+      if (!j.ok) {
+        melde(j.meldung || "Das hat leider nicht geklappt.");
+        if (turnstileId !== undefined) (window as any).turnstile?.reset(turnstileId);
+        if (j.neu_laden) await ladeZeiten();
+        return;
+      }
+      const d = new Date(gewaehlt * 1000);
+      $("fertig-wann").textContent = `${langFmt.format(d)}, ${uhrFmt.format(d)} Uhr`;
+      if (j.mail === false) {
+        $("fertig-mail").textContent = "Die Bestätigungsmail ließ sich gerade nicht verschicken. Der Termin steht trotzdem; ich melde mich vorher bei Ihnen.";
+      }
+      $("auswahl").hidden = true;
+      f.hidden = true;
+      $("fertig").hidden = false;
+      $("fertig").scrollIntoView({ behavior: "smooth", block: "start" });
+      // Matomo (nur nach Einwilligung geladen): Ereignis ohne Personendaten
+      (window as any)._paq?.push(["trackEvent", "Termin", "gebucht", TYP]);
+    } catch {
+      melde("Die Verbindung hat nicht geklappt. Bitte versuchen Sie es noch einmal oder rufen Sie mich an: 0179 1577763.");
+    } finally {
+      knopf.disabled = false;
+      knopf.textContent = "Termin verbindlich buchen";
+    }
+  });
+
+  ladeZeiten();
+</script>

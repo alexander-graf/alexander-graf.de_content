@@ -1,0 +1,95 @@
+---
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/components/SeitenKopf.astro";
+// Ziel des Links in der Bestätigungsmail. Abgesagt wird erst nach einem Klick auf
+// den Knopf: Virenscanner, die Links in Mails vorab öffnen, lösen so nichts aus.
+---
+
+<Base title="Termin absagen" noindex>
+  <SeitenKopf title="Termin absagen" />
+  <section class="section">
+    <div class="container max-w-2xl">
+      <p id="laden">Einen Moment …</p>
+      <div id="termin" hidden>
+        <p>Ihr Termin:</p>
+        <p class="mt-2"><strong id="wann"></strong></p>
+        <p class="mt-6" id="frage">Möchten Sie diesen Termin absagen?</p>
+        <button id="absagen" class="btn btn-primary mt-4" type="button" hidden>Ja, Termin absagen</button>
+      </div>
+      <p id="meldung" class="hinweis mt-6" role="alert" hidden></p>
+      <p class="mt-10">
+        Fragen? Rufen Sie mich an: <a href="tel:+491791577763"><strong>0179 1577763</strong></a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hinweis {
+    padding: 0.9rem 1.1rem;
+    border-left: 4px solid #16155c;
+    background: #f3f4f8;
+  }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const t = new URLSearchParams(location.search).get("t") ?? "";
+
+  function melde(text: string) {
+    $("meldung").textContent = text;
+    $("meldung").hidden = false;
+  }
+
+  async function los() {
+    let j: any;
+    try {
+      j = await (await fetch(`/buchung-api/details/?t=${encodeURIComponent(t)}`)).json();
+    } catch {
+      j = { ok: false, meldung: "Die Verbindung hat nicht geklappt. Bitte laden Sie die Seite neu." };
+    }
+    $("laden").hidden = true;
+    if (!j.ok) return melde(j.meldung);
+    $("wann").textContent = `${j.termin}, ${j.datum}, ${j.uhrzeit}`;
+    $("termin").hidden = false;
+    if (j.status === "abgesagt") {
+      $("frage").hidden = true;
+      return melde("Dieser Termin ist bereits abgesagt.");
+    }
+    if (j.vorbei) {
+      $("frage").hidden = true;
+      return melde("Dieser Termin liegt schon in der Vergangenheit.");
+    }
+    if (!j.absagbar) {
+      $("frage").hidden = true;
+      return melde(`Online absagen geht nur bis ${j.absage_bis_stunden} Stunden vor dem Termin. Bitte rufen Sie mich kurz an.`);
+    }
+    $("absagen").hidden = false;
+  }
+
+  $("absagen").addEventListener("click", async () => {
+    const b = $("absagen") as HTMLButtonElement;
+    b.disabled = true;
+    try {
+      const j = await (
+        await fetch("/buchung-api/absagen/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ t }),
+        })
+      ).json();
+      if (!j.ok) {
+        b.disabled = false;
+        return melde(j.meldung);
+      }
+      b.hidden = true;
+      $("frage").hidden = true;
+      melde("Der Termin ist abgesagt. Sie bekommen dazu noch eine kurze Mail. Einen neuen Termin können Sie jederzeit unter alexandergraf.de/termin/ buchen.");
+    } catch {
+      b.disabled = false;
+      melde("Die Verbindung hat nicht geklappt. Bitte versuchen Sie es noch einmal.");
+    }
+  });
+
+  los();
+</script>

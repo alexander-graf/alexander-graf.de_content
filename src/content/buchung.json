@@ -1,0 +1,32 @@
+{
+  "termintypen": [
+    {
+      "id": "erstgespraech",
+      "name": "Kostenloses Erstgespräch",
+      "titel_kalender": "Erstgespräch",
+      "dauer": 20,
+      "beschreibung": "20 Minuten am Telefon. Ich rufe Sie zur gewählten Zeit unter Ihrer Nummer an."
+    }
+  ],
+  "zeiten": [
+    { "tag": 2, "von": "10:00", "bis": "12:00" },
+    { "tag": 2, "von": "14:00", "bis": "17:00" },
+    { "tag": 3, "von": "10:00", "bis": "12:00" },
+    { "tag": 3, "von": "14:00", "bis": "17:00" },
+    { "tag": 4, "von": "10:00", "bis": "12:00" },
+    { "tag": 4, "von": "14:00", "bis": "17:00" }
+  ],
+  "regeln": {
+    "raster_minuten": 30,
+    "puffer_minuten": 15,
+    "frueheste_stunden": 24,
+    "max_wochen": 4,
+    "max_pro_tag": 3,
+    "absage_bis_stunden": 2,
+    "loeschen_nach_tagen": 30
+  },
+  "feiertage": {
+    "ohne": [],
+    "zusaetzlich_gesperrt": ["12-24", "12-31"]
+  }
+}

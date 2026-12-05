@@ -1,0 +1,16 @@
+{
+  "name": "alexandergraf-buchung",
+  "private": true,
+  "type": "module",
+  "description": "Terminbuchung für alexandergraf.de/termin/ (Google Kalender, SQLite, SES)",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.700.0"
+  }
+}
