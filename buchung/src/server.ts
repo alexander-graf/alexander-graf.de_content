@@ -9,6 +9,7 @@
 //   POST /absagen                    { t }
 //   GET  /details?a=…                Termin zum Absage-Link für Alex (mit Kundendaten)
 //   POST /absagen-alex               { a, grund }   ohne Frist, Grund geht an den Kunden
+//   …/portal/*                       Portal für Alex, siehe portal.ts
 //   GET  /gesund
 
 import "./zeitzone.ts";
@@ -17,35 +18,9 @@ import { konfig, daten, termintyp, vorschau } from "./konfig.ts";
 import { db, token, telefonNorm, buchungNach, buchungNachAlex, aufraeumen, GEBUCHT, ABGESAGT, type Buchung } from "./db.ts";
 import { kalender } from "./kalender.ts";
 import { freieZeiten, vergessen } from "./zeiten.ts";
-import { mailBestaetigung, mailAbsageKunde, mailAusfallKunde, meldeAlex, datumLang, uhrzeit } from "./mail.ts";
-
-class Fehler extends Error {
-  mehr: Record<string, unknown>;
-  constructor(meldung: string, mehr: Record<string, unknown> = {}) {
-    super(meldung);
-    this.mehr = mehr;
-  }
-}
-
-const jetzt = () => Math.floor(Date.now() / 1000);
-
-// Nur eine Buchung oder Absage gleichzeitig, sonst bekämen zwei Menschen dieselbe Zeit.
-let kette: Promise<unknown> = Promise.resolve();
-function nacheinander<T>(f: () => Promise<T>): Promise<T> {
-  const p = kette.then(f, f);
-  kette = p.catch(() => {});
-  return p;
-}
-
-// Einfache Bremse je IP: höchstens 10 Buchungsversuche pro Stunde.
-const versuche = new Map<string, number[]>();
-function bremse(ip: string): void {
-  const t = Date.now();
-  const liste = (versuche.get(ip) ?? []).filter((x) => t - x < 3600_000);
-  if (liste.length >= 10) throw new Fehler("Zu viele Versuche. Bitte rufen Sie mich einfach an: 0179 1577763.");
-  liste.push(t);
-  versuche.set(ip, liste);
-}
+import { mailBestaetigung, mailAbsageKunde, meldeAlex, datumLang, uhrzeit } from "./mail.ts";
+import { Fehler, jetzt, nacheinander, bremse, text } from "./werkzeug.ts";
+import { portal, absageDurchAlex, portalAufraeumen } from "./portal.ts";
 
 async function turnstileGueltig(antwort: string, ip: string): Promise<boolean> {
   if (!konfig.turnstileSecret) return vorschau(); // lokal ohne Schlüssel erlaubt
@@ -60,12 +35,6 @@ async function turnstileGueltig(antwort: string, ip: string): Promise<boolean> {
     console.error("Turnstile nicht erreichbar:", e);
     return false;
   }
-}
-
-function text(v: unknown, max: number, mehrzeilig = false): string {
-  let s = String(v ?? "").trim();
-  if (!mehrzeilig) s = s.replace(/[\r\n]+/g, " ");
-  return s.slice(0, max);
 }
 
 // --- Aktionen ----------------------------------------------------------------
@@ -100,7 +69,7 @@ async function buchen(e: Record<string, unknown>, ip: string) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Fehler("Die E-Mail-Adresse sieht nicht richtig aus. Bitte prüfen Sie sie noch einmal.");
   if (!anliegen) throw new Fehler("Bitte schreiben Sie kurz, worum es geht.");
   if (e.datenschutz !== true) throw new Fehler("Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben.");
-  bremse(ip);
+  bremse(ip, "buchen", 10, "Zu viele Versuche. Bitte rufen Sie mich einfach an: 0179 1577763.");
   if (!(await turnstileGueltig(text(e.turnstile, 4000), ip))) {
     throw new Fehler("Die Sicherheitsprüfung hat nicht geklappt. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.");
   }
@@ -209,20 +178,10 @@ function detailsAlex(a: string) {
   };
 }
 
-function absagenAlex(e: Record<string, unknown>) {
-  return nacheinander(async () => {
-    const b = buchungNachAlex(text(e.a, 40));
-    if (!b) throw new Fehler("Diesen Link kenne ich nicht (mehr).");
-    if (b.status === ABGESAGT) return { status: ABGESAGT, schon: true };
-    if (b.beginn <= jetzt()) throw new Fehler("Der Termin hat schon angefangen oder ist vorbei.");
-    const grund = text(e.grund, 1000, true);
-    if (b.kalender_id) await kalender.loeschen(b.kalender_id);
-    db.prepare("UPDATE buchungen SET status = ?, abgesagt = ?, grund = ? WHERE id = ?").run(ABGESAGT, jetzt(), grund, b.id);
-    vergessen();
-    const mail = await mailAusfallKunde(b, grund);
-    await meldeAlex({ ...b, grund }, "abgesagt_alex");
-    return { status: ABGESAGT, mail };
-  });
+async function absagenAlex(e: Record<string, unknown>) {
+  const b = buchungNachAlex(text(e.a, 40));
+  if (!b) throw new Fehler("Diesen Link kenne ich nicht (mehr).");
+  return absageDurchAlex(b, e.grund);
 }
 
 // --- HTTP --------------------------------------------------------------------
@@ -241,11 +200,12 @@ async function lies(req: IncomingMessage): Promise<Record<string, unknown>> {
   }
 }
 
-function antworte(res: ServerResponse, status: number, inhalt: Record<string, unknown>) {
+function antworte(res: ServerResponse, status: number, inhalt: Record<string, unknown>, cookie?: string) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex",
+    ...(cookie ? { "Set-Cookie": cookie } : {}),
   });
   res.end(JSON.stringify(inhalt));
 }
@@ -256,6 +216,11 @@ const server = createServer(async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",")[0].trim();
   const post = req.method === "POST";
   try {
+    if (pfad.startsWith("/portal/")) {
+      const p = await portal(pfad, post, req, () => lies(req), ip);
+      if (!p) return antworte(res, 404, { ok: false, meldung: "Unbekannte Adresse." });
+      return antworte(res, 200, { ok: true, ...p.ergebnis }, p.cookie);
+    }
     let ergebnis: Record<string, unknown>;
     if (pfad === "/gesund") ergebnis = {};
     else if (pfad === "/zeiten" && !post) ergebnis = await zeiten(url);
@@ -266,7 +231,7 @@ const server = createServer(async (req, res) => {
     else return antworte(res, 404, { ok: false, meldung: "Unbekannte Adresse." });
     antworte(res, 200, { ok: true, ...ergebnis });
   } catch (e) {
-    if (e instanceof Fehler) return antworte(res, 400, { ok: false, meldung: e.message, ...e.mehr });
+    if (e instanceof Fehler) return antworte(res, e.status, { ok: false, meldung: e.message, ...e.mehr });
     console.error(`${req.method} ${pfad}:`, e);
     antworte(res, 500, {
       ok: false,
@@ -282,6 +247,7 @@ server.listen(konfig.port, () => {
 function putzen() {
   const n = aufraeumen(daten().regeln.loeschen_nach_tagen);
   if (n) console.log(`${n} alte Buchung(en) gelöscht`);
+  portalAufraeumen();
 }
 putzen();
 setInterval(putzen, 3600_000).unref();

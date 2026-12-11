@@ -80,7 +80,7 @@ export default defineConfig({
     // /zeichnung ist ein Werkzeug, /sion-datenschutz gehoert zu einer App —
     // beides keine Inhaltsseiten, nicht in die Sitemap.
     sitemap({
-      filter: (page) => !/\/(zeichnung|sion-datenschutz|termin\/absagen)\//.test(page),
+      filter: (page) => !/\/(zeichnung|sion-datenschutz|termin\/absagen|portal)\//.test(page),
     }),
     AutoImport({
       imports: [

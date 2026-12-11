@@ -1,5 +1,5 @@
-// SQLite (node:sqlite, ohne Zusatzpaket). Eine Tabelle: die Buchungen.
-// Zeilen werden <loeschen_nach_tagen> nach dem Termin gelöscht (aufraeumen()).
+// SQLite (node:sqlite, ohne Zusatzpaket). Die Buchungen, dazu Passkeys und Sitzungen
+// fürs Portal. Buchungen werden <loeschen_nach_tagen> nach dem Termin gelöscht (aufraeumen()).
 
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
@@ -37,6 +37,7 @@ export const db = new DatabaseSync(konfig.datenbank);
 db.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA busy_timeout = 5000;
+  PRAGMA foreign_keys = ON;
   CREATE TABLE IF NOT EXISTS buchungen (
     id INTEGER PRIMARY KEY,
     token TEXT NOT NULL UNIQUE,      -- steht im Absage-Link des Kunden
@@ -59,6 +60,22 @@ db.exec(`
     grund TEXT                       -- warum Alex abgesagt hat (ging an den Kunden)
   );
   CREATE INDEX IF NOT EXISTS buchungen_zeit ON buchungen (status, beginn);
+  -- Portal (/portal/): Passkeys und angemeldete Geräte. Bleiben beim Aufräumen stehen.
+  CREATE TABLE IF NOT EXISTS passkeys (
+    id INTEGER PRIMARY KEY,
+    credential TEXT NOT NULL UNIQUE, -- Credential-ID, base64url
+    schluessel TEXT NOT NULL,        -- öffentlicher Schlüssel, PEM
+    zaehler INTEGER NOT NULL DEFAULT 0,
+    name TEXT NOT NULL DEFAULT '',   -- z. B. „Handy“, beim Einrichten vergeben
+    erstellt INTEGER NOT NULL,
+    zuletzt INTEGER
+  );
+  CREATE TABLE IF NOT EXISTS portal_sitzungen (
+    hash TEXT PRIMARY KEY,           -- SHA-256 des Cookies, das Cookie selbst steht nirgends
+    passkey INTEGER NOT NULL REFERENCES passkeys (id) ON DELETE CASCADE,
+    seit INTEGER NOT NULL,
+    aktiv INTEGER NOT NULL
+  );
   -- Nur für KALENDER=test: ersetzt den Google Kalender
   CREATE TABLE IF NOT EXISTS test_kalender (
     id INTEGER PRIMARY KEY, titel TEXT, beschreibung TEXT, beginn INTEGER, ende INTEGER, ganztags INTEGER DEFAULT 0

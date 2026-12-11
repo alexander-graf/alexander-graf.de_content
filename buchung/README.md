@@ -6,7 +6,10 @@ einzige Abhängigkeit ist das SES-SDK.
 
 | Datei | Was |
 |---|---|
-| `src/server.ts` | HTTP: `/zeiten`, `/buchen`, `/details`, `/absagen`, `/absagen-alex`, `/gesund` |
+| `src/server.ts` | HTTP: `/zeiten`, `/buchen`, `/details`, `/absagen`, `/absagen-alex`, `/gesund`, `/portal/*` |
+| `src/portal.ts` | Portal für Alex: Sitzung (Cookie), Termine, Absage, Geräte |
+| `src/passkey.ts` | WebAuthn-Prüfung ohne Bibliothek (ES256/RS256 mit `node:crypto`) |
+| `src/werkzeug.ts` | Fehler, Bremse, Reihenfolge – gemeinsam für Buchung und Portal |
 | `src/zeiten.ts` | welche Beginnzeiten frei sind |
 | `src/kalender.ts` | Google Kalender per Dienstkonto (JWT ohne Bibliothek), Testkalender |
 | `src/feiertage.ts` | bayerische Feiertage |
@@ -14,6 +17,8 @@ einzige Abhängigkeit ist das SES-SDK.
 | `src/db.ts` | SQLite, Löschen nach Frist |
 | `../src/content/buchung.json` | Zeitfenster, Regeln, Termintypen (auch im CMS unter „Einstellungen“) |
 | `../src/pages/termin/` | die Seiten `/termin/` und `/termin/absagen/` |
+| `../src/pages/portal/` | `/portal/` (eigenständige Seite ohne Website-Rahmen), Manifest/Icons in `public/portal/` |
+| `test/portal.test.ts` | `npm test`: startet den Dienst im Testmodus, simuliert ein Passkey-Gerät |
 
 Ablauf: Termin ist **sofort verbindlich**. Beim Buchen wird der Kalender frisch
 abgefragt, der Eintrag im Buchungskalender angelegt, der Kunde bekommt eine Mail
@@ -26,6 +31,21 @@ sagt **ohne Frist** ab. Der Kunde bekommt „Termin muss leider ausfallen“ mit
 Grund. Abgesagt wird nur per POST nach Klick, nie beim Aufruf des Links
 (Telegram und Mailprogramme rufen Links vorab auf). Buchungen von vor diesem
 Ausbau haben keinen Alex-Link.
+
+## Portal (/portal/)
+
+Anmeldung nur per Passkey, Sitzung als Cookie (`HttpOnly`, `SameSite=Strict`, Pfad
+`/buchung-api/portal/`, in der DB nur als SHA-256), abgemeldet nach 7 Tagen ohne Aufruf,
+spätestens nach 30 Tagen. POSTs brauchen den Kopf `X-Portal: 1`.
+
+- **Erster Passkey:** `PORTAL_EINRICHTEN` in `.env` setzen (mind. 20 Zeichen, z. B.
+  `openssl rand -hex 24`), Container neu starten, am Handy `/portal/?einrichten=<Wert>` öffnen.
+  Der Link wirkt nur, solange es noch keinen Passkey gibt; danach kann die Variable leer bleiben.
+- **Weitere Geräte:** im Portal unter „Geräte“ (nur angemeldet). Am PC geht Anmelden auch per
+  QR-Code mit dem Handy, ohne eigenen Passkey.
+- **Handy weg, kein Zugang mehr:** alle Passkeys löschen, dann wieder der Einrichtungslink:
+  `docker exec alexander-graf-buchung node -e "new (require('node:sqlite').DatabaseSync)('/daten/buchung.sqlite').exec('DELETE FROM passkeys')"`
+- Passkeys und Sitzungen bleiben beim 30-Tage-Aufräumen stehen; Termine nicht.
 
 ## Kalender
 
@@ -50,6 +70,7 @@ BUCHUNG_AWS_ACCESS_KEY_ID=
 BUCHUNG_AWS_SECRET_ACCESS_KEY=
 BUCHUNG_TELEGRAM_TOKEN=
 BUCHUNG_TELEGRAM_CHAT_ID=
+PORTAL_EINRICHTEN=                # Einmal-Schlüssel für den ersten Passkey (siehe Portal)
 # optional: BUCHUNG_MAIL_ABSENDER, BUCHUNG_MAIL_AN, BUCHUNG_KALENDER=test
 ```
 
@@ -59,10 +80,14 @@ Ohne `TURNSTILE_SECRET` lehnt der Dienst jede Buchung ab (außer im Testmodus).
 
 ```
 cd buchung && npm install
-KALENDER=test DATENBANK=/tmp/b.sqlite MAIL_ORDNER=/tmp/mails BASIS_URL=http://localhost:4321 npm start
+KALENDER=test DATENBANK=/tmp/b.sqlite MAIL_ORDNER=/tmp/mails BASIS_URL=http://localhost:4321 \
+  PORTAL_EINRICHTEN=lokal-einrichten-0123456789 npm start
 # zweites Terminal, im Repo:
 npm run dev        # Vite leitet /buchung-api/ auf Port 8788
 ```
+
+Portal lokal: `http://localhost:4321/portal/?einrichten=lokal-einrichten-0123456789`
+(Passkeys gehen auf `localhost` auch ohne HTTPS). Tests: `npm test`.
 
 `KALENDER=test`: Kalender in der SQLite-Datei, Seite und Mails sagen „Vorschau“.
 Mit echtem Google: `KALENDER=google GOOGLE_DIENSTKONTO_DATEI=… KALENDER_BUCHUNGEN=… KALENDER_BELEGT=…`;

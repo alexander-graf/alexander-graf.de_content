@@ -56,6 +56,10 @@ export const konfig = {
   absenderName: env.MAIL_ABSENDER_NAME ?? "Alexander Graf",
   alex: env.MAIL_AN_ALEX ?? "info@alexander-graf.de",
 
+  // Einmal-Schlüssel für den ersten Passkey: /portal/?einrichten=<Schlüssel>.
+  // Wirkt nur, solange noch kein Passkey eingerichtet ist; leer oder kürzer als 20 Zeichen = aus.
+  portalEinrichten: env.PORTAL_EINRICHTEN ?? "",
+
   telegramToken: env.TELEGRAM_TOKEN ?? "",
   telegramChat: env.TELEGRAM_CHAT_ID ?? "",
 };
