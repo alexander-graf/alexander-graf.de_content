@@ -33,6 +33,10 @@ export function absageLink(b: Buchung): string {
   return `${konfig.basisUrl}/termin/absagen/?t=${b.token}`;
 }
 
+export function absageLinkAlex(b: Buchung): string {
+  return `${konfig.basisUrl}/termin/absagen/?a=${b.token_alex}`;
+}
+
 type Anhang = { name: string; typ: string; inhalt: string };
 
 const kopfWort = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s).toString("base64")}?=`);
@@ -145,21 +149,48 @@ export function mailAbsageKunde(b: Buchung) {
   );
 }
 
-export async function meldeAlex(b: Buchung, art: "gebucht" | "abgesagt") {
+export function mailAusfallKunde(b: Buchung, grund: string) {
+  return sende(
+    b.email,
+    `Termin am ${kurz(b.beginn).replace(" ", " um ")} Uhr muss leider ausfallen`,
+    `Guten Tag ${b.name},\n\nleider muss ich Ihren Termin am ${datumLang(b.beginn)} um ${uhrzeit(b.beginn)} absagen.\n\n` +
+      (grund ? `${grund}\n\n` : "") +
+      `Bitte entschuldigen Sie. Einen neuen Termin können Sie hier buchen:\n${konfig.basisUrl}/termin/\n\n` +
+      `Sie können auch einfach auf diese Mail antworten oder mich anrufen.\n\n${gruss}\n`,
+    konfig.alex,
+  );
+}
+
+type ArtMeldung = "gebucht" | "abgesagt" | "abgesagt_alex";
+
+export async function meldeAlex(b: Buchung, art: ArtMeldung) {
   const wer = b.firma ? `${b.name} (${b.firma})` : b.name;
   const betreff = `${art === "gebucht" ? "Neuer Termin" : "Abgesagt"}: ${wer}, ${kurz(b.beginn)}`;
+  const einleitung = {
+    gebucht: "Über die Website wurde ein Termin gebucht",
+    abgesagt: "Dieser Termin wurde über den Link in der Bestätigung abgesagt",
+    abgesagt_alex: "Du hast diesen Termin abgesagt, der Kunde hat eine Mail bekommen",
+  }[art];
+  const linkAlex = art === "gebucht" && b.token_alex ? absageLinkAlex(b) : "";
   const text =
-    `${art === "gebucht" ? "Über die Website wurde ein Termin gebucht" : "Dieser Termin wurde über den Link in der Bestätigung abgesagt"}:\n\n` +
+    `${einleitung}:\n\n` +
     `${b.typ_name}, ${datumLang(b.beginn)}, ${uhrzeit(b.beginn)}\n\n` +
     `Name:     ${b.name}\n` +
     (b.firma ? `Firma:    ${b.firma}\n` : "") +
     `Telefon:  ${b.telefon}\n` +
     `E-Mail:   ${b.email}\n` +
     (art === "gebucht" ? `\nWorum geht's:\n${b.anliegen}\n` : "\nDer Eintrag im Kalender ist gelöscht, die Zeit wieder frei.\n") +
+    (art === "abgesagt_alex" && b.grund ? `\nGrund (ging an den Kunden):\n${b.grund}\n` : "") +
+    (linkAlex ? `\nAbsagen (ohne Frist, Kunde bekommt eine Mail):\n${linkAlex}\n` : "") +
     `\nAntworten geht direkt an ${b.name}.\n`;
+  const kopfTelegram = { gebucht: "📞 Neuer Termin", abgesagt: "❌ Termin abgesagt", abgesagt_alex: "❌ Termin abgesagt (von dir)" }[art];
   await Promise.all([
     sende(konfig.alex, betreff, text, b.email),
-    telegram(`${art === "gebucht" ? "📞 Neuer Termin" : "❌ Termin abgesagt"}: ${wer}\n${kurz(b.beginn)} Uhr, Tel. ${b.telefon}` + (art === "gebucht" ? `\n${b.anliegen.slice(0, 300)}` : "")),
+    telegram(
+      `${kopfTelegram}: ${wer}\n${kurz(b.beginn)} Uhr, Tel. ${b.telefon}` +
+        (art === "gebucht" ? `\n${b.anliegen.slice(0, 300)}` : "") +
+        (linkAlex ? `\n\nAbsagen: ${linkAlex}` : ""),
+    ),
   ]);
 }
 

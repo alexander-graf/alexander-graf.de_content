@@ -28,6 +28,8 @@ export type Buchung = {
   erstellt: number;
   abgesagt: number | null;
   kalender_id: string | null;
+  token_alex: string | null;
+  grund: string | null;
 };
 
 mkdirSync(dirname(konfig.datenbank), { recursive: true });
@@ -52,7 +54,9 @@ db.exec(`
     status TEXT NOT NULL,
     erstellt INTEGER NOT NULL,
     abgesagt INTEGER,
-    kalender_id TEXT
+    kalender_id TEXT,
+    token_alex TEXT UNIQUE,          -- steht im Absage-Link für Alex (Telegram, Mail)
+    grund TEXT                       -- warum Alex abgesagt hat (ging an den Kunden)
   );
   CREATE INDEX IF NOT EXISTS buchungen_zeit ON buchungen (status, beginn);
   -- Nur für KALENDER=test: ersetzt den Google Kalender
@@ -60,6 +64,14 @@ db.exec(`
     id INTEGER PRIMARY KEY, titel TEXT, beschreibung TEXT, beginn INTEGER, ende INTEGER, ganztags INTEGER DEFAULT 0
   );
 `);
+
+// Ältere Datenbanken bekommen die Spalten nachgezogen.
+const spalten = new Set((db.prepare("PRAGMA table_info(buchungen)").all() as { name: string }[]).map((s) => s.name));
+if (!spalten.has("token_alex")) {
+  db.exec("ALTER TABLE buchungen ADD COLUMN token_alex TEXT");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS buchungen_token_alex ON buchungen (token_alex)");
+}
+if (!spalten.has("grund")) db.exec("ALTER TABLE buchungen ADD COLUMN grund TEXT");
 
 export function token(): string {
   return randomBytes(16).toString("hex");
@@ -75,6 +87,11 @@ export function telefonNorm(t: string): string {
 export function buchungNach(t: string): Buchung | undefined {
   if (!/^[0-9a-f]{32}$/.test(t)) return undefined;
   return db.prepare("SELECT * FROM buchungen WHERE token = ?").get(t) as Buchung | undefined;
+}
+
+export function buchungNachAlex(t: string): Buchung | undefined {
+  if (!/^[0-9a-f]{32}$/.test(t)) return undefined;
+  return db.prepare("SELECT * FROM buchungen WHERE token_alex = ?").get(t) as Buchung | undefined;
 }
 
 export function aufraeumen(tage: number): number {

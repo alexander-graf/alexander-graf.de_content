@@ -6,7 +6,7 @@ einzige Abhängigkeit ist das SES-SDK.
 
 | Datei | Was |
 |---|---|
-| `src/server.ts` | HTTP: `/zeiten`, `/buchen`, `/details`, `/absagen`, `/gesund` |
+| `src/server.ts` | HTTP: `/zeiten`, `/buchen`, `/details`, `/absagen`, `/absagen-alex`, `/gesund` |
 | `src/zeiten.ts` | welche Beginnzeiten frei sind |
 | `src/kalender.ts` | Google Kalender per Dienstkonto (JWT ohne Bibliothek), Testkalender |
 | `src/feiertage.ts` | bayerische Feiertage |
@@ -19,6 +19,13 @@ Ablauf: Termin ist **sofort verbindlich**. Beim Buchen wird der Kalender frisch
 abgefragt, der Eintrag im Buchungskalender angelegt, der Kunde bekommt eine Mail
 mit .ics und Absage-Link (`/termin/absagen/?t=…`, bis 2 h vorher), Alex Mail +
 Telegram. Je E-Mail-Adresse bzw. Telefonnummer nur ein offener Termin.
+
+Alex' Mail und Telegram enthalten einen eigenen Link `/termin/absagen/?a=…`
+(Spalte `token_alex`): zeigt alle Angaben des Kunden, fragt nach einem Grund und
+sagt **ohne Frist** ab. Der Kunde bekommt „Termin muss leider ausfallen“ mit dem
+Grund. Abgesagt wird nur per POST nach Klick, nie beim Aufruf des Links
+(Telegram und Mailprogramme rufen Links vorab auf). Buchungen von vor diesem
+Ausbau haben keinen Alex-Link.
 
 ## Kalender
 

@@ -7,15 +7,17 @@
 //                                      datenschutz, webseite (Honigtopf), turnstile }
 //   GET  /details?t=…                Termin zum Absage-Link
 //   POST /absagen                    { t }
+//   GET  /details?a=…                Termin zum Absage-Link für Alex (mit Kundendaten)
+//   POST /absagen-alex               { a, grund }   ohne Frist, Grund geht an den Kunden
 //   GET  /gesund
 
 import "./zeitzone.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { konfig, daten, termintyp, vorschau } from "./konfig.ts";
-import { db, token, telefonNorm, buchungNach, aufraeumen, GEBUCHT, ABGESAGT, type Buchung } from "./db.ts";
+import { db, token, telefonNorm, buchungNach, buchungNachAlex, aufraeumen, GEBUCHT, ABGESAGT, type Buchung } from "./db.ts";
 import { kalender } from "./kalender.ts";
 import { freieZeiten, vergessen } from "./zeiten.ts";
-import { mailBestaetigung, mailAbsageKunde, meldeAlex, datumLang, uhrzeit } from "./mail.ts";
+import { mailBestaetigung, mailAbsageKunde, mailAusfallKunde, meldeAlex, datumLang, uhrzeit } from "./mail.ts";
 
 class Fehler extends Error {
   mehr: Record<string, unknown>;
@@ -116,6 +118,7 @@ async function buchen(e: Record<string, unknown>, ip: string) {
 
     const b = {
       token: token(),
+      token_alex: token(),
       typ: typ.id,
       typ_name: typ.name,
       dauer: typ.dauer,
@@ -135,12 +138,12 @@ async function buchen(e: Record<string, unknown>, ip: string) {
     const kalenderId = await kalender.eintragen(titel, beschreibung, b.beginn, b.ende);
     const r = db
       .prepare(
-        `INSERT INTO buchungen (token, typ, typ_name, dauer, beginn, ende, name, firma, telefon, telefon_norm, email, anliegen, status, erstellt, kalender_id)
-         VALUES (:token, :typ, :typ_name, :dauer, :beginn, :ende, :name, :firma, :telefon, :telefon_norm, :email, :anliegen, :status, :erstellt, :kalender_id)`,
+        `INSERT INTO buchungen (token, token_alex, typ, typ_name, dauer, beginn, ende, name, firma, telefon, telefon_norm, email, anliegen, status, erstellt, kalender_id)
+         VALUES (:token, :token_alex, :typ, :typ_name, :dauer, :beginn, :ende, :name, :firma, :telefon, :telefon_norm, :email, :anliegen, :status, :erstellt, :kalender_id)`,
       )
       .run({ ...b, kalender_id: kalenderId });
     vergessen();
-    const buchung = { ...b, id: Number(r.lastInsertRowid), abgesagt: null, kalender_id: kalenderId } as Buchung;
+    const buchung = { ...b, id: Number(r.lastInsertRowid), abgesagt: null, kalender_id: kalenderId, grund: null } as Buchung;
 
     const mailOk = await mailBestaetigung(buchung, daten().regeln.absage_bis_stunden);
     await meldeAlex(buchung, "gebucht");
@@ -153,6 +156,8 @@ function absagbar(b: Buchung): boolean {
 }
 
 function details(url: URL) {
+  const a = url.searchParams.get("a");
+  if (a !== null) return detailsAlex(a);
   const b = buchungNach(url.searchParams.get("t") ?? "");
   if (!b) throw new Fehler("Diesen Link kenne ich nicht (mehr). Vielleicht liegt der Termin schon länger zurück.");
   return {
@@ -180,6 +185,43 @@ function absagen(e: Record<string, unknown>) {
     await mailAbsageKunde(b);
     await meldeAlex(b, "abgesagt");
     return { status: ABGESAGT };
+  });
+}
+
+// Alex' Link: zeigt alles, was der Kunde eingetragen hat. Absagen ohne Frist.
+function detailsAlex(a: string) {
+  const b = buchungNachAlex(a);
+  if (!b) throw new Fehler("Diesen Link kenne ich nicht (mehr). Vielleicht liegt der Termin schon länger zurück.");
+  return {
+    alex: true,
+    status: b.status,
+    termin: b.typ_name,
+    datum: datumLang(b.beginn),
+    uhrzeit: uhrzeit(b.beginn),
+    vorbei: b.beginn < jetzt(),
+    absagbar: b.status === GEBUCHT && b.beginn > jetzt(),
+    name: b.name,
+    firma: b.firma,
+    telefon: b.telefon,
+    email: b.email,
+    anliegen: b.anliegen,
+    grund: b.grund ?? "",
+  };
+}
+
+function absagenAlex(e: Record<string, unknown>) {
+  return nacheinander(async () => {
+    const b = buchungNachAlex(text(e.a, 40));
+    if (!b) throw new Fehler("Diesen Link kenne ich nicht (mehr).");
+    if (b.status === ABGESAGT) return { status: ABGESAGT, schon: true };
+    if (b.beginn <= jetzt()) throw new Fehler("Der Termin hat schon angefangen oder ist vorbei.");
+    const grund = text(e.grund, 1000, true);
+    if (b.kalender_id) await kalender.loeschen(b.kalender_id);
+    db.prepare("UPDATE buchungen SET status = ?, abgesagt = ?, grund = ? WHERE id = ?").run(ABGESAGT, jetzt(), grund, b.id);
+    vergessen();
+    const mail = await mailAusfallKunde(b, grund);
+    await meldeAlex({ ...b, grund }, "abgesagt_alex");
+    return { status: ABGESAGT, mail };
   });
 }
 
@@ -220,6 +262,7 @@ const server = createServer(async (req, res) => {
     else if (pfad === "/details" && !post) ergebnis = details(url);
     else if (pfad === "/buchen" && post) ergebnis = await buchen(await lies(req), ip);
     else if (pfad === "/absagen" && post) ergebnis = await absagen(await lies(req));
+    else if (pfad === "/absagen-alex" && post) ergebnis = await absagenAlex(await lies(req));
     else return antworte(res, 404, { ok: false, meldung: "Unbekannte Adresse." });
     antworte(res, 200, { ok: true, ...ergebnis });
   } catch (e) {
