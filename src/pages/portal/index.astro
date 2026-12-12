@@ -1111,6 +1111,9 @@
           fehler: "Achtung: Mautic war nicht erreichbar, Kunde dort nicht angelegt/aktualisiert.",
         };
         if (mautic[j.mautic]) $("ergebnis-text").textContent += " " + mautic[j.mautic];
+        if (j.abweichend?.length)
+          $("ergebnis-text").textContent +=
+            ` In Mautic steht unter dieser E-Mail jemand mit anderen Angaben (${j.abweichend.join(", ")}): dort nicht geändert.`;
         qrZeigen($("ergebnis").querySelector(".qr-feld")!, j);
         $<HTMLAnchorElement>("ergebnis-pdf").href = pdfLink(j.beleg.id);
         scrollTo(0, 0);

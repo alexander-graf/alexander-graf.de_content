@@ -9,7 +9,11 @@ import { konfig } from "./konfig.ts";
 import { KUNDENFELDER, istDeutschland, type Kunde } from "./belege.ts";
 
 export type MauticKunde = Kunde & { mautic: number };
-export type Abgleich = { mautic: "aus" | "angelegt" | "ergaenzt" | "gleich" | "fehler"; felder?: string[] };
+export type Abgleich = {
+  mautic: "aus" | "angelegt" | "ergaenzt" | "gleich" | "fehler";
+  felder?: string[];
+  abweichend?: string[]; // nur über E-Mail/Name gefunden: diese Angaben stehen in Mautic anders und bleiben so
+};
 
 // Portal-Feld → Mautic-Feld (wie mauticconstants.h im CRM)
 const FELD: Record<keyof Kunde, string> = {
@@ -111,6 +115,9 @@ function wertFuerMautic(f: keyof Kunde, v: string): string | null {
 /**
  * Nach dem Beleg: Kunde in Mautic anlegen oder fehlende/geänderte Angaben nachtragen.
  * Gefunden wird er über die mitgeschickte Mautic-ID, sonst E-Mail, sonst Vorname+Nachname+Firma.
+ * Mit Mautic-ID (Alex hat den Kontakt ausgewählt) werden geänderte Angaben übernommen. Nur über
+ * E-Mail/Name gefunden werden bloß leere Felder gefüllt: eine geteilte Adresse (Familie, Büro)
+ * darf den Kontakt nicht umbenennen. Abweichungen kommen als `abweichend` zurück.
  * Leere Felder im Portal löschen in Mautic nichts. Fehler stoppen nie den Beleg.
  */
 export async function mauticAbgleich(k: Kunde, mauticId?: unknown): Promise<Abgleich> {
@@ -122,6 +129,7 @@ export async function mauticAbgleich(k: Kunde, mauticId?: unknown): Promise<Abgl
       const j = await rufe(`/contacts/${id}`).catch(() => null);
       if (j?.contact) vorhanden = ausMautic(j.contact);
     }
+    const ausgewaehlt = vorhanden !== undefined;
     if (!vorhanden) vorhanden = (await mauticKunden()).find((x) => gleicheEmail(x, k) || (!k.email && gleicherName(x, k)));
     if (!vorhanden && k.email) {
       // auch anonyme/Newsletter-Kontakte mit derselben Adresse nicht doppelt anlegen
@@ -132,11 +140,16 @@ export async function mauticAbgleich(k: Kunde, mauticId?: unknown): Promise<Abgl
 
     const neu: Record<string, string> = {};
     const felder: string[] = [];
+    const abweichend: string[] = [];
     for (const f of KUNDENFELDER) {
       const w = wertFuerMautic(f, k[f]);
       if (w === null) continue;
       // Land: ausMautic macht aus „Germany“ ein leeres Feld (Portal: leer = Deutschland)
       if (vorhanden && klein(f === "land" ? vorhanden.land || "Germany" : vorhanden[f]) === klein(w)) continue;
+      if (vorhanden && !ausgewaehlt && vorhanden[f]) {
+        abweichend.push(NAME[f]);
+        continue;
+      }
       neu[FELD[f]] = w;
       felder.push(NAME[f]);
     }
@@ -146,10 +159,11 @@ export async function mauticAbgleich(k: Kunde, mauticId?: unknown): Promise<Abgl
       speicher = null;
       return { mautic: "angelegt" };
     }
-    if (felder.length === 0) return { mautic: "gleich" };
+    const weg = abweichend.length ? { abweichend } : {};
+    if (felder.length === 0) return { mautic: "gleich", ...weg };
     await rufe(`/contacts/${vorhanden.mautic}/edit`, "PATCH", neu);
     speicher = null;
-    return { mautic: "ergaenzt", felder };
+    return { mautic: "ergaenzt", felder, ...weg };
   } catch (e) {
     console.error(e);
     return { mautic: "fehler" };

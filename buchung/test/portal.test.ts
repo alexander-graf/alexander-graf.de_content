@@ -570,6 +570,7 @@ test("Mautic als Adressbuch: nur echte Kontakte, Anlegen, Nachtragen, Ausfall", 
   assert.equal(r2.j.mautic, "ergaenzt");
   assert.equal(mauticKontakte.get(3)!.lastname, "Leser");
 
+
   // Mautic fällt aus: Liste aus Belegen, Beleg geht trotzdem
   mauticKaputt = true;
   try {
@@ -583,6 +584,14 @@ test("Mautic als Adressbuch: nur echte Kontakte, Anlegen, Nachtragen, Ausfall", 
   } finally {
     mauticKaputt = false;
   }
+
+  // gleiche E-Mail, andere Person (Familie/Büro), nicht ausgewählt: Name bleibt, nur Leeres wird gefüllt
+  const r3 = await bar({ vorname: "Fritz", nachname: "Fremd", ort: "Lauf", email: "erika@example.org" });
+  assert.equal(r3.j.ok, true, r3.j.meldung);
+  assert.deepEqual(r3.j.abweichend, ["Vorname", "Nachname", "Ort"]);
+  const erika2 = [...mauticKontakte.values()].find((f) => f.email === "erika@example.org")!;
+  assert.equal(erika2.lastname, "Muster");
+  assert.equal(erika2.firstname, erika.firstname);
 });
 
 test("Abmelden beendet die Sitzung", async () => {
