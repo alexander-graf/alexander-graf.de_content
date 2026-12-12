@@ -6,6 +6,10 @@
 //   Art: RE Rechnung, QU Quittung, ST Storno. Vergeben wird sie in derselben
 //   Transaktion, in der das PDF gespeichert wird: die Reihe bleibt lückenlos.
 //   Erste laufende Nummer über BELEG_START (siehe README).
+// - Quittungen bekommen die Nummer nur intern (Liste, Suche); auf PDF, Mail und Dateiname
+//   steht stattdessen das Datum. Rechnung und Storno zeigen ihre Nummer.
+// - Bankverbindung je Beleg abwählbar (Spalte bank): dann ohne Konto im Fuß und ohne GiroCode,
+//   Zahlungshinweis „auf das Ihnen bekannte Konto“.
 // - Ein Beleg ist danach unveränderlich (PDF liegt in der Datenbank). Fehler werden
 //   storniert: eigener Beleg mit negativem Betrag, eigener Nummer und Verweis.
 // - Belege werden nie automatisch gelöscht (Aufbewahrungspflicht). Sie hängen nicht
@@ -145,6 +149,8 @@ db.exec(`
 {
   const da = new Set((db.prepare("PRAGMA table_info(belege)").all() as { name: string }[]).map((s) => s.name));
   for (const f of KUNDENFELDER) if (!da.has(f)) db.exec(`ALTER TABLE belege ADD COLUMN ${f} TEXT NOT NULL DEFAULT ''`);
+  // Seit 12.12.2026: Bankverbindung je Beleg abwählbar (wie im Desktop-CRM „auf bekanntes Konto“)
+  if (!da.has("bank")) db.exec("ALTER TABLE belege ADD COLUMN bank INTEGER NOT NULL DEFAULT 1");
 }
 
 // anz/einzel nur bei Rechnungen aus dem CRM (/crm/archiv): Menge mit Einheit als Text, Einzelpreis in Cent.
@@ -169,6 +175,7 @@ type Beleg = Kunde & {
   token: string;
   mail: number | null;
   steuerhinweis: string;
+  bank: number;                      // 1 = Bankverbindung (und GiroCode) auf dem Beleg
   pdf: Uint8Array;
 };
 
@@ -213,6 +220,11 @@ export function absenderFehlt(): string | null {
 }
 
 const bankDa = () => konfig.beleg.iban !== "";
+/** Bankverbindung auf diesem Beleg: gewünscht und in der .env vorhanden. */
+const mitBank = (b: Pick<Beleg, "bank">) => b.bank !== 0 && bankDa();
+/** Quittungen tragen ihre Nummer nur intern; auf dem Kundenbeleg steht das Datum. */
+const fuerKunde = (b: Pick<Beleg, "art" | "nummer" | "datum">) =>
+  b.art === "quittung" ? `vom ${tag(b.datum)}` : b.nummer;
 
 // --- Termine zum Abrechnen ----------------------------------------------------------
 
@@ -309,13 +321,15 @@ function datumAus(roh: unknown): number {
   return Math.floor(d.getTime() / 1000);
 }
 
-/** e: { zahlart, anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum (YYYY-MM-DD), positionen, termin? } */
+/** e: { zahlart, bank (false = ohne Bankverbindung), anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum (YYYY-MM-DD), positionen, termin? } */
 export async function belegAnlegen(e: Record<string, unknown>) {
   const fehlt = absenderFehlt();
   if (fehlt) throw new Fehler(fehlt);
   const zahlart = e.zahlart === "bar" ? "bar" : e.zahlart === "ueberweisung" ? "ueberweisung" : "";
   if (!zahlart) throw new Fehler("Bar oder Überweisung?");
-  if (zahlart === "ueberweisung" && !bankDa()) throw new Fehler("Für Rechnungen fehlt die Bankverbindung (BELEG_IBAN in der .env).");
+  const bank = e.bank === false || e.bank === 0 ? 0 : 1;
+  if (zahlart === "ueberweisung" && bank && !bankDa())
+    throw new Fehler("Für Rechnungen fehlt die Bankverbindung (BELEG_IBAN in der .env). Ohne Bankverbindung ausstellen geht.");
   const kunde = kundeAus(e);
   const positionen = positionenAus(e.positionen);
 
@@ -348,6 +362,7 @@ export async function belegAnlegen(e: Record<string, unknown>) {
       buchung,
       token: token(),
       steuerhinweis: konfig.beleg.hinweis,
+      bank,
     });
   });
   return { beleg: b, mail: await belegMailen(b) };
@@ -377,6 +392,7 @@ export async function belegStornieren(id: number) {
         buchung: o.buchung,
         token: token(),
         steuerhinweis: o.steuerhinweis,
+        bank: o.bank,
       },
       o,
     );
@@ -420,9 +436,9 @@ function speichern(b: Omit<Beleg, "id" | "nummer" | "jahr" | "lfd" | "pdf" | "st
   const r = db
     .prepare(
       `INSERT INTO belege (nummer, jahr, lfd, art, zahlart, datum, leistungsdatum, name, ${KUNDE_SPALTEN}, positionen, betrag,
-         bezahlt, storno_zu, buchung, token, steuerhinweis, pdf)
+         bezahlt, storno_zu, buchung, token, steuerhinweis, bank, pdf)
        VALUES (:nummer, :jahr, :lfd, :art, :zahlart, :datum, :leistungsdatum, :name, ${KUNDENFELDER.map((f) => ":" + f).join(", ")}, :positionen, :betrag,
-         :bezahlt, :storno_zu, :buchung, :token, :steuerhinweis, :pdf)`,
+         :bezahlt, :storno_zu, :buchung, :token, :steuerhinweis, :bank, :pdf)`,
     )
     .run(voll as any);
   return { ...voll, id: Number(r.lastInsertRowid), storniert: null, mail: null };
@@ -524,7 +540,8 @@ export function belegNachToken(t: string): Beleg | undefined {
   return b;
 }
 
-export const dateiname = (b: Pick<Beleg, "art" | "nummer">) => `${ARTEN[b.art]}-${b.nummer}.pdf`;
+export const dateiname = (b: Pick<Beleg, "art" | "nummer" | "datum">) =>
+  b.art === "quittung" ? `Quittung-${new Date(b.datum * 1000).toISOString().slice(0, 10)}.pdf` : `${ARTEN[b.art]}-${b.nummer}.pdf`;
 export const kundenLink = (b: Pick<Beleg, "token">) => `${konfig.basisUrl}/buchung-api/beleg/?t=${b.token}`;
 
 // --- Listen -------------------------------------------------------------------------
@@ -594,7 +611,7 @@ export async function belegQr(id: number) {
     beleg: k,
     link: k.link_gueltig ? kundenLink(b) : "",
     link_svg: k.link_gueltig ? await qrSvg(kundenLink(b)) : "",
-    giro_svg: k.offen && bankDa() ? await qrSvg(girocodeText(b)) : "",
+    giro_svg: k.offen && mitBank(b) ? await qrSvg(girocodeText(b)) : "",
   };
 }
 
@@ -608,30 +625,34 @@ function pdf(b: Beleg, original?: Beleg): Uint8Array {
   const a = konfig.beleg;
   const titel = ARTEN[b.art];
   const pos = JSON.parse(b.positionen) as Position[];
-  const giro = b.art === "rechnung" && bankDa();
+  const bank = mitBank(b);
+  const giro = b.art === "rechnung" && bank;
   const satz =
     b.art === "quittung"
       ? `Den Betrag habe ich am ${tag(b.datum)} in bar erhalten.`
       : b.art === "rechnung"
-        ? `Bitte überweisen Sie den Betrag ohne Abzug auf das unten genannte Konto, Verwendungszweck: Rechnung ${b.nummer}.`
+        ? `Bitte überweisen Sie den Betrag ohne Abzug auf ${bank ? "das unten genannte" : "das Ihnen bekannte"} Konto, Verwendungszweck: Rechnung ${b.nummer}.`
         : original!.bezahlt !== null
           ? "Den bereits gezahlten Betrag erstatte ich Ihnen."
           : "";
   const einleitung =
     b.art === "storno"
-      ? `hiermit storniere ich meine ${ARTEN[original!.art]} ${original!.nummer} vom ${tag(original!.datum)}:`
+      ? original!.art === "quittung"
+        ? `hiermit storniere ich meine Quittung vom ${tag(original!.datum)}:`
+        : `hiermit storniere ich meine ${ARTEN[original!.art]} ${original!.nummer} vom ${tag(original!.datum)}:`
       : b.art === "rechnung"
         ? `für meine Leistungen vom ${tag(b.leistungsdatum)} stelle ich Ihnen in Rechnung:`
         : `für meine Leistungen vom ${tag(b.leistungsdatum)} berechne ich Ihnen:`;
+  const fuge = b.art === "storno" ? "" : "s"; // Stornonr., aber Rechnungsnr.
   const angaben: [string, string][] = [
-    [`${titel}snr.`, b.nummer],
-    [`${titel}sdatum`, tag(b.datum)],
+    ...(b.art === "quittung" ? [] : ([[`${titel}${fuge}nr.`, b.nummer]] as [string, string][])),
+    [`${titel}${fuge}datum`, tag(b.datum)],
     ["Leistungsdatum", tag(b.leistungsdatum)],
   ];
   const daten_ = {
     titel,
-    nummer: b.nummer,
-    ueberschrift: original ? `Storno zu ${ARTEN[original.art]} ${original.nummer}` : titel,
+    nummer: b.art === "quittung" ? "" : b.nummer,
+    ueberschrift: original ? `Storno zu ${ARTEN[original.art]} ${fuerKunde(original)}` : titel,
     angaben,
     empfaenger: anschriftZeilen(b),
     anrede: briefanrede(b),
@@ -656,7 +677,7 @@ function pdf(b: Beleg, original?: Beleg): Uint8Array {
     fuss: [
       [a.name, a.zusatz, a.strasse, a.ort].filter(Boolean),
       [`Telefon ${a.telefon}`, a.email, a.web, ...(a.steuernummer ? [`Steuernummer ${a.steuernummer}`] : [])],
-      bankDa() ? [a.bank, `IBAN ${a.iban.replace(/(.{4})/g, "$1 ").trim()}`, a.bic ? `BIC ${a.bic}` : "", `Kontoinhaber ${a.inhaber}`].filter(Boolean) : [],
+      bank ? [a.bank, `IBAN ${a.iban.replace(/(.{4})/g, "$1 ").trim()}`, a.bic ? `BIC ${a.bic}` : "", `Kontoinhaber ${a.inhaber}`].filter(Boolean) : [],
     ],
   };
   const ordner = mkdtempSync(join(tmpdir(), "beleg-"));
@@ -695,21 +716,24 @@ async function belegMailen(b: Beleg, original?: Beleg): Promise<boolean | null> 
   const a = konfig.beleg;
   const pos = JSON.parse(b.positionen) as Position[];
   const leistung = pos.length === 1 ? pos[0].text.split("\n")[0] : "meine Leistungen";
-  const bank = `Kontoinhaber: ${a.inhaber}\nIBAN: ${a.iban.replace(/(.{4})/g, "$1 ").trim()}${a.bic ? `\nBIC: ${a.bic}` : ""}${a.bank ? `\nBank: ${a.bank}` : ""}`;
+  const konto = `Kontoinhaber: ${a.inhaber}\nIBAN: ${a.iban.replace(/(.{4})/g, "$1 ").trim()}${a.bic ? `\nBIC: ${a.bic}` : ""}${a.bank ? `\nBank: ${a.bank}` : ""}`;
   const anrede = `${briefanrede(b)}\n\n`;
   const [betreff, inhalt] =
     b.art === "quittung"
-      ? [`Ihre Quittung ${b.nummer}`, `${anrede}vielen Dank für Ihren Auftrag. Im Anhang finden Sie die Quittung über ${euro(b.betrag)} für ${leistung} am ${tag(b.leistungsdatum)}.\n\n${gruss}\n`]
+      ? [`Ihre Quittung vom ${tag(b.datum)}`, `${anrede}vielen Dank für Ihren Auftrag. Im Anhang finden Sie die Quittung über ${euro(b.betrag)} für ${leistung} am ${tag(b.leistungsdatum)}.\n\n${gruss}\n`]
       : b.art === "rechnung"
         ? [
             `Ihre Rechnung ${b.nummer}`,
             `${anrede}vielen Dank für Ihren Auftrag. Im Anhang finden Sie meine Rechnung über ${euro(b.betrag)} für ${leistung} am ${tag(b.leistungsdatum)}.\n\n` +
-              `Bitte überweisen Sie den Betrag an:\n\n${bank}\nVerwendungszweck: Rechnung ${b.nummer}\n\n` +
-              `Am einfachsten geht es mit dem QR-Code auf der Rechnung: in der Banking-App „Foto-Überweisung“ oder „GiroCode“ wählen und scannen.\n\n${gruss}\n`,
+              (mitBank(b)
+                ? `Bitte überweisen Sie den Betrag an:\n\n${konto}\nVerwendungszweck: Rechnung ${b.nummer}\n\n` +
+                  `Am einfachsten geht es mit dem QR-Code auf der Rechnung: in der Banking-App „Foto-Überweisung“ oder „GiroCode“ wählen und scannen.\n\n`
+                : `Bitte überweisen Sie den Betrag auf das Ihnen bekannte Konto, Verwendungszweck: Rechnung ${b.nummer}.\n\n`) +
+              `${gruss}\n`,
           ]
         : [
-            `Korrektur: ${ARTEN[original!.art]} ${original!.nummer} storniert`,
-            `${anrede}in meiner ${ARTEN[original!.art]} ${original!.nummer} war leider etwas nicht richtig. Ich habe sie storniert, den Storno-Beleg ${b.nummer} finden Sie im Anhang. Falls nötig, bekommen Sie gleich eine neue.\n\n${gruss}\n`,
+            `Korrektur: ${ARTEN[original!.art]} ${fuerKunde(original!)} storniert`,
+            `${anrede}in meiner ${ARTEN[original!.art]} ${fuerKunde(original!)} war leider etwas nicht richtig. Ich habe sie storniert, den Storno-Beleg ${b.nummer} finden Sie im Anhang. Falls nötig, bekommen Sie gleich eine neue.\n\n${gruss}\n`,
           ];
   const ok = await sende(b.email, betreff, inhalt, konfig.alex, { name: dateiname(b), typ: "application/pdf", inhalt: b.pdf });
   if (ok) db.prepare("UPDATE belege SET mail = ? WHERE id = ?").run(jetzt(), b.id);

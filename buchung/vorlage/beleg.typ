@@ -11,7 +11,7 @@
 #let tinte = rgb("#222222")
 #let leise = rgb("#5a5a5a")
 
-#set document(title: d.titel + " " + d.nummer, author: a.name)
+#set document(title: if d.nummer == "" { d.titel } else { d.titel + " " + d.nummer }, author: a.name)
 #set page(
   paper: "a4",
   margin: (left: 2cm, right: 2cm, top: 2.2cm, bottom: 3.3cm),

@@ -367,6 +367,32 @@ test("Rechnung bezahlt, Quittung bar, Storno mit eigener Nummer und Mail", async
   );
 });
 
+// Mailteile sind base64: alle base64-Blöcke dekodieren und mit dem Rohtext zusammen durchsuchen
+const klartext = (ms: string[]) =>
+  ms.map((m) => m + "\n" + (m.match(/(?:^[A-Za-z0-9+\/=]{20,}\r?\n)+/gm) ?? []).map((b) => Buffer.from(b.replace(/\s/g, ""), "base64").toString("utf8")).join("\n")).join("\n");
+
+test("Rechnung ohne Bankverbindung, Quittung ohne Nummer beim Kunden", async () => {
+  const vorher = mails().length;
+  const r = await api("/portal/beleg", {
+    zahlart: "ueberweisung", bank: false, vorname: "Olga", nachname: "Ohnebank", email: "olga@example.org",
+    leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "Router", betrag: "30" }],
+  }, sitzung);
+  assert.equal(r.j.ok, true, r.j.meldung);
+  assert.equal(r.j.giro_svg, "");
+  const m = klartext(mails().slice(vorher));
+  assert.ok(!m.includes("IBAN"), "Mail nennt trotzdem ein Konto");
+
+  const v2 = mails().length;
+  const q = await api("/portal/beleg", {
+    zahlart: "bar", vorname: "Quentin", nachname: "Quitt", email: "q@example.org",
+    leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "Maus", betrag: "12" }],
+  }, sitzung);
+  assert.match(q.j.beleg.nummer, /^QU-QQ-/); // intern weiter mit Nummer
+  const qm = klartext(mails().slice(v2));
+  assert.match(qm, /Quittung-\d{4}-\d{2}-\d{2}\.pdf/);
+  assert.ok(!qm.includes(q.j.beleg.nummer), "Quittungsnummer steht in der Kundenmail");
+});
+
 test("Fehleingaben werden abgelehnt", async () => {
   const f = (e: any) => api("/portal/beleg", { zahlart: "bar", nachname: "X", leistungsdatum: `${JAHR}-01-03`, ...e }, sitzung);
   assert.equal((await f({ positionen: [] })).status, 400);
@@ -414,20 +440,20 @@ test("CRM-Nummern: dieselbe Reihe wie die Belege, Freigeben ohne Lücke", async 
   assert.equal((await crm("nummer", undefined, "")).status, 404);
   assert.equal((await crm("nummer", undefined, CRM + "x")).status, 404);
   const n = (await crm("nummer")).j.naechste;
-  assert.equal(n, 46); // 42–45 aus dem Portal
+  assert.equal(n, 48); // 42–47 aus dem Portal
   assert.equal((await crm("nummer", { initialen: "A" })).status, 400);
 
   const a = (await crm("nummer", { initialen: "ag", name: "Anton Gans" })).j;
-  assert.deepEqual([a.lfd, a.nummer], [46, `RE-AG-${JJ}000046`]);
+  assert.deepEqual([a.lfd, a.nummer], [48, `RE-AG-${JJ}000048`]);
   // das Portal zählt danach weiter
   const p = await api("/portal/beleg", { zahlart: "bar", vorname: "Max", nachname: "Bar", leistungsdatum: `${JAHR}-01-05`, positionen: [{ text: "x", betrag: "1" }] }, sitzung);
-  assert.equal(p.j.beleg.nummer, `QU-MB-${JJ}000047`);
+  assert.equal(p.j.beleg.nummer, `QU-MB-${JJ}000049`);
 
   // abgebrochen und noch die letzte: Nummer wird wieder frei
   const b = (await crm("nummer", { initialen: "KD" })).j;
-  assert.equal(b.lfd, 48);
+  assert.equal(b.lfd, 50);
   assert.equal((await crm("freigeben", { nummer: b.nummer })).j.freigegeben, true);
-  assert.equal((await crm("nummer")).j.naechste, 48);
+  assert.equal((await crm("nummer")).j.naechste, 50);
 
   // abgebrochen, aber inzwischen weitergezählt: bleibt als verworfen stehen
   const c = (await crm("nummer", { initialen: "KD" })).j;
@@ -534,3 +560,4 @@ test("Cookie steht nicht im Klartext in der Datenbank", () => {
   db.close();
   for (const z of zeilen) assert.match(z.hash, /^[0-9a-f]{64}$/);
 });
+

@@ -14,7 +14,7 @@
 //   POST /portal/geraet-loeschen       { id }
 //   Abrechnen (belege.ts):
 //   GET  /portal/abrechnen             Termine ohne Beleg, frühere Kunden, Stundensatz
-//   POST /portal/beleg                 { zahlart, anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum, positionen, termin?, mautic? }
+//   POST /portal/beleg                 { zahlart, bank?, anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum, positionen, termin?, mautic? }
 //   POST /portal/ohne-beleg            { id }   Termin ohne Beleg aus der Liste nehmen
 //   GET  /portal/belege?suche=…        offene Rechnungen + letzte bzw. gefundene Belege
 //   GET  /portal/beleg-qr?id=…         QR-Codes (Kundenlink, GiroCode) als SVG
