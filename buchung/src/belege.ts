@@ -50,7 +50,7 @@ export function nameTeilen(name: string): { vorname: string; nachname: string } 
 export const anzeigename = (k: Pick<Kunde, "vorname" | "nachname" | "firma">) =>
   [k.vorname, k.nachname].map((s) => s.trim()).filter(Boolean).join(" ") || k.firma.trim();
 
-const istDeutschland = (land: string) => /^(|de|deu|deutschland|germany)$/i.test(land.trim());
+export const istDeutschland = (land: string) => /^(|de|deu|deutschland|germany)$/i.test(land.trim());
 
 /** Zeilen fürs Anschriftfeld (DIN 5008): Firma, Anrede + Name, Straße, PLZ Ort, Land (nur Ausland). */
 export function anschriftZeilen(k: Kunde): string[] {

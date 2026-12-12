@@ -8,6 +8,7 @@ Abhängigkeiten: SES-SDK und `qrcode`; für die Belege-PDFs `typst` (im Image pe
 |---|---|
 | `src/server.ts` | HTTP: `/zeiten`, `/buchen`, `/details`, `/absagen`, `/absagen-alex`, `/gesund`, `/portal/*` |
 | `src/portal.ts` | Portal für Alex: Sitzung (Cookie), Termine, Absage, Geräte, Routen fürs Abrechnen |
+| `src/mautic.ts` | Mautic als Adressbuch: Kontakte fürs Abrechnen lesen, Kunden anlegen/ergänzen |
 | `src/belege.ts` | Quittung/Rechnung/Storno: Nummern, PDF (typst), GiroCode, Mails |
 | `src/crm.ts` | `/crm/*`: Rechnungsnummern fürs Desktop-CRM aus derselben Reihe |
 | `vorlage/beleg.typ` | Satz des Belegs, liest `daten.json` (Texte fertig formatiert) |
@@ -73,7 +74,7 @@ spätestens nach 30 Tagen. POSTs brauchen den Kopf `X-Portal: 1`.
 - Formular: Anschrift in Einzelfeldern wie in Mautic (Anrede, Vorname, Nachname, Firma, Straße, PLZ, Ort,
   Land, E-Mail, Telefon; Pflicht: Nachname oder Firma). Aus einem Termin wird der Name in Vor-/Nachname
   geteilt (letztes Wort = Nachname, bitte prüfen); gab es schon einen Beleg an dieselbe E-Mail, kommen dessen
-  Angaben. „Früheren Kunden übernehmen“ füllt alle Felder aus dem letzten Beleg. Land leer = Deutschland
+  Angaben. „Kunden übernehmen“ füllt alle Felder aus Mautic oder dem letzten Beleg (siehe Mautic). Land leer = Deutschland
   (steht dann nicht im Anschriftfeld). Leistungsdatum,
   Positionen mit **Zeit** (`1:30`, `1,5`, `45m` → minutengenau × `BELEG_STUNDENSATZ`) **oder Betrag**.
   **Bar** = Quittung (bezahlt), **Überweisung** = Rechnung mit GiroCode.
@@ -88,6 +89,22 @@ spätestens nach 30 Tagen. POSTs brauchen den Kopf `X-Portal: 1`.
   Buchung (nur deren Token) und werden **nie** automatisch gelöscht.
 - **Belege:** offene Rechnungen mit „Bezahlt“, Suche (Nummer, Name, Firma, E-Mail, Leistung), PDF, QR, Storno.
 - Ohne `BELEG_STRASSE`/`BELEG_ORT` stellt das Portal keine Belege aus, ohne `BELEG_IBAN` keine Rechnungen.
+
+## Mautic als Adressbuch (`src/mautic.ts`)
+
+Das Portal nimmt dieselben Kontakte wie das Desktop-CRM. Zugang per Basic Auth (`MAUTIC_URL`,
+`MAUTIC_BENUTZER`, `MAUTIC_PASSWORT`); in Mautic ist dafür der Benutzer `portal` mit der Rolle
+„Portal (nur Kontakte)“ angelegt (sehen, anlegen, bearbeiten, nicht löschen). Ohne `MAUTIC_URL` ist alles aus.
+
+- **Liste** „Kunden übernehmen“: Mautic-Kontakte mit `!is:anonymous` und Nachname oder Firma (die
+  Newsletter- und Besucher-Kontakte bleiben draußen), dazu Kunden aus Belegen, die in Mautic fehlen
+  (gleiche E-Mail oder gleicher Vor-/Nachname/Firma). 5 Minuten zwischengespeichert.
+- **Nach dem Beleg** wird der Kunde abgeglichen: gefunden über die Mautic-ID (aus der Liste übernommen und
+  Name nicht von Hand geändert), sonst E-Mail (auch anonyme Kontakte, damit nichts doppelt entsteht), sonst
+  Vor-/Nachname/Firma. Nicht gefunden → angelegt; gefunden → geänderte Felder nachgetragen. Leere Felder
+  löschen nie etwas. Land: nur „Deutschland“ wird als `Germany` geschrieben (Mautic kennt nur seine Liste).
+  Telefon geht nach `phone`, gelesen wird `phone`, sonst `mobile`. Die Seite meldet, was passiert ist.
+- **Mautic aus/kaputt:** Abrechnen geht trotzdem, Liste nur aus Belegen, Hinweis auf der Seite.
 
 ## Rechnungsnummern fürs Desktop-CRM (/crm/)
 
@@ -137,6 +154,9 @@ BELEG_BANK=
 BELEG_STUNDENSATZ=                # Euro je Stunde, z. B. 75 oder 72,50
 # optional: BELEG_STEUERNUMMER, BELEG_INHABER (Vorgabe Alexander Graf), BELEG_START=42
 CRM_SCHLUESSEL=                   # für /crm/ (Desktop-CRM holt Rechnungsnummern), leer = aus
+MAUTIC_URL=                       # https://mautic.alexandergraf.de, leer = ohne Mautic
+MAUTIC_BENUTZER=                  # portal
+MAUTIC_PASSWORT=                  # pass graf/mautic-portal
 # optional: BUCHUNG_MAIL_ABSENDER, BUCHUNG_MAIL_AN, BUCHUNG_KALENDER=test
 ```
 

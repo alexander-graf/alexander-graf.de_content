@@ -64,6 +64,13 @@ export const konfig = {
   // Desktop-CRM holt Rechnungsnummern über /crm/ (crm.ts); mind. 32 Zeichen, leer = aus.
   crmSchluessel: env.CRM_SCHLUESSEL ?? "",
 
+  // Mautic als Adressbuch fürs Abrechnen (mautic.ts), Basic Auth; leere URL = aus.
+  mautic: {
+    url: env.MAUTIC_URL ?? "",
+    benutzer: env.MAUTIC_BENUTZER ?? "",
+    passwort: env.MAUTIC_PASSWORT ?? "",
+  },
+
   telegramToken: env.TELEGRAM_TOKEN ?? "",
   telegramChat: env.TELEGRAM_CHAT_ID ?? "",
 

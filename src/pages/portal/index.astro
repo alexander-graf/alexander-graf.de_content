@@ -73,7 +73,7 @@
         <form id="formular" hidden autocomplete="off">
           <h2 id="formular-titel">Abrechnen</h2>
           <p id="formular-termin" class="leise"></p>
-          <label for="f-kunde">Früheren Kunden übernehmen</label>
+          <label for="f-kunde">Kunden übernehmen (Mautic und frühere Belege)</label>
           <input id="f-kunde" list="kundenliste" placeholder="Name oder Firma tippen …" />
           <datalist id="kundenliste"></datalist>
           <div class="reihe anrede-reihe">
@@ -786,6 +786,7 @@
       // --- Abrechnen ---------------------------------------------------------------
       let abrechnenDaten: any = null;
       let formularTermin: number | null = null;
+      let kundeMautic: number | null = null; // Mautic-ID des übernommenen Kunden
 
       const isoTag = (t: number) => {
         const d = new Date(t * 1000);
@@ -858,6 +859,7 @@
 
       function formularOeffnen(t: any | null) {
         formularTermin = t ? t.id : null;
+        kundeMautic = null;
         const f = $<HTMLFormElement>("formular");
         f.reset();
         $("formular-titel").textContent = t ? "Termin abrechnen" : "Ohne Termin abrechnen";
@@ -882,7 +884,10 @@
         const j = await api("abrechnen");
         abrechnenDaten = j;
         const w = $("abrechnen-warnung");
-        w.textContent = j.absender_fehlt ?? (!j.bank ? "Für Rechnungen fehlt die Bankverbindung (BELEG_IBAN in der .env). Quittungen gehen." : "");
+        w.textContent = [
+          j.absender_fehlt ?? (!j.bank ? "Für Rechnungen fehlt die Bankverbindung (BELEG_IBAN in der .env). Quittungen gehen." : ""),
+          j.mautic_fehler ? "Mautic ist gerade nicht erreichbar: Kundenliste nur aus früheren Belegen." : "",
+        ].filter(Boolean).join(" ");
         w.hidden = !w.textContent;
         $("satz-hinweis").textContent = j.stundensatz
           ? `Zeit (1:30 oder 1,5) wird mit ${j.stundensatz_text} je Stunde gerechnet, minutengenau. Oder Betrag direkt eintragen (Material, Pauschale).`
@@ -891,7 +896,7 @@
           ...j.kunden.map((k: any) => {
             const o = document.createElement("option");
             o.value = kundeText(k);
-            o.label = [k.ort, k.email].filter(Boolean).join(", ");
+            o.label = [k.ort, k.email, k.mautic ? "Mautic" : ""].filter(Boolean).join(", ");
             return o;
           }),
         );
@@ -967,6 +972,7 @@
         const j = await api("beleg", {
           zahlart,
           termin: formularTermin,
+          mautic: kundeMautic,
           ...kunde,
           leistungsdatum: $<HTMLInputElement>("f-datum").value,
           positionen,
@@ -980,6 +986,12 @@
             : j.mail === false
               ? "Achtung: Die Mail ging nicht raus. Beleg per QR-Code oder PDF weitergeben."
               : "Ohne E-Mail-Adresse: Beleg per QR-Code aufs Kundenhandy oder PDF ausdrucken.";
+        const mautic: Record<string, string> = {
+          angelegt: "Neu in Mautic angelegt.",
+          ergaenzt: `In Mautic nachgetragen: ${(j.felder ?? []).join(", ")}.`,
+          fehler: "Achtung: Mautic war nicht erreichbar, Kunde dort nicht angelegt/aktualisiert.",
+        };
+        if (mautic[j.mautic]) $("ergebnis-text").textContent += " " + mautic[j.mautic];
         qrZeigen($("ergebnis").querySelector(".qr-feld")!, j);
         $<HTMLAnchorElement>("ergebnis-pdf").href = pdfLink(j.beleg.id);
         scrollTo(0, 0);
@@ -1213,8 +1225,11 @@
         const k = abrechnenDaten?.kunden.find((x: any) => kundeText(x) === suche.value);
         if (!k) return;
         kundeEintragen(k, true);
+        kundeMautic = k.mautic ?? null;
         suche.value = "";
       });
+      // Name von Hand geändert: dann ist es nicht mehr sicher derselbe Mautic-Kontakt
+      for (const f of ["vorname", "nachname", "firma"]) $(`f-${f}`).addEventListener("input", () => (kundeMautic = null));
       let sucheTimer = 0;
       $("suche").addEventListener("input", () => {
         clearTimeout(sucheTimer);

@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, generateKeyPairSync, randomBytes, sign, type KeyObject } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { createServer } from "node:http";
 
 const PORT = 18000 + Math.floor(Math.random() * 1000);
 const BASIS = `http://localhost:${PORT}`;
@@ -86,7 +87,46 @@ async function anmelden(g: Geraet) {
 
 const CRM = "crm-testschluessel-0123456789abcdef";
 
+// Nachgebautes Mautic (nur was mautic.ts braucht): Basic Auth, Kontakte lesen/suchen/anlegen/ändern.
+const MAUTIC_PORT = PORT + 1000;
+const mauticKontakte = new Map<number, Record<string, string>>([
+  [1, { email: "" }], // anonymer Besucher
+  [2, { anrede: "Herr", firstname: "Hans", lastname: "Huber", address1: "Altweg 1", zipcode: "90402", city: "Nürnberg", country: "Germany", email: "hans@example.org", phone: "", mobile: "0170 1" }],
+  [3, { email: "nur-newsletter@example.org" }],
+]);
+let mauticKaputt = false;
+const mauticServer = createServer(async (req, res) => {
+  const u = new URL(req.url!, "http://x");
+  const antwort = (status: number, j: unknown) => { res.writeHead(status, { "Content-Type": "application/json" }); res.end(JSON.stringify(j)); };
+  if (mauticKaputt) return antwort(500, { errors: [{ message: "kaputt" }] });
+  if (req.headers.authorization !== "Basic " + Buffer.from("portal:geheim").toString("base64")) return antwort(401, { errors: [{ code: 401 }] });
+  let roh = "";
+  for await (const c of req) roh += c;
+  const kontakt = (id: number) => ({ id, fields: { all: { id, ...mauticKontakte.get(id) } } });
+  const anonym = (f: Record<string, string>) => !f.firstname && !f.lastname && !f.company && !f.email;
+  let m;
+  if (req.method === "GET" && u.pathname === "/api/contacts") {
+    const such = u.searchParams.get("search") ?? "";
+    const treffer = [...mauticKontakte.entries()].filter(([, f]) =>
+      such === "!is:anonymous" ? !anonym(f) : such.startsWith("email:") ? f.email === such.slice(6) : true);
+    return antwort(200, { total: treffer.length, contacts: Object.fromEntries(treffer.map(([id]) => [id, kontakt(id)])) });
+  }
+  if (req.method === "GET" && (m = u.pathname.match(/^\/api\/contacts\/(\d+)$/)))
+    return mauticKontakte.has(+m[1]) ? antwort(200, { contact: kontakt(+m[1]) }) : antwort(404, { errors: [{ code: 404 }] });
+  if (req.method === "POST" && u.pathname === "/api/contacts/new") {
+    const id = Math.max(...mauticKontakte.keys()) + 1;
+    mauticKontakte.set(id, JSON.parse(roh));
+    return antwort(201, { contact: kontakt(id) });
+  }
+  if (req.method === "PATCH" && (m = u.pathname.match(/^\/api\/contacts\/(\d+)\/edit$/))) {
+    mauticKontakte.set(+m[1], { ...mauticKontakte.get(+m[1]), ...JSON.parse(roh) });
+    return antwort(200, { contact: kontakt(+m[1]) });
+  }
+  antwort(404, { errors: [{ code: 404 }] });
+});
+
 before(async () => {
+  await new Promise<void>((ok) => mauticServer.listen(MAUTIC_PORT, ok));
   server = spawn(process.execPath, ["src/server.ts"], {
     cwd: new URL("..", import.meta.url).pathname,
     env: {
@@ -106,6 +146,9 @@ before(async () => {
       BELEG_STUNDENSATZ: "60",
       BELEG_START: "42",
       CRM_SCHLUESSEL: CRM,
+      MAUTIC_URL: `http://localhost:${MAUTIC_PORT}/`,
+      MAUTIC_BENUTZER: "portal",
+      MAUTIC_PASSWORT: "geheim",
     },
     stdio: ["ignore", "pipe", "inherit"],
   });
@@ -120,6 +163,7 @@ before(async () => {
 
 after(() => {
   server.kill();
+  mauticServer.close();
   rmSync(ordner, { recursive: true, force: true });
 });
 
@@ -394,6 +438,59 @@ test("CRM-Nummern: dieselbe Reihe wie die Belege, Freigeben ohne Lücke", async 
   assert.equal((await crm("versendet", { nummer: a.nummer })).j.ok, true);
   assert.equal((await crm("freigeben", { nummer: a.nummer })).status, 409);
   assert.equal((await crm("versendet", { nummer: "RE-XX-99000001" })).status, 404);
+});
+
+test("Mautic als Adressbuch: nur echte Kontakte, Anlegen, Nachtragen, Ausfall", async () => {
+  const bar = (k: Record<string, unknown>) =>
+    api("/portal/beleg", { zahlart: "bar", leistungsdatum: `${JAHR}-01-06`, positionen: [{ text: "Hilfe am Telefon", betrag: "30" }], ...k }, sitzung);
+
+  // Erika kam aus dem ersten Beleg-Test und steht deshalb schon in Mautic
+  const erika = [...mauticKontakte.values()].find((f) => f.email === "erika@example.org");
+  assert.equal(erika?.lastname, "Muster");
+  assert.equal(erika?.country, "Germany");
+
+  const a = (await api("/portal/abrechnen", undefined, sitzung)).j;
+  assert.equal(a.mautic_fehler, false);
+  const huber = a.kunden.find((k: any) => k.nachname === "Huber");
+  assert.equal(huber.mautic, 2);
+  assert.equal(huber.land, ""); // Germany = Deutschland = leer
+  assert.equal(huber.telefon, "0170 1"); // Mobil, wenn kein Festnetz
+  assert.equal(a.kunden.filter((k: any) => k.email === "erika@example.org").length, 1, "Erika doppelt");
+  assert.ok(!a.kunden.some((k: any) => k.mautic === 1 || k.mautic === 3), "anonyme Kontakte in der Liste");
+  assert.ok(a.kunden.find((k: any) => k.nachname === "Bar")?.mautic, "Max Bar (CRM-Test) fehlt in Mautic");
+
+  // aus Mautic übernommen, Straße und Telefon geändert, Land leer lassen
+  const r1 = await bar({ ...huber, strasse: "Neuweg 5", telefon: "0911 9", land: "" });
+  assert.equal(r1.j.ok, true, r1.j.meldung);
+  assert.equal(r1.j.mautic, "ergaenzt");
+  assert.deepEqual(r1.j.felder, ["Straße", "Telefon"]);
+  assert.equal(mauticKontakte.get(2)!.address1, "Neuweg 5");
+  assert.equal(mauticKontakte.get(2)!.country, "Germany");
+
+  // Telefonauftrag, neuer Kunde ohne E-Mail: wird angelegt, beim zweiten Mal wiedererkannt
+  const vorher = mauticKontakte.size;
+  assert.equal((await bar({ vorname: "Rita", nachname: "Ruf", ort: "Fürth" })).j.mautic, "angelegt");
+  assert.equal(mauticKontakte.size, vorher + 1);
+  assert.equal((await bar({ vorname: "Rita", nachname: "Ruf", ort: "Fürth" })).j.mautic, "gleich");
+
+  // Newsletter-Adresse wird nicht doppelt angelegt, sondern ergänzt
+  const r2 = await bar({ nachname: "Leser", email: "nur-newsletter@example.org" });
+  assert.equal(r2.j.mautic, "ergaenzt");
+  assert.equal(mauticKontakte.get(3)!.lastname, "Leser");
+
+  // Mautic fällt aus: Liste aus Belegen, Beleg geht trotzdem
+  mauticKaputt = true;
+  try {
+    await new Promise((ok) => setTimeout(ok, 10));
+    const b = await bar({ nachname: "Ohne", email: "ohne@example.org" });
+    assert.equal(b.j.ok, true);
+    assert.equal(b.j.mautic, "fehler");
+    const a2 = (await api("/portal/abrechnen", undefined, sitzung)).j;
+    assert.equal(a2.mautic_fehler, true);
+    assert.ok(a2.kunden.some((k: any) => k.nachname === "Ohne"));
+  } finally {
+    mauticKaputt = false;
+  }
 });
 
 test("Abmelden beendet die Sitzung", async () => {

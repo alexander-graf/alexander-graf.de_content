@@ -14,7 +14,7 @@
 //   POST /portal/geraet-loeschen       { id }
 //   Abrechnen (belege.ts):
 //   GET  /portal/abrechnen             Termine ohne Beleg, frühere Kunden, Stundensatz
-//   POST /portal/beleg                 { zahlart, anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum, positionen, termin? }
+//   POST /portal/beleg                 { zahlart, anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum, positionen, termin?, mautic? }
 //   POST /portal/ohne-beleg            { id }   Termin ohne Beleg aus der Liste nehmen
 //   GET  /portal/belege?suche=…        offene Rechnungen + letzte bzw. gefundene Belege
 //   GET  /portal/beleg-qr?id=…         QR-Codes (Kundenlink, GiroCode) als SVG
@@ -34,6 +34,7 @@ import { kalender } from "./kalender.ts";
 import { vergessen } from "./zeiten.ts";
 import { mailAusfallKunde, meldeAlex, datumLang, uhrzeit } from "./mail.ts";
 import { Fehler, jetzt, nacheinander, bremse, text } from "./werkzeug.ts";
+import { kundenMitMautic, mauticAbgleich } from "./mautic.ts";
 import { termineOffen, kunden, belegAnlegen, ohneBeleg, belegeListe, belegQr, belegNach, belegStornieren, belegBezahlt,
   belegeZuBuchungen, absenderFehlt, dateiname, euro } from "./belege.ts";
 import { PasskeyFehler, neueChallenge, herkunftAus, pruefeRegistrierung, pruefeAnmeldung, b64u } from "./passkey.ts";
@@ -283,7 +284,7 @@ async function verteile(
     return {
       ergebnis: {
         termine: termineOffen(),
-        kunden: kunden(),
+        ...(await kundenMitMautic(kunden())),
         stundensatz: konfig.beleg.stundensatz,
         stundensatz_text: konfig.beleg.stundensatz ? euro(konfig.beleg.stundensatz) : "",
         bank: konfig.beleg.iban !== "",
@@ -294,8 +295,10 @@ async function verteile(
 
   if (pfad === "/portal/beleg" && post) {
     ich();
-    const r = await belegAnlegen(await lies());
-    return { ergebnis: { mail: r.mail, ...(await belegQr(r.beleg.id)) } };
+    const e = await lies();
+    const r = await belegAnlegen(e);
+    const m = await mauticAbgleich(r.beleg, e.mautic);
+    return { ergebnis: { mail: r.mail, ...m, ...(await belegQr(r.beleg.id)) } };
   }
 
   if (pfad === "/portal/ohne-beleg" && post) {
