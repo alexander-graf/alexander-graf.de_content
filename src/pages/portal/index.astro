@@ -366,6 +366,10 @@
         border-left: 4px solid var(--blau);
         background: #fff;
       }
+      .meldung.nah {
+        border-left-color: var(--rot);
+        margin: 0.6rem 0;
+      }
       .karte {
         background: #fff;
         border-radius: 10px;
@@ -631,6 +635,16 @@
       function melde(text = "") {
         $("meldung").textContent = text;
         $("meldung").hidden = text === "";
+        for (const m of document.querySelectorAll(".meldung.nah")) m.remove();
+      }
+
+      /** Meldung direkt unter der Knopfgruppe des geklickten Knopfs, statt oben außer Sicht. */
+      function meldeBei(b: HTMLElement, text: string) {
+        melde();
+        const gruppe = b.closest(".zahlknoepfe, .vorschau-knoepfe") ?? b;
+        const p = Object.assign(document.createElement("p"), { className: "meldung nah", textContent: text, role: "alert" });
+        gruppe.after(p);
+        p.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
 
       type Ansicht = "einrichten" | "anmelden" | "termine" | "abrechnen" | "belege" | "geraete";
@@ -644,15 +658,19 @@
         }
       }
 
-      function fehler(e: unknown) {
+      function fehler(e: unknown, b?: HTMLElement) {
         if (e instanceof Abgemeldet) {
           zeige("anmelden");
           return melde("Bitte neu anmelden.");
         }
-        if (e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "AbortError")) {
-          return melde("Abgebrochen.");
-        }
-        melde(e instanceof Error ? e.message : String(e));
+        const text =
+          e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "AbortError")
+            ? "Abgebrochen."
+            : e instanceof Error
+              ? e.message
+              : String(e);
+        if (b && b.isConnected && b.offsetParent !== null) meldeBei(b, text);
+        else melde(text);
       }
 
       async function mitKnopf(b: HTMLButtonElement, f: () => Promise<void>) {
@@ -661,7 +679,7 @@
         try {
           await f();
         } catch (e) {
-          fehler(e);
+          fehler(e, b);
         } finally {
           b.disabled = false;
         }
@@ -1319,8 +1337,8 @@
       $("vorschau-knopf").addEventListener("click", () => mitKnopf($<HTMLButtonElement>("vorschau-knopf"), vorschauZeigen));
       $("vorschau-ausstellen").addEventListener("click", () =>
         mitKnopf($<HTMLButtonElement>("vorschau-ausstellen"), async () => {
-          $<HTMLDialogElement>("vorschau-dialog").close();
           await belegAusstellen("ueberweisung", true);
+          $<HTMLDialogElement>("vorschau-dialog").close();
         }),
       );
       $("ergebnis-weiter").addEventListener("click", () => ladeAbrechnen().catch(fehler));
