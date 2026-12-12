@@ -1334,6 +1334,10 @@
       $("formular-zurueck").addEventListener("click", abrechnenListe);
       $("formular").addEventListener("submit", (ev) => ev.preventDefault());
       $("position-plus").addEventListener("click", () => positionPlus());
+      // Sobald Alex nach einem Fehler etwas ändert, ist die rote Meldung überholt
+      $("formular").addEventListener("input", () => {
+        for (const m of document.querySelectorAll(".meldung.nah")) m.remove();
+      });
       $("vorschau-knopf").addEventListener("click", () => mitKnopf($<HTMLButtonElement>("vorschau-knopf"), vorschauZeigen));
       $("vorschau-ausstellen").addEventListener("click", () =>
         mitKnopf($<HTMLButtonElement>("vorschau-ausstellen"), async () => {

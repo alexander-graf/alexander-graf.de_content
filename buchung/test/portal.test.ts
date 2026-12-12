@@ -448,6 +448,23 @@ test("Termin abrechnen: erscheint unter Abrechnen, danach nicht mehr; kostenlose
   assert.equal(termine.find((x: any) => x.id === a[0].id).beleg, r.j.beleg.nummer);
 });
 
+test("Termin abrechnen: frühere Angaben nur bei gleichem Nachnamen, nicht bei geteilter E-Mail", async () => {
+  const db = new DatabaseSync(join(ordner, "b.sqlite"));
+  const t = Math.floor(Date.now() / 1000) - 2 * 86400;
+  const neu = (name: string, tok: string) =>
+    db.prepare(`INSERT INTO buchungen (token, typ, typ_name, dauer, beginn, ende, name, telefon, telefon_norm, email, anliegen, status, erstellt)
+      VALUES (?, 'vorort', 'Vor Ort', 60, ?, ?, ?, '0911 3', '09113', 'ERIKA@example.org', 'x', 'gebucht', ?)`).run(tok, t, t + 3600, name, t);
+  neu("Erika Muster", "c".repeat(32));
+  neu("Hans Nachbar", "d".repeat(32));
+  db.close();
+  const a = (await api("/portal/abrechnen", undefined, sitzung)).j.termine;
+  const erika = a.find((x: any) => x.name === "Erika Muster");
+  const hans = a.find((x: any) => x.name === "Hans Nachbar");
+  assert.deepEqual([erika.nachname, erika.firma, erika.strasse], ["Muster", "Muster GmbH", "Weg 2"]);
+  assert.deepEqual([hans.vorname, hans.nachname, hans.firma, hans.strasse], ["Hans", "Nachbar", "", ""]);
+  for (const x of [erika, hans]) assert.equal((await api("/portal/ohne-beleg", { id: x.id }, sitzung)).j.ok, true);
+});
+
 test("CRM-Nummern: dieselbe Reihe wie die Belege, Freigeben ohne Lücke", async () => {
   const crm = async (pfad: string, koerper?: unknown, schluessel = CRM) => {
     const r = await fetch(`${BASIS}/buchung-api/crm/${pfad}`, {

@@ -248,12 +248,15 @@ export function termineOffen() {
 const KUNDE_SPALTEN = KUNDENFELDER.join(", ");
 
 function kundeZurBuchung(b: Buchung): Kunde & { name: string } {
-  // Gab es schon einen Beleg an dieselbe E-Mail-Adresse, dessen Angaben vorschlagen
-  const frueher = b.email
+  // Gab es schon einen Beleg an dieselbe E-Mail-Adresse, dessen Angaben vorschlagen –
+  // aber nur, wenn es derselbe Mensch ist (Nachname steht im Buchungsnamen). Teilen sich
+  // zwei eine Adresse (Familie, Büro), gilt der Name aus der Buchung.
+  const vorher = b.email
     ? (db.prepare(`SELECT ${KUNDE_SPALTEN} FROM belege WHERE lower(email) = lower(?) AND art != 'storno' ORDER BY id DESC LIMIT 1`).get(b.email) as
         | Kunde
         | undefined)
     : undefined;
+  const frueher = vorher && vorher.nachname && ` ${normal(b.name)} `.includes(` ${normal(vorher.nachname)} `) ? vorher : undefined;
   const k: Kunde = frueher
     ? { ...frueher, telefon: frueher.telefon || b.telefon }
     : { anrede: "", ...nameTeilen(b.name), firma: b.firma, strasse: "", plz: "", ort: "", land: "", email: b.email, telefon: b.telefon };
@@ -295,6 +298,7 @@ function positionenAus(roh: unknown): Position[] {
     if (!t) throw new Fehler(`Position ${i + 1}: Was wurde gemacht?`);
     const minuten = minutenAus(p?.zeit);
     if (String(p?.zeit ?? "").trim() && minuten === null) throw new Fehler(`Position ${i + 1}: Zeit bitte als 1:30 oder 1,5 eintragen.`);
+    if (minuten === null && !String(p?.betrag ?? "").trim()) throw new Fehler(`Position ${i + 1}: Bitte Zeit oder Betrag eintragen.`);
     let betrag: number | null;
     let satz: number | null = null;
     if (minuten !== null && !String(p?.betrag ?? "").trim()) {
