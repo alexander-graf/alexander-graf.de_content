@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, readdirSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, generateKeyPairSync, randomBytes, sign, type KeyObject } from "node:crypto";
@@ -96,6 +96,12 @@ before(async () => {
       BASIS_URL: BASIS,
       PORTAL_EINRICHTEN: SCHLUESSEL,
       TELEGRAM_TOKEN: "",
+      BELEG_STRASSE: "Teststraße 1",
+      BELEG_ORT: "12345 Testort",
+      BELEG_IBAN: "DE02 1203 0000 0000 2020 51",
+      BELEG_BIC: "BYLADEM1001",
+      BELEG_BANK: "Testbank",
+      BELEG_STUNDENSATZ: "60",
     },
     stdio: ["ignore", "pipe", "inherit"],
   });
@@ -227,6 +233,110 @@ test("Geräte: Liste, eigenes nicht löschbar, anderes löschen beendet dessen S
   const id = liste[liste.length - 1].id;
   assert.equal((await api("/portal/geraet-loeschen", { id }, sitzung)).j.ok, true);
   assert.equal((await api("/portal/termine", undefined, zweiteSitzung)).status, 401);
+});
+
+const JAHR = new Date().getFullYear();
+const mails = () => (existsSync(join(ordner, "mails")) ? readdirSync(join(ordner, "mails")).map((f) => readFileSync(join(ordner, "mails", f), "utf8")) : []);
+
+test("Abgesagten Termin löschen, danach ist er weg", async () => {
+  const t = (await api("/portal/termine", undefined, sitzung)).j.termine;
+  const abgesagt = t.find((x: any) => x.status === "abgesagt");
+  assert.equal(abgesagt.loeschbar, true);
+  const r = await api("/portal/loeschen", { id: abgesagt.id }, sitzung);
+  assert.equal(r.j.ok, true, r.j.meldung);
+  assert.equal(r.j.termine.some((x: any) => x.id === abgesagt.id), false);
+  assert.equal((await api("/portal/loeschen", { id: abgesagt.id }, sitzung)).status, 400);
+});
+
+let rechnungId = 0;
+test("Rechnung ohne Termin: Stunden × Satz, Nummer, PDF, Mail mit Anhang, GiroCode", async () => {
+  const a = await api("/portal/abrechnen", undefined, sitzung);
+  assert.equal(a.j.absender_fehlt, null);
+  assert.equal(a.j.stundensatz, 6000);
+  assert.equal((await api("/portal/beleg", { zahlart: "bar" })).status, 401);
+  const vorher = mails().length;
+  const r = await api("/portal/beleg", {
+    zahlart: "ueberweisung", name: "Erika Muster", firma: "Muster GmbH", anschrift: "Weg 2\n90000 Nürnberg",
+    email: "erika@example.org", leistungsdatum: `${JAHR}-01-02`,
+    positionen: [{ text: "Backup eingerichtet", zeit: "1:30" }, { text: "SSD 1 TB", betrag: "89,90" }],
+  }, sitzung);
+  assert.equal(r.j.ok, true, r.j.meldung);
+  assert.equal(r.j.beleg.nummer, `${JAHR}-001`);
+  assert.equal(r.j.beleg.betrag, "179,90 €");
+  assert.equal(r.j.beleg.offen, true);
+  assert.equal(r.j.mail, true);
+  assert.match(r.j.giro_svg, /<svg/);
+  assert.match(r.j.link, /\/buchung-api\/beleg\/\?t=[0-9a-f]{32}$/);
+  rechnungId = r.j.beleg.id;
+  const m = mails();
+  assert.equal(m.length, vorher + 1);
+  const mail = m.find((x) => x.includes("Rechnung-" + JAHR + "-001.pdf"));
+  assert.ok(mail, "Mail mit PDF-Anhang fehlt");
+
+  const pdf = await fetch(`${BASIS}/buchung-api/portal/beleg-pdf/?id=${rechnungId}`, { headers: { Cookie: sitzung } });
+  assert.equal(pdf.headers.get("content-type"), "application/pdf");
+  assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 4).toString(), "%PDF");
+  assert.equal((await fetch(`${BASIS}/buchung-api/portal/beleg-pdf/?id=${rechnungId}`)).status, 401);
+
+  const kunde = await fetch(r.j.link.replace("http://localhost:" + PORT, BASIS));
+  assert.equal(kunde.headers.get("content-type"), "application/pdf");
+  assert.equal((await fetch(`${BASIS}/buchung-api/beleg/?t=${"0".repeat(32)}`)).status, 404);
+});
+
+test("Rechnung bezahlt, Quittung bar, Storno mit eigener Nummer und Mail", async () => {
+  assert.equal((await api("/portal/belege", undefined, sitzung)).j.offen.length, 1);
+  assert.equal((await api("/portal/bezahlt", { id: rechnungId }, sitzung)).j.ok, true);
+  assert.equal((await api("/portal/belege", undefined, sitzung)).j.offen.length, 0);
+
+  const q = await api("/portal/beleg", {
+    zahlart: "bar", name: "Max Bar", leistungsdatum: `${JAHR}-01-03`, positionen: [{ text: "Drucker", betrag: "45" }],
+  }, sitzung);
+  assert.equal(q.j.beleg.nummer, `${JAHR}-002`);
+  assert.equal(q.j.mail, null);
+  assert.equal(q.j.giro_svg, "");
+
+  const vorher = mails().length;
+  const s = await api("/portal/storno", { id: rechnungId }, sitzung);
+  assert.equal(s.j.ok, true, s.j.meldung);
+  assert.equal(s.j.nummer, `${JAHR}-003`);
+  assert.equal(mails().length, vorher + 1, "Storno-Mail fehlt");
+  assert.equal((await api("/portal/storno", { id: rechnungId }, sitzung)).status, 400);
+
+  const l = (await api("/portal/belege?suche=muster%20gmbh", undefined, sitzung)).j.belege;
+  assert.equal(l.length, 2);
+  assert.equal(l.find((b: any) => b.id === rechnungId).storniert, true);
+  assert.equal((await api("/portal/belege?suche=nurnberg", undefined, sitzung)).j.belege.length, 0); // Anschrift wird nicht durchsucht
+});
+
+test("Fehleingaben werden abgelehnt", async () => {
+  const f = (e: any) => api("/portal/beleg", { zahlart: "bar", name: "X", leistungsdatum: `${JAHR}-01-03`, ...e }, sitzung);
+  assert.equal((await f({ positionen: [] })).status, 400);
+  assert.equal((await f({ positionen: [{ text: "a", betrag: "abc" }] })).status, 400);
+  assert.equal((await f({ positionen: [{ text: "a", zeit: "x7" }] })).status, 400);
+  assert.equal((await f({ positionen: [{ text: "a", betrag: "5" }], leistungsdatum: "2099-01-01" })).status, 400);
+  assert.equal((await f({ zahlart: "karte", positionen: [{ text: "a", betrag: "5" }] })).status, 400);
+});
+
+test("Termin abrechnen: erscheint unter Abrechnen, danach nicht mehr; kostenlose nie", async () => {
+  const db = new DatabaseSync(join(ordner, "b.sqlite"));
+  const t = Math.floor(Date.now() / 1000) - 3 * 86400;
+  const neu = (typ: string, tok: string) =>
+    db.prepare(`INSERT INTO buchungen (token, typ, typ_name, dauer, beginn, ende, name, telefon, telefon_norm, email, anliegen, status, erstellt)
+      VALUES (?, ?, 'Vor Ort', 60, ?, ?, 'Paul Vorort', '0911 1', '09111', 'paul@example.org', 'Server', 'gebucht', ?)`).run(tok, typ, t, t + 3600, t);
+  neu("vorort", "a".repeat(32));
+  neu("erstgespraech", "b".repeat(32));
+  db.close();
+  const a = (await api("/portal/abrechnen", undefined, sitzung)).j.termine;
+  assert.equal(a.length, 1);
+  assert.equal(a[0].name, "Paul Vorort");
+  const r = await api("/portal/beleg", {
+    termin: a[0].id, zahlart: "bar", name: "Paul Vorort", leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "Server", zeit: "45m" }],
+  }, sitzung);
+  assert.equal(r.j.beleg.betrag, "45,00 €");
+  assert.equal((await api("/portal/abrechnen", undefined, sitzung)).j.termine.length, 0);
+  assert.equal((await api("/portal/beleg", { termin: a[0].id, zahlart: "bar", name: "P", leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "x", betrag: "1" }] }, sitzung)).status, 400);
+  const termine = (await api("/portal/termine", undefined, sitzung)).j.termine;
+  assert.equal(termine.find((x: any) => x.id === a[0].id).beleg, r.j.beleg.nummer);
 });
 
 test("Abmelden beendet die Sitzung", async () => {

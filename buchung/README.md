@@ -2,12 +2,14 @@
 
 Kleiner Node-Dienst hinter `/buchung-api/` (Traefik schneidet das Präfix ab).
 Node 24 führt die `.ts`-Dateien direkt aus, SQLite ist eingebaut (`node:sqlite`);
-einzige Abhängigkeit ist das SES-SDK.
+Abhängigkeiten: SES-SDK und `qrcode`; für die Belege-PDFs `typst` (im Image per apk).
 
 | Datei | Was |
 |---|---|
 | `src/server.ts` | HTTP: `/zeiten`, `/buchen`, `/details`, `/absagen`, `/absagen-alex`, `/gesund`, `/portal/*` |
-| `src/portal.ts` | Portal für Alex: Sitzung (Cookie), Termine, Absage, Geräte |
+| `src/portal.ts` | Portal für Alex: Sitzung (Cookie), Termine, Absage, Geräte, Routen fürs Abrechnen |
+| `src/belege.ts` | Quittung/Rechnung/Storno: Nummern, PDF (typst), GiroCode, Mails |
+| `vorlage/beleg.typ` | Satz des Belegs, liest `daten.json` (Texte fertig formatiert) |
 | `src/passkey.ts` | WebAuthn-Prüfung ohne Bibliothek (ES256/RS256 mit `node:crypto`) |
 | `src/werkzeug.ts` | Fehler, Bremse, Reihenfolge – gemeinsam für Buchung und Portal |
 | `src/zeiten.ts` | welche Beginnzeiten frei sind |
@@ -45,7 +47,41 @@ spätestens nach 30 Tagen. POSTs brauchen den Kopf `X-Portal: 1`.
   QR-Code mit dem Handy, ohne eigenen Passkey.
 - **Handy weg, kein Zugang mehr:** alle Passkeys löschen, dann wieder der Einrichtungslink:
   `docker exec alexander-graf-buchung node -e "new (require('node:sqlite').DatabaseSync)('/daten/buchung.sqlite').exec('DELETE FROM passkeys')"`
+- **Am Handy in Chrome einrichten, nicht in Firefox.** Firefox (Android) legt den Passkey nur
+  auf dem Gerät ab, nicht im Google-Passwortmanager. Dann findet der QR-Weg vom PC nichts
+  („keine Passkeys verfügbar“), und das Handy kann keinen zweiten Passkey anlegen. Abhilfe:
+  Passkeys löschen (Befehl oben), in Chrome neu einrichten.
+- Am PC: Chrome → „Mit Passkey anmelden“ → „Anderes Gerät“ → QR-Code mit der Kamera-App
+  (keine Scanner-App, die zeigt nur den „FIDO:/…“-Text) scannen, Bluetooth an beiden Geräten.
+  Firefox unter Linux kann den QR-Weg nicht.
+- **PC anmelden aus dem Portal:** „Zugang“ → „QR-Code scannen“ liest den QR-Code des PCs mit der
+  Kamera im Browser (BarcodeDetector, nur Chrome) und bietet ihn als Link an (`intent:…;scheme=FIDO`,
+  zweiter Versuch mit dem rohen `FIDO:/…`). Android übernimmt dann wie bei der Kamera-App.
+  **Ungeprüft am echten Handy** – klappt es nicht, bleibt die Kamera-App.
+- Termine sind nach Terminbeginn sortiert. „neu“ = gebucht seit dem letzten Verlassen der Terminliste
+  (merkt sich das Gerät in `localStorage`, beim ersten Mal: letzte 24 h).
+- Abgesagte Termine lassen sich in der Karte „Aus der Liste löschen“; sonst verschwinden sie
+  mit dem 30-Tage-Aufräumen.
 - Passkeys und Sitzungen bleiben beim 30-Tage-Aufräumen stehen; Termine nicht.
+
+## Abrechnen (Portal: „Abrechnen“, „Belege“)
+
+- **Abrechnen** listet Termine von heute und den letzten 30 Tagen ohne Beleg. Termintypen mit
+  `"kostenlos": true` in `buchung.json` (CMS: Häkchen „Kostenlos“) stehen dort nie, z. B. das Erstgespräch.
+  „Ohne Beleg“ nimmt einen Termin heraus (Tabelle `ohne_beleg`), „Ohne Termin abrechnen“ für alles andere.
+- Formular: Name (Vorschläge aus früheren Belegen füllen Firma/Anschrift/E-Mail), Leistungsdatum,
+  Positionen mit **Zeit** (`1:30`, `1,5`, `45m` → minutengenau × `BELEG_STUNDENSATZ`) **oder Betrag**.
+  **Bar** = Quittung (bezahlt), **Überweisung** = Rechnung mit GiroCode.
+- Danach: Mail mit PDF (wenn E-Mail eingetragen), auf dem Display der GiroCode (Kunde überweist mit der
+  Banking-App) und ein QR-Code mit dem Link aufs PDF (`/buchung-api/beleg/?t=…`, `BELEG_LINK_TAGE`, Vorgabe 30).
+- **Nummern:** eine Reihe pro Jahr für Quittung, Rechnung, Storno: `2026-001`, `2026-002` … Vergeben in
+  derselben Transaktion wie das PDF (typst läuft synchron) → lückenlos. Andere Startnummer:
+  `BELEG_START=2027:5`.
+- **Unveränderlich:** PDF liegt in der Tabelle `belege`; Korrektur nur per „Stornieren“ (eigene Nummer,
+  negativer Betrag, Mail an den Kunden, wenn das Original per Mail ging). Belege hängen nicht an der
+  Buchung (nur deren Token) und werden **nie** automatisch gelöscht.
+- **Belege:** offene Rechnungen mit „Bezahlt“, Suche (Nummer, Name, Firma, E-Mail, Leistung), PDF, QR, Storno.
+- Ohne `BELEG_STRASSE`/`BELEG_ORT` stellt das Portal keine Belege aus, ohne `BELEG_IBAN` keine Rechnungen.
 
 ## Kalender
 
@@ -71,6 +107,13 @@ BUCHUNG_AWS_SECRET_ACCESS_KEY=
 BUCHUNG_TELEGRAM_TOKEN=
 BUCHUNG_TELEGRAM_CHAT_ID=
 PORTAL_EINRICHTEN=                # Einmal-Schlüssel für den ersten Passkey (siehe Portal)
+BELEG_STRASSE=                    # Absender auf Belegen (Pflicht fürs Abrechnen)
+BELEG_ORT=                        # „PLZ Ort“
+BELEG_IBAN=                       # ohne: nur Quittungen
+BELEG_BIC=
+BELEG_BANK=
+BELEG_STUNDENSATZ=                # Euro je Stunde, z. B. 75 oder 72,50
+# optional: BELEG_STEUERNUMMER, BELEG_INHABER (Vorgabe Alexander Graf), BELEG_START=2027:5
 # optional: BUCHUNG_MAIL_ABSENDER, BUCHUNG_MAIL_AN, BUCHUNG_KALENDER=test
 ```
 
@@ -81,7 +124,9 @@ Ohne `TURNSTILE_SECRET` lehnt der Dienst jede Buchung ab (außer im Testmodus).
 ```
 cd buchung && npm install
 KALENDER=test DATENBANK=/tmp/b.sqlite MAIL_ORDNER=/tmp/mails BASIS_URL=http://localhost:4321 \
-  PORTAL_EINRICHTEN=lokal-einrichten-0123456789 npm start
+  PORTAL_EINRICHTEN=lokal-einrichten-0123456789 \
+  BELEG_STRASSE="Musterweg 1" BELEG_ORT="91000 Musterstadt" BELEG_IBAN=DE02120300000000202051 \
+  BELEG_BIC=BYLADEM1001 BELEG_STUNDENSATZ=60 npm start
 # zweites Terminal, im Repo:
 npm run dev        # Vite leitet /buchung-api/ auf Port 8788
 ```

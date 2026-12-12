@@ -73,6 +73,17 @@ services:
       - TELEGRAM_TOKEN=${BUCHUNG_TELEGRAM_TOKEN}
       - TELEGRAM_CHAT_ID=${BUCHUNG_TELEGRAM_CHAT_ID}
       - PORTAL_EINRICHTEN=${PORTAL_EINRICHTEN:-}
+      # Belege: Absender, Bank, Stundensatz (buchung/README.md, Abschnitt Abrechnen)
+      - BELEG_STRASSE=${BELEG_STRASSE:-}
+      - BELEG_ORT=${BELEG_ORT:-}
+      - BELEG_STEUERNUMMER=${BELEG_STEUERNUMMER:-}
+      - BELEG_IBAN=${BELEG_IBAN:-}
+      - BELEG_BIC=${BELEG_BIC:-}
+      - BELEG_BANK=${BELEG_BANK:-}
+      - BELEG_INHABER=${BELEG_INHABER:-Alexander Graf}
+      - BELEG_STUNDENSATZ=${BELEG_STUNDENSATZ:-}
+      - BELEG_START=${BELEG_START:-}
+      - BELEG_LINK_TAGE=${BELEG_LINK_TAGE:-30}
     volumes:
       - buchung-daten:/daten
     networks:

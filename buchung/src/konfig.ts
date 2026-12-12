@@ -11,6 +11,7 @@ export type Termintyp = {
   titel_kalender: string;
   dauer: number;
   beschreibung: string;
+  kostenlos?: boolean; // erscheint nicht unter „Abrechnen“
 };
 
 export type Buchungsdaten = {
@@ -62,6 +63,35 @@ export const konfig = {
 
   telegramToken: env.TELEGRAM_TOKEN ?? "",
   telegramChat: env.TELEGRAM_CHAT_ID ?? "",
+
+  // Belege (Quittung/Rechnung): Absender, Bank, Satz. Nur aus .env, nie im Repo.
+  beleg: {
+    name: env.BELEG_NAME ?? "Alexander Graf",
+    zusatz: env.BELEG_ZUSATZ ?? "IT-Service",
+    strasse: env.BELEG_STRASSE ?? "",
+    ort: env.BELEG_ORT ?? "",
+    telefon: env.BELEG_TELEFON ?? "0179 1577763",
+    email: env.BELEG_EMAIL ?? env.MAIL_AN_ALEX ?? "info@alexander-graf.de",
+    web: env.BELEG_WEB ?? "alexandergraf.de",
+    steuernummer: env.BELEG_STEUERNUMMER ?? "",
+    hinweis: env.BELEG_HINWEIS ?? "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.",
+    inhaber: env.BELEG_INHABER ?? env.BELEG_NAME ?? "Alexander Graf",
+    bank: env.BELEG_BANK ?? "",
+    iban: (env.BELEG_IBAN ?? "").replace(/\s+/g, "").toUpperCase(),
+    bic: (env.BELEG_BIC ?? "").replace(/\s+/g, "").toUpperCase(),
+    // Euro je Stunde, z. B. „85“ oder „85,50“; leer = nur Pauschalbeträge
+    stundensatz: Math.round(Number((env.BELEG_STUNDENSATZ ?? "").replace(",", ".")) * 100) || 0,
+    // Erste Nummer je Jahr, falls nicht bei 1 begonnen wird: „2027:5,2028:1“
+    start: Object.fromEntries(
+      (env.BELEG_START ?? "")
+        .split(",")
+        .map((s) => s.split(":").map((x) => Number(x.trim())))
+        .filter(([j, n]) => j > 2000 && n > 0),
+    ) as Record<number, number>,
+    linkTage: Number(env.BELEG_LINK_TAGE ?? 30),
+    typst: env.TYPST ?? "typst",
+    schriften: env.BELEG_SCHRIFTEN ?? "",
+  },
 };
 
 export function vorschau(): boolean {

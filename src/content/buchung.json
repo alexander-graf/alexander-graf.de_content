@@ -5,7 +5,8 @@
       "name": "Kostenloses Erstgespräch",
       "titel_kalender": "Erstgespräch",
       "dauer": 20,
-      "beschreibung": "20 Minuten am Telefon. Ich rufe Sie zur gewählten Zeit unter Ihrer Nummer an."
+      "beschreibung": "20 Minuten am Telefon. Ich rufe Sie zur gewählten Zeit unter Ihrer Nummer an.",
+      "kostenlos": true
     }
   ],
   "zeiten": [

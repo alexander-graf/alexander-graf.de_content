@@ -9,6 +9,7 @@
 //   POST /absagen                    { t }
 //   GET  /details?a=…                Termin zum Absage-Link für Alex (mit Kundendaten)
 //   POST /absagen-alex               { a, grund }   ohne Frist, Grund geht an den Kunden
+//   GET  /beleg?t=…                  PDF eines Belegs für den Kunden (QR im Portal, befristet)
 //   …/portal/*                       Portal für Alex, siehe portal.ts
 //   GET  /gesund
 
@@ -21,6 +22,7 @@ import { freieZeiten, vergessen } from "./zeiten.ts";
 import { mailBestaetigung, mailAbsageKunde, meldeAlex, datumLang, uhrzeit } from "./mail.ts";
 import { Fehler, jetzt, nacheinander, bremse, text } from "./werkzeug.ts";
 import { portal, absageDurchAlex, portalAufraeumen } from "./portal.ts";
+import { belegNachToken, dateiname } from "./belege.ts";
 
 async function turnstileGueltig(antwort: string, ip: string): Promise<boolean> {
   if (!konfig.turnstileSecret) return vorschau(); // lokal ohne Schlüssel erlaubt
@@ -200,6 +202,17 @@ async function lies(req: IncomingMessage): Promise<Record<string, unknown>> {
   }
 }
 
+function sendeDatei(res: ServerResponse, d: { typ: string; name: string; inhalt: Uint8Array }) {
+  res.writeHead(200, {
+    "Content-Type": d.typ,
+    "Content-Disposition": `inline; filename="${d.name}"`,
+    "Cache-Control": "private, no-store",
+    "X-Robots-Tag": "noindex",
+    "X-Content-Type-Options": "nosniff",
+  });
+  res.end(d.inhalt);
+}
+
 function antworte(res: ServerResponse, status: number, inhalt: Record<string, unknown>, cookie?: string) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
@@ -219,7 +232,16 @@ const server = createServer(async (req, res) => {
     if (pfad.startsWith("/portal/")) {
       const p = await portal(pfad, post, req, () => lies(req), ip);
       if (!p) return antworte(res, 404, { ok: false, meldung: "Unbekannte Adresse." });
+      if (p.datei) return sendeDatei(res, p.datei);
       return antworte(res, 200, { ok: true, ...p.ergebnis }, p.cookie);
+    }
+    if (pfad === "/beleg" && !post) {
+      const b = belegNachToken(url.searchParams.get("t") ?? "");
+      if (!b) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" });
+        return res.end("Diesen Beleg gibt es unter diesem Link nicht (mehr). Bitte fragen Sie bei Alexander Graf nach: 0179 1577763.");
+      }
+      return sendeDatei(res, { typ: "application/pdf", name: dateiname(b), inhalt: b.pdf });
     }
     let ergebnis: Record<string, unknown>;
     if (pfad === "/gesund") ergebnis = {};

@@ -9,8 +9,18 @@
 //   POST /portal/abmelden
 //   GET  /portal/termine               kommende und vergangene (so weit noch gespeichert)
 //   POST /portal/absagen               { id, grund }
+//   POST /portal/loeschen              { id }   abgesagten Termin aus der Liste löschen
 //   GET  /portal/geraete               eingerichtete Passkeys
 //   POST /portal/geraet-loeschen       { id }
+//   Abrechnen (belege.ts):
+//   GET  /portal/abrechnen             Termine ohne Beleg, frühere Kunden, Stundensatz
+//   POST /portal/beleg                 { zahlart, name, firma, anschrift, email, leistungsdatum, positionen, termin? }
+//   POST /portal/ohne-beleg            { id }   Termin ohne Beleg aus der Liste nehmen
+//   GET  /portal/belege?suche=…        offene Rechnungen + letzte bzw. gefundene Belege
+//   GET  /portal/beleg-qr?id=…         QR-Codes (Kundenlink, GiroCode) als SVG
+//   GET  /portal/beleg-pdf?id=…        das PDF
+//   POST /portal/storno                { id }
+//   POST /portal/bezahlt               { id, bezahlt }
 //
 // Den ersten Passkey legt der Einrichtungslink an (PORTAL_EINRICHTEN), weitere Geräte
 // nur aus einer angemeldeten Sitzung. POST nur mit Kopf „X-Portal: 1“: den setzt nur
@@ -24,6 +34,8 @@ import { kalender } from "./kalender.ts";
 import { vergessen } from "./zeiten.ts";
 import { mailAusfallKunde, meldeAlex, datumLang, uhrzeit } from "./mail.ts";
 import { Fehler, jetzt, nacheinander, bremse, text } from "./werkzeug.ts";
+import { termineOffen, kunden, belegAnlegen, ohneBeleg, belegeListe, belegQr, belegNach, belegStornieren, belegBezahlt,
+  belegeZuBuchungen, absenderFehlt, dateiname, euro } from "./belege.ts";
 import { PasskeyFehler, neueChallenge, herkunftAus, pruefeRegistrierung, pruefeAnmeldung, b64u } from "./passkey.ts";
 
 const LEERLAUF = 7 * 86400; // nach 7 Tagen ohne Aufruf abgemeldet
@@ -35,7 +47,11 @@ const herkunft = () => herkunftAus(konfig.basisUrl);
 const sicher = () => konfig.basisUrl.startsWith("https://");
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export type PortalAntwort = { ergebnis: Record<string, unknown>; cookie?: string };
+export type PortalAntwort = {
+  ergebnis: Record<string, unknown>;
+  cookie?: string;
+  datei?: { typ: string; name: string; inhalt: Uint8Array };
+};
 
 // --- Absage durch Alex (auch vom Link aus Telegram/Mail benutzt) ------------------
 
@@ -122,6 +138,7 @@ function einrichtenErlaubt(req: IncomingMessage, e: Record<string, unknown>, ip:
 function termine() {
   const zeilen = db.prepare("SELECT * FROM buchungen ORDER BY beginn").all() as Buchung[];
   const t = jetzt();
+  const belege = belegeZuBuchungen();
   return {
     jetzt: t,
     loeschen_nach_tagen: daten().regeln.loeschen_nach_tagen,
@@ -142,6 +159,8 @@ function termine() {
       erstellt: b.erstellt,
       abgesagt: b.abgesagt,
       absagbar: b.status === GEBUCHT && b.beginn > t,
+      loeschbar: b.status === ABGESAGT,
+      beleg: belege.get(b.token) ?? null,
     })),
   };
 }
@@ -177,6 +196,7 @@ async function verteile(
   ip: string,
 ): Promise<PortalAntwort | null> {
   const ich = () => nurAngemeldet(req);
+  const frage = new URL(req.url ?? "/", "http://x").searchParams;
 
   if (pfad === "/portal/status" && !post) {
     return { ergebnis: { angemeldet: angemeldet(req) !== null, eingerichtet: anzahlPasskeys() > 0 } };
@@ -247,6 +267,71 @@ async function verteile(
     const b = db.prepare("SELECT * FROM buchungen WHERE id = ?").get(Number(e.id)) as Buchung | undefined;
     if (!b) throw new Fehler("Diesen Termin gibt es nicht (mehr).");
     return { ergebnis: await absageDurchAlex(b, e.grund) };
+  }
+
+  if (pfad === "/portal/loeschen" && post) {
+    ich();
+    const id = Number((await lies()).id);
+    const r = db.prepare("DELETE FROM buchungen WHERE id = ? AND status = ?").run(id, ABGESAGT);
+    if (!r.changes) throw new Fehler("Nur abgesagte Termine lassen sich löschen.");
+    return { ergebnis: termine() };
+  }
+
+  // --- Abrechnen ---
+  if (pfad === "/portal/abrechnen" && !post) {
+    ich();
+    return {
+      ergebnis: {
+        termine: termineOffen(),
+        kunden: kunden(),
+        stundensatz: konfig.beleg.stundensatz,
+        stundensatz_text: konfig.beleg.stundensatz ? euro(konfig.beleg.stundensatz) : "",
+        bank: konfig.beleg.iban !== "",
+        absender_fehlt: absenderFehlt(),
+      },
+    };
+  }
+
+  if (pfad === "/portal/beleg" && post) {
+    ich();
+    const r = await belegAnlegen(await lies());
+    return { ergebnis: { mail: r.mail, ...(await belegQr(r.beleg.id)) } };
+  }
+
+  if (pfad === "/portal/ohne-beleg" && post) {
+    ich();
+    ohneBeleg(Number((await lies()).id));
+    return { ergebnis: {} };
+  }
+
+  if (pfad === "/portal/belege" && !post) {
+    ich();
+    return { ergebnis: belegeListe(frage.get("suche") ?? "") };
+  }
+
+  if (pfad === "/portal/beleg-qr" && !post) {
+    ich();
+    return { ergebnis: await belegQr(Number(frage.get("id"))) };
+  }
+
+  if (pfad === "/portal/beleg-pdf" && !post) {
+    ich();
+    const b = belegNach(Number(frage.get("id")));
+    if (!b) throw new Fehler("Diesen Beleg gibt es nicht.", {}, 404);
+    return { ergebnis: {}, datei: { typ: "application/pdf", name: dateiname(b), inhalt: b.pdf } };
+  }
+
+  if (pfad === "/portal/storno" && post) {
+    ich();
+    const r = await belegStornieren(Number((await lies()).id));
+    return { ergebnis: { mail: r.mail, nummer: r.beleg.nummer } };
+  }
+
+  if (pfad === "/portal/bezahlt" && post) {
+    ich();
+    const e = await lies();
+    belegBezahlt(Number(e.id), e.bezahlt !== false);
+    return { ergebnis: {} };
   }
 
   if (pfad === "/portal/geraete" && !post) {

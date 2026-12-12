@@ -2,11 +2,13 @@
 # buchung.json kommt aus src/content/ (zweiter Build-Kontext "inhalt" in docker-compose.yml).
 FROM node:24-alpine
 ENV NODE_ENV=production TZ=Europe/Berlin
-RUN apk add --no-cache tzdata
+# typst + Fira Sans für die Belege (PDF), siehe vorlage/beleg.typ
+RUN apk add --no-cache tzdata typst font-fira-otf
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY src ./src
+COPY vorlage ./vorlage
 COPY --from=inhalt buchung.json ./buchung.json
 RUN mkdir /daten && chown node:node /daten
 USER node

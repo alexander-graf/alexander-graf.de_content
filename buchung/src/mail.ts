@@ -37,10 +37,10 @@ export function absageLinkAlex(b: Buchung): string {
   return `${konfig.basisUrl}/termin/absagen/?a=${b.token_alex}`;
 }
 
-type Anhang = { name: string; typ: string; inhalt: string };
+export type Anhang = { name: string; typ: string; inhalt: string | Uint8Array };
 
 const kopfWort = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s).toString("base64")}?=`);
-const b64Zeilen = (s: string) => Buffer.from(s).toString("base64").replace(/(.{76})/g, "$1\r\n");
+const b64Zeilen = (s: string | Uint8Array) => Buffer.from(s).toString("base64").replace(/(.{76})/g, "$1\r\n");
 
 let ses: SESv2Client | null = null;
 
@@ -118,7 +118,7 @@ export async function telegram(text: string): Promise<void> {
 
 // --- Texte -------------------------------------------------------------------
 
-const gruss = "Viele Grüße\nAlexander Graf\nIT-Service\n0179 1577763\nhttps://alexandergraf.de";
+export const gruss = "Viele Grüße\nAlexander Graf\nIT-Service\n0179 1577763\nhttps://alexandergraf.de";
 
 function eckdaten(b: Buchung): string {
   return `${b.typ_name} (${b.dauer} Minuten)\n${datumLang(b.beginn)}, ${uhrzeit(b.beginn)}\nIch rufe Sie an unter: ${b.telefon}`;
