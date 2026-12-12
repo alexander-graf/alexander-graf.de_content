@@ -62,29 +62,46 @@ const stufen: Record<string, string> = {
 
 <Base jsonLd={jsonLd}>
   <section class="hero">
-    <svg class="hero-striche" viewBox="0 0 600 600" aria-hidden="true">
-      <path d="M40 620 L640 180" /><path d="M140 680 L700 270" /><path d="M240 740 L760 360" />
-    </svg>
-    <div class="container relative">
-      <h1 class="font-primary font-bold">
-        <span class="hero-zeile">{banner.eyebrow}</span>
-        {banner.title}
-      </h1>
-      <p class="hero-text">{banner.content}</p>
-      <div class="hero-wege">
-        <a class="hero-tel" href={banner.button.link}>
-          <span>Rufen Sie an</span>
-          0179 1577763
-        </a>
-        <a class="hero-termin" href="/termin/">
-          <span>oder Termin online buchen</span>
-          Erstgespräch, 20 Min.
-        </a>
+    <div class="container relative hero-raster">
+      <div>
+        <p class="hero-zeile"><span>⚡</span> {banner.eyebrow}</p>
+        <h1 class="font-primary font-bold">{banner.title}</h1>
+        <p class="hero-text">{banner.content}</p>
+        <ul class="hero-haken">
+          <li>Fernwartung in Minuten</li>
+          <li>Vor-Ort-Service im Nürnberger Land</li>
+          <li>Selbständig seit 2000</li>
+        </ul>
+        <div class="hero-wege">
+          <a class="hero-tel" href={banner.button.link}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+            Anrufen: 0179 1577763
+          </a>
+          <a class="hero-termin" href="/termin/">
+            Erstgespräch buchen
+            <span>20 Minuten, kostenlos</span>
+          </a>
+        </div>
+        <p class="hero-zeiten">
+          Mo–Fr 9–19 Uhr · Sa 9–14 Uhr · oder
+          <a class="underline" href="/kontakt/">eine Nachricht schreiben</a>
+        </p>
       </div>
-      <p class="mt-6 text-white/80">
-        Mo–Fr 9–19 Uhr, Sa 9–14 Uhr, oder
-        <a class="underline" href="/kontakt/">eine Nachricht schreiben</a>
-      </p>
+
+      <figure class="fenster" aria-label="So läuft eine Fernwartung">
+        <span class="fenster-ort">📍 Lauf a. d. Pegnitz</span>
+        <div class="fenster-leiste">
+          <i></i><i></i><i></i>
+          <span>Fernwartung</span>
+          <b>● bereit</b>
+        </div>
+        <ol>
+          <li><strong>Sie rufen an.</strong> Meist bin ich sofort am Telefon, sonst rufe ich zurück.</li>
+          <li><strong>Sie öffnen eine Seite.</strong> Unter <a href="/fernwartung">alexandergraf.de/fernwartung</a> laden Sie ein kleines Programm und nennen mir die angezeigte Nummer.</li>
+          <li><strong>Ich bin drauf.</strong> Sie sehen alles mit, was ich tue, und können jederzeit beenden.</li>
+        </ol>
+        <figcaption>Ohne Termin, ohne Anfahrt, ohne Wartezeit bis zum nächsten Werktag.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -154,97 +171,211 @@ const stufen: Record<string, string> = {
 </Base>
 
 <style>
+  /* ENTWURF nano */
   .hero {
     position: relative;
     overflow: hidden;
-    background: #16155c;
-    color: #fff;
-    padding: clamp(4rem, 9vw, 8rem) 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 85% 40%, rgba(245, 165, 36, 0.13), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 28px 28px,
+      #0b0f1a;
+    color: #c9d3e1;
+    padding: clamp(3.5rem, 8vw, 7rem) 0;
   }
-  .hero-striche {
-    position: absolute;
-    right: -4%;
-    bottom: 0;
-    height: 110%;
-    fill: none;
-    stroke: #29a3dc;
-    stroke-width: 34;
-    stroke-linecap: round;
-    opacity: 0.9;
+  .hero-raster {
+    display: grid;
+    gap: 3.5rem;
+    align-items: center;
   }
-  .hero-striche path:nth-child(2) {
-    opacity: 0.6;
+  @media (min-width: 1024px) {
+    .hero-raster {
+      grid-template-columns: 7fr 5fr;
+    }
   }
-  .hero-striche path:nth-child(3) {
-    opacity: 0.3;
+  .hero-zeile {
+    display: inline-flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #e6ecf5;
+  }
+  .hero-zeile span {
+    color: #f5a524;
   }
   .hero h1 {
     color: #fff;
-    max-width: 14ch;
-    font-size: clamp(2.5rem, 6.2vw, 4.75rem);
+    max-width: 15ch;
+    font-size: clamp(2.5rem, 5.6vw, 4.25rem);
     line-height: 1.05;
-    letter-spacing: -0.02em;
-  }
-  .hero-zeile {
-    display: block;
-    max-width: none;
-    margin-bottom: 1.25rem;
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1.4;
-    color: #7fd0f3;
+    letter-spacing: -0.025em;
   }
   .hero-text {
     margin-top: 1.5rem;
-    max-width: 34ch;
-    font-size: 1.375rem;
-    line-height: 1.5;
+    max-width: 40ch;
+    font-size: 1.25rem;
+    line-height: 1.55;
+  }
+  .hero-haken {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    color: #e6ecf5;
+  }
+  .hero-haken li::before {
+    content: "✓";
+    margin-right: 0.45rem;
+    font-weight: 700;
+    color: #4ade80;
   }
   .hero-wege {
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
     gap: 1rem;
     margin-top: 2.25rem;
   }
+  .hero-tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 1.6rem;
+    border-radius: 10px;
+    background: #f5a524;
+    color: #0b0f1a;
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    font-weight: 800;
+    box-shadow: 0 0 0 0 rgba(245, 165, 36, 0);
+    transition: box-shadow 0.2s, background 0.2s;
+  }
+  .hero-tel svg {
+    width: 1.3em;
+    height: 1.3em;
+    fill: currentColor;
+  }
+  .hero-tel:hover {
+    background: #ffc15a;
+    box-shadow: 0 0 32px rgba(245, 165, 36, 0.45);
+  }
   .hero-termin {
     display: inline-block;
-    padding: 1rem 1.5rem;
-    border: 2px solid rgba(255, 255, 255, 0.7);
-    border-radius: 6px;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
     color: #fff;
-    font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+    font-size: 1.1rem;
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.2;
     align-content: center;
-  }
-  .hero-termin:hover {
-    border-color: #7fd0f3;
-    color: #7fd0f3;
   }
   .hero-termin span {
     display: block;
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #9fb0c8;
   }
-  .hero-tel {
-    display: inline-block;
-    padding: 1rem 1.75rem;
-    border-radius: 6px;
-    background: #fff;
-    color: #16155c;
-    font-size: clamp(1.6rem, 4vw, 2.25rem);
+  .hero-termin:hover {
+    border-color: #f5a524;
+  }
+  .hero-zeiten {
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: #8e9bb0;
+  }
+  .fenster {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    background: rgba(20, 27, 44, 0.85);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    color: #c9d3e1;
+  }
+  .fenster-ort {
+    position: absolute;
+    bottom: -0.95rem;
+    right: 1.25rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    background: #141b2c;
+    font-size: 0.8rem;
+    color: #e6ecf5;
+  }
+  .fenster-leiste {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.8rem;
     font-weight: 700;
-    line-height: 1.15;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
-  .hero-tel:hover {
-    background: #7fd0f3;
+  .fenster-leiste i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #39445a;
   }
-  .hero-tel span {
+  .fenster-leiste span {
+    margin-left: 0.6rem;
+    color: #fff;
+  }
+  .fenster-leiste b {
+    margin-left: auto;
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(74, 222, 128, 0.12);
+    color: #4ade80;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .fenster ol {
+    counter-reset: schritt;
+    padding: 1.25rem 1.5rem 0.25rem;
+  }
+  .fenster li {
+    counter-increment: schritt;
+    position: relative;
+    padding: 0 0 1.25rem 2.75rem;
+    line-height: 1.5;
+  }
+  .fenster li::before {
+    content: counter(schritt);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: rgba(245, 165, 36, 0.15);
+    color: #f5a524;
+    font-weight: 800;
+  }
+  .fenster li strong {
     display: block;
-    font-size: 0.95rem;
-    font-weight: 600;
+    color: #fff;
+  }
+  .fenster a {
+    color: #f5a524;
+    text-decoration: underline;
+  }
+  .fenster figcaption {
+    padding: 0.9rem 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.9rem;
+    color: #8e9bb0;
   }
   .befund {
     border: 1px solid #d5d8e0;
@@ -353,9 +484,6 @@ const stufen: Record<string, string> = {
     }
   }
   @media (max-width: 899px) {
-    .hero-striche {
-      opacity: 0.25;
-    }
     .befund li {
       flex-direction: column;
       align-items: flex-start;

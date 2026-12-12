@@ -1,5 +1,10 @@
 .header {
-  @apply sticky top-0 z-50 border-b border-border/50 bg-white/95 backdrop-blur-md py-[14px] px-4 md:px-0 md:py-[9px];
+  @apply sticky top-0 z-50 py-[14px] px-4 md:px-0 md:py-[9px];
+  /* ENTWURF nano: dunkler Kopf */
+  color: #fff;
+  background: rgba(11, 15, 26, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
 }
 
 /* navbar items */
@@ -28,9 +33,17 @@
 }
 
 .nav-link {
-  @apply py-3 px-2 font-primary text-base font-bold text-text-dark transition hover:text-primary md:py-4 lg:px-3;
+  @apply py-3 px-2 font-primary text-base font-semibold transition md:py-4 lg:px-3;
+  color: #d6deea;
+  &:hover { color: #f5a524; }
 }
 
 .nav-link-active {
-  @apply text-primary;
+  color: #f5a524 !important;
 }
+
+/* ENTWURF nano: Telefon + Buchen im Kopf */
+.kopf-tel { display:flex; flex-direction:column; line-height:1.15; color:#fff; font-weight:700; }
+.kopf-tel small { font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#9fb0c8; }
+.kopf-buchen { padding:.65rem 1.1rem; border-radius:8px; background:#f5a524; color:#0b0f1a; font-weight:700; white-space:nowrap; }
+.kopf-buchen:hover { background:#ffc15a; }

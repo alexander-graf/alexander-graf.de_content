@@ -1,39 +1,47 @@
 ---
-import { Image } from "astro:assets";
-import config from "@/config/config.json";
-const { src } = Astro.props;
-const {
-  logo,
-  logo_width,
-  logo_height,
-  logo_text,
-  title,
-}: {
-  logo: string;
-  logo_width: any;
-  logo_height: any;
-  logo_text: string;
-  title: string;
-} = config.site;
+// ENTWURF (Zweig entwurf-nano): G-Bildmarke + Wortmarke statt Schild.
 ---
 
-<a href="/" class="navbar-brand block md:w-[150px] lg:w-auto">
-  {
-    src || logo ? (
-      <Image
-        width={logo_width.replace("px", "") * 2}
-        height={logo_height.replace("px", "") * 2}
-        src={src ? src : logo}
-        alt={title}
-        style={{
-          height: logo_height.replace("px", "") + "px",
-          width: logo_width.replace("px", "") + "px",
-        }}
-      />
-    ) : logo_text ? (
-      logo_text
-    ) : (
-      title
-    )
-  }
+<a href="/" class="marke" aria-label="Alexander Graf IT-Service, Startseite">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <path class="marke-g" d="M94 10H48A44 44 0 0 0 48 98H64V78H48A24 24 0 0 1 48 30H78Z"></path>
+    <path fill="#f5a524" d="M57 46H96V97L79 63H41Z"></path>
+    <path fill="#d98a0f" d="M96 46V97L79 63Z"></path>
+  </svg>
+  <span>
+    <strong>Alexander Graf</strong>
+    <small>IT-Service in Lauf</small>
+  </span>
 </a>
+
+<style>
+  .marke {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .marke svg {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  .marke-g {
+    fill: currentColor;
+  }
+  .marke strong {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .marke small {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9fb0c8;
+  }
+</style>
