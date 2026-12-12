@@ -39,15 +39,16 @@
   </div>
 </div>
 
+<!-- Seitenlasche am rechten Rand: antippen öffnet die Einstellungen (nicht ziehen, das wäre
+     bei Android-Wischgesten „Zurück“). Sichtbar nur der schmale Balken, die Tippfläche ist größer. -->
 <button
   id="privacy-trigger"
-  class="fixed bottom-2 left-2 md:bottom-4 md:left-4 z-[190] w-7 h-7 md:w-9 md:h-9 bg-white/80 backdrop-blur-sm rounded-full shadow-md border border-gray-100 flex items-center justify-center text-gray-300 hover:text-primary transition-all group opacity-0 scale-50 pointer-events-none cursor-pointer"
+  type="button"
+  class="fixed right-0 bottom-32 z-[190] w-6 h-16 flex items-center justify-end group opacity-0 scale-50 pointer-events-none cursor-pointer transition-all"
   aria-label="Datenschutz-Einstellungen"
+  title="Datenschutz-Einstellungen"
 >
-  <svg class="w-4 h-4 md:w-5 md:h-5 group-hover:rotate-45 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15a3 3 0 100-6 3 3 0 000 6z"></path>
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
-  </svg>
+  <span class="block w-1.5 h-11 rounded-l-md bg-primary/60 group-hover:w-2.5 group-hover:bg-primary group-focus-visible:w-2.5 group-focus-visible:bg-primary transition-all"></span>
 </button>
 
 <script is:inline>
@@ -158,6 +159,18 @@
     });
 
     trigger?.addEventListener('click', showBanner);
+    window.zeigeCookieEinstellungen = showBanner;
+  }
+
+  // Link „Cookie-Einstellungen“ im Fuß (href="#cookie-einstellungen"); einmal je Sitzung anhängen
+  if (!window.cookieLinkBereit) {
+    window.cookieLinkBereit = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href="#cookie-einstellungen"]');
+      if (!a) return;
+      e.preventDefault();
+      window.zeigeCookieEinstellungen?.();
+    });
   }
 
   // Setup on initial document load

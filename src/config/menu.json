@@ -58,6 +58,10 @@
         {
           "text": "Datenschutz",
           "url": "/datenschutz/"
+        },
+        {
+          "text": "Cookie-Einstellungen",
+          "url": "#cookie-einstellungen"
         }
       ]
     }
