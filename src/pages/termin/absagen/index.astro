@@ -96,6 +96,7 @@ import SeitenKopf from "@/components/SeitenKopf.astro";
       zeile(dl, "Firma", j.firma);
       zeile(dl, "Telefon", j.telefon, `tel:${j.telefon.replace(/[^\d+]/g, "")}`);
       zeile(dl, "E-Mail", j.email, `mailto:${j.email}`);
+      if (j.adresse) zeile(dl, "Adresse", j.adresse, `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(j.adresse)}`);
       zeile(dl, "Anliegen", j.anliegen);
       if (j.status === "abgesagt") zeile(dl, "Grund", j.grund);
       dl.hidden = false;

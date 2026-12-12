@@ -2,16 +2,16 @@
 import Base from "@/layouts/Base.astro";
 import SeitenKopf from "@/components/SeitenKopf.astro";
 
-const title = "Termin für ein kostenloses Erstgespräch";
+const title = "Termin buchen: Erstgespräch, Fernwartung, Vor-Ort-Service";
 const description =
-  "Buchen Sie online ein kostenloses Erstgespräch über 20 Minuten. Ich rufe Sie zur gewählten Zeit an, unverbindlich.";
+  "Buchen Sie online einen Termin: kostenloses Erstgespräch am Telefon, Fernwartung oder Vor-Ort-Service. Die Zeit wählen Sie selbst.";
 ---
 
 <Base title={title} description={description}>
   <SeitenKopf
-    zeile="20 Minuten am Telefon, kostenlos"
-    title="Erstgespräch vereinbaren"
-    text="Suchen Sie sich eine Zeit aus. Ich rufe Sie dann unter Ihrer Nummer an, und wir besprechen, wo es bei Ihrer IT hakt."
+    zeile="Erstgespräch, Fernwartung oder vor Ort"
+    title="Termin vereinbaren"
+    text="Suchen Sie sich aus, was Sie brauchen, und wählen Sie eine Zeit. Der Termin steht sofort, die Bestätigung kommt per Mail."
   />
 
   <section class="section">
@@ -21,7 +21,13 @@ const description =
           Vorschau: Diese Buchung landet in einem Testkalender, nicht bei Alexander Graf.
         </p>
 
-        <div id="laden" class="text-text/70">Freie Zeiten werden geladen …</div>
+        <div id="block-typen" hidden>
+          <h2 class="h4 font-bold">1. Was brauchen Sie?</h2>
+          <div id="typen" class="knoepfe typen mt-4" role="group" aria-label="Termin"></div>
+          <p id="typ-text" class="mt-4"></p>
+        </div>
+
+        <div id="laden" class="mt-10 text-text/70">Freie Zeiten werden geladen …</div>
         <div id="fehler-laden" class="hinweis" hidden>
           Die freien Zeiten lassen sich gerade nicht abrufen. Rufen Sie mich bitte an:
           <a href="tel:+491791577763"><strong>0179 1577763</strong></a>.
@@ -31,18 +37,18 @@ const description =
           gerne direkt an: <a href="tel:+491791577763"><strong>0179 1577763</strong></a>.
         </div>
 
-        <div id="auswahl" hidden>
-          <h2 class="h4 font-bold">1. Tag wählen</h2>
+        <div id="auswahl" class="mt-10" hidden>
+          <h2 class="h4 font-bold">2. Tag wählen</h2>
           <div id="tage" class="knoepfe mt-4" role="group" aria-label="Tag"></div>
 
           <div id="block-zeiten" hidden>
-            <h2 class="h4 mt-10 font-bold">2. Uhrzeit wählen</h2>
+            <h2 class="h4 mt-10 font-bold">3. Uhrzeit wählen</h2>
             <div id="zeiten" class="knoepfe mt-4" role="group" aria-label="Uhrzeit"></div>
           </div>
         </div>
 
         <form id="formular" class="mt-10" hidden novalidate>
-          <h2 class="h4 font-bold">3. Ihre Angaben</h2>
+          <h2 class="h4 font-bold">4. Ihre Angaben</h2>
           <p class="mt-2">Ihr Termin: <strong id="gewaehlt"></strong></p>
 
           <div class="felder mt-6">
@@ -57,13 +63,28 @@ const description =
             <label>
               <span>Telefon *</span>
               <input name="telefon" type="tel" required maxlength="40" autocomplete="tel" />
-              <small>Unter dieser Nummer rufe ich Sie an.</small>
+              <small id="telefon-hinweis">Unter dieser Nummer rufe ich Sie an.</small>
             </label>
             <label>
               <span>E-Mail *</span>
               <input name="email" type="email" required maxlength="200" autocomplete="email" />
               <small>Dorthin kommt die Bestätigung mit dem Termin für Ihren Kalender.</small>
             </label>
+            <fieldset id="adresse" class="breit felder" hidden>
+              <legend class="breit"><strong>Wohin soll ich kommen?</strong></legend>
+              <label class="breit">
+                <span>Straße und Hausnummer *</span>
+                <input name="strasse" maxlength="120" autocomplete="street-address" />
+              </label>
+              <label>
+                <span>PLZ *</span>
+                <input name="plz" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code" />
+              </label>
+              <label>
+                <span>Ort *</span>
+                <input name="ort" maxlength="80" autocomplete="address-level2" />
+              </label>
+            </fieldset>
             <label class="breit">
               <span>Worum geht's? *</span>
               <textarea name="anliegen" required maxlength="2000" rows="4"
@@ -91,7 +112,7 @@ const description =
           <h2 class="h4 font-bold">Ihr Termin steht</h2>
           <p class="mt-3">
             <strong id="fertig-wann"></strong><br />
-            Ich rufe Sie zu dieser Zeit an.
+            <span id="fertig-ablauf">Ich rufe Sie zu dieser Zeit an.</span>
           </p>
           <p class="mt-3" id="fertig-mail">
             Die Bestätigung mit dem Termin für Ihren Kalender ist unterwegs an Ihre E-Mail-Adresse.
@@ -101,15 +122,24 @@ const description =
       </div>
 
       <aside class="lg:col-span-2 seitenblock">
-        <h2 class="h5 font-bold">So läuft das Gespräch</h2>
+        <h2 class="h5 font-bold">So läuft es ab</h2>
         <div class="content mt-3">
           <p>
-            Ich rufe Sie pünktlich an. Sie erzählen, was Sie beschäftigt, ich frage nach
-            und sage Ihnen ehrlich, ob und wie ich helfen kann.
+            <strong>Erstgespräch:</strong> Ich rufe Sie pünktlich an. Sie erzählen, was Sie
+            beschäftigt, ich frage nach und sage Ihnen ehrlich, ob und wie ich helfen kann.
+            Kostenlos und unverbindlich.
           </p>
           <p>
-            Das Gespräch ist kostenlos und verpflichtet Sie zu nichts. Vorbereiten müssen
-            Sie nichts.
+            <strong>Fernwartung:</strong> Ich rufe Sie an, Sie starten das
+            <a href="/fernwartung/">Fernwartungsprogramm</a>, und ich schaue mir Ihren Rechner
+            mit Ihrer Erlaubnis direkt an.
+          </p>
+          <p>
+            <strong>Vor Ort:</strong> Ich komme zu Ihnen ins Büro oder nach Hause.
+          </p>
+          <p>
+            Fernwartung und Vor-Ort-Termine rechne ich nach Aufwand ab, minutengenau. Den Beleg
+            bekommen Sie direkt danach per Mail.
           </p>
           <p>
             Lieber gleich sprechen? Rufen Sie an:
@@ -135,6 +165,15 @@ const description =
     background: #fff;
     line-height: 1.25;
     cursor: pointer;
+  }
+  .typen :global(button) {
+    min-width: 12rem;
+    text-align: left;
+  }
+  fieldset.felder {
+    border: 0;
+    padding: 0;
+    margin: 0;
   }
   .knoepfe :global(button small) {
     display: block;
@@ -223,7 +262,10 @@ const description =
 
 <script>
   const API = "/buchung-api";
-  const TYP = "erstgespraech";
+  type Typ = { id: string; name: string; dauer: number; beschreibung: string; art: string; kostenlos: boolean };
+  // Falls /typen nicht antwortet: wenigstens das Erstgespräch anbieten
+  let typen: Typ[] = [{ id: "erstgespraech", name: "Kostenloses Erstgespräch", dauer: 20, beschreibung: "", art: "telefon", kostenlos: true }];
+  let typ: Typ = typen[0];
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
   const tagFmt = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" });
@@ -253,14 +295,58 @@ const description =
     b.setAttribute("aria-pressed", "true");
   }
 
+  function dauerText(min: number) {
+    return min < 60 ? `${min} Min.` : min % 60 ? `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")} Std.` : `${min / 60} Std.`;
+  }
+
+  async function ladeTypen() {
+    try {
+      const j = await (await fetch(`${API}/typen/`)).json();
+      if (j.ok && j.typen?.length) typen = j.typen;
+    } catch {}
+    const gewuenscht = new URLSearchParams(location.search).get("typ");
+    typ = typen.find((t) => t.id === gewuenscht) ?? typen[0];
+    const box = $("typen");
+    box.replaceChildren();
+    for (const t of typen) {
+      const b = knopf(t.name, `${t.art === "vorort" ? "bis " : ""}${dauerText(t.dauer)} · ${t.kostenlos ? "kostenlos" : "nach Aufwand"}`);
+      if (t.id === typ.id) b.setAttribute("aria-pressed", "true");
+      b.addEventListener("click", () => {
+        if (t.id === typ.id) return;
+        druecken(box, b);
+        typ = t;
+        zeigeTyp();
+        history.replaceState(null, "", t === typen[0] ? location.pathname : `?typ=${t.id}`);
+        ladeZeiten();
+      });
+      box.append(b);
+    }
+    $("block-typen").hidden = typen.length < 2;
+    zeigeTyp();
+  }
+
+  function zeigeTyp() {
+    $("typ-text").textContent = typ.beschreibung;
+    const vorOrt = typ.art === "vorort";
+    $("adresse").hidden = !vorOrt;
+    $("telefon-hinweis").textContent = vorOrt ? "Falls vorher etwas ist, erreiche ich Sie hier." : "Unter dieser Nummer rufe ich Sie an.";
+    $("fertig-ablauf").textContent = vorOrt
+      ? "Ich komme zu dieser Zeit zu Ihnen."
+      : typ.art === "fern"
+        ? "Ich rufe Sie zu dieser Zeit an. Halten Sie gerne schon das Fernwartungsprogramm bereit (Link in der Mail)."
+        : "Ich rufe Sie zu dieser Zeit an.";
+  }
+
   async function ladeZeiten() {
     $("laden").hidden = false;
+    $("nichts-frei").hidden = true;
+    $("fehler-laden").hidden = true;
     $("auswahl").hidden = true;
     $("formular").hidden = true;
     gewaehlt = null;
     let j: any;
     try {
-      j = await (await fetch(`${API}/zeiten/?typ=${TYP}`)).json();
+      j = await (await fetch(`${API}/zeiten/?typ=${encodeURIComponent(typ.id)}`)).json();
       if (!j.ok) throw new Error(j.meldung);
     } catch {
       $("laden").hidden = true;
@@ -346,6 +432,8 @@ const description =
     const w = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value.trim();
     if (gewaehlt === null) return melde("Bitte wählen Sie zuerst Tag und Uhrzeit.");
     if (!w("name") || !w("telefon") || !w("email") || !w("anliegen")) return melde("Bitte füllen Sie alle Felder mit * aus.");
+    const vorOrt = typ.art === "vorort";
+    if (vorOrt && (!w("strasse") || !w("ort") || !/^\d{5}$/.test(w("plz")))) return melde("Bitte tragen Sie die Adresse ein, zu der ich kommen soll (Straße, fünfstellige PLZ, Ort).");
     if (!(f.elements.namedItem("datenschutz") as HTMLInputElement).checked) return melde("Bitte setzen Sie das Häkchen bei der Datenschutzerklärung.");
 
     const knopf = $<HTMLButtonElement>("absenden");
@@ -357,8 +445,9 @@ const description =
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          typ: TYP,
+          typ: typ.id,
           beginn: gewaehlt,
+          ...(vorOrt ? { strasse: w("strasse"), plz: w("plz"), ort: w("ort") } : {}),
           name: w("name"),
           firma: w("firma"),
           telefon: w("telefon"),
@@ -382,11 +471,12 @@ const description =
         $("fertig-mail").textContent = "Die Bestätigungsmail ließ sich gerade nicht verschicken. Der Termin steht trotzdem; ich melde mich vorher bei Ihnen.";
       }
       $("auswahl").hidden = true;
+      $("block-typen").hidden = true;
       f.hidden = true;
       $("fertig").hidden = false;
       $("fertig").scrollIntoView({ behavior: "smooth", block: "start" });
       // Matomo (nur nach Einwilligung geladen): Ereignis ohne Personendaten
-      (window as any)._paq?.push(["trackEvent", "Termin", "gebucht", TYP]);
+      (window as any)._paq?.push(["trackEvent", "Termin", "gebucht", typ.id]);
     } catch {
       melde("Die Verbindung hat nicht geklappt. Bitte versuchen Sie es noch einmal oder rufen Sie mich an: 0179 1577763.");
     } finally {
@@ -395,5 +485,5 @@ const description =
     }
   });
 
-  ladeZeiten();
+  ladeTypen().then(ladeZeiten);
 </script>
