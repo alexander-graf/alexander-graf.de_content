@@ -74,9 +74,11 @@ spätestens nach 30 Tagen. POSTs brauchen den Kopf `X-Portal: 1`.
   **Bar** = Quittung (bezahlt), **Überweisung** = Rechnung mit GiroCode.
 - Danach: Mail mit PDF (wenn E-Mail eingetragen), auf dem Display der GiroCode (Kunde überweist mit der
   Banking-App) und ein QR-Code mit dem Link aufs PDF (`/buchung-api/beleg/?t=…`, `BELEG_LINK_TAGE`, Vorgabe 30).
-- **Nummern:** eine Reihe pro Jahr für Quittung, Rechnung, Storno: `2026-001`, `2026-002` … Vergeben in
-  derselben Transaktion wie das PDF (typst läuft synchron) → lückenlos. Andere Startnummer:
-  `BELEG_START=2027:5`.
+- **Nummern:** eine Reihe für Quittung, Rechnung, Storno, über die Jahre durchlaufend:
+  `<Art>-<Initialen Kunde>-<jj><lfd, 6 Stellen>`, Art `RE`/`QU`/`ST`, z. B. `RE-EM-26000042`
+  (Initialen = erster Buchstabe vom ersten und letzten Wort des Namens, sonst `KD`; das Storno
+  übernimmt die des Originals). Vergeben in derselben Transaktion wie das PDF (typst läuft
+  synchron) → lückenlos. Erste laufende Nummer: `BELEG_START=42`.
 - **Unveränderlich:** PDF liegt in der Tabelle `belege`; Korrektur nur per „Stornieren“ (eigene Nummer,
   negativer Betrag, Mail an den Kunden, wenn das Original per Mail ging). Belege hängen nicht an der
   Buchung (nur deren Token) und werden **nie** automatisch gelöscht.
@@ -113,7 +115,7 @@ BELEG_IBAN=                       # ohne: nur Quittungen
 BELEG_BIC=
 BELEG_BANK=
 BELEG_STUNDENSATZ=                # Euro je Stunde, z. B. 75 oder 72,50
-# optional: BELEG_STEUERNUMMER, BELEG_INHABER (Vorgabe Alexander Graf), BELEG_START=2027:5
+# optional: BELEG_STEUERNUMMER, BELEG_INHABER (Vorgabe Alexander Graf), BELEG_START=42
 # optional: BUCHUNG_MAIL_ABSENDER, BUCHUNG_MAIL_AN, BUCHUNG_KALENDER=test
 ```
 

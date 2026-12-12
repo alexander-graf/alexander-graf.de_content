@@ -1,9 +1,11 @@
 // Abrechnen im Portal: Quittung (bar) oder Rechnung (Überweisung, mit GiroCode), Storno.
 //
 // Regeln (Vorbild: Anjas Portal, Kleinunternehmer nach § 19 UStG):
-// - Eine Nummernreihe pro Jahr für alles: 2026-001, 2026-002 … Vergeben wird sie in
-//   derselben Transaktion, in der das PDF gespeichert wird: die Reihe bleibt lückenlos.
-//   Erste Nummer eines Jahres änderbar über BELEG_START (siehe README).
+// - Eine Nummernreihe für alles, über die Jahre durchlaufend (wie im Desktop-CRM):
+//   <Art>-<Initialen des Kunden>-<jj><lfd, 6 Stellen>, z. B. RE-EM-26000042.
+//   Art: RE Rechnung, QU Quittung, ST Storno. Vergeben wird sie in derselben
+//   Transaktion, in der das PDF gespeichert wird: die Reihe bleibt lückenlos.
+//   Erste laufende Nummer über BELEG_START (siehe README).
 // - Ein Beleg ist danach unveränderlich (PDF liegt in der Datenbank). Fehler werden
 //   storniert: eigener Beleg mit negativem Betrag, eigener Nummer und Verweis.
 // - Belege werden nie automatisch gelöscht (Aufbewahrungspflicht). Sie hängen nicht
@@ -22,13 +24,20 @@ import { sende, gruss } from "./mail.ts";
 import { Fehler, jetzt, text } from "./werkzeug.ts";
 
 export const ARTEN: Record<string, string> = { quittung: "Quittung", rechnung: "Rechnung", storno: "Storno" };
+const KUERZEL: Record<string, string> = { quittung: "QU", rechnung: "RE", storno: "ST" };
+
+/** Initialen wie im CRM: erster Buchstabe von Vor- und Nachname, sonst „KD“. */
+export function initialen(name: string): string {
+  const w = name.split(/\s+/).filter((x) => /^\p{L}/u.test(x));
+  return w.length >= 2 ? (w[0][0] + w[w.length - 1][0]).toUpperCase() : "KD";
+}
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS belege (
     id INTEGER PRIMARY KEY,
-    nummer TEXT NOT NULL UNIQUE,     -- 2026-001
+    nummer TEXT NOT NULL UNIQUE,     -- RE-EM-26000042
     jahr INTEGER NOT NULL,
-    lfd INTEGER NOT NULL,
+    lfd INTEGER NOT NULL,            -- durchlaufend, nicht je Jahr
     art TEXT NOT NULL,               -- quittung | rechnung | storno
     zahlart TEXT NOT NULL,           -- bar | ueberweisung
     datum INTEGER NOT NULL,          -- ausgestellt
@@ -50,6 +59,7 @@ db.exec(`
     UNIQUE (jahr, lfd)
   );
   CREATE INDEX IF NOT EXISTS belege_buchung ON belege (buchung);
+  CREATE UNIQUE INDEX IF NOT EXISTS belege_lfd ON belege (lfd);
   -- Termine, die Alex ohne Beleg aus der Liste „Abrechnen“ nimmt
   CREATE TABLE IF NOT EXISTS ohne_beleg (buchung TEXT PRIMARY KEY, wann INTEGER NOT NULL);
 `);
@@ -323,9 +333,11 @@ function transaktion<T>(f: () => T): T {
 // kein anderer Aufruf dazwischen auf dieselbe Verbindung schreibt).
 function speichern(b: Omit<Beleg, "id" | "nummer" | "jahr" | "lfd" | "pdf" | "storniert" | "mail">, original?: Beleg): Beleg {
   const jahr = new Date(b.datum * 1000).getFullYear();
-  const max = (db.prepare("SELECT coalesce(max(lfd), 0) AS n FROM belege WHERE jahr = ?").get(jahr) as { n: number }).n;
-  const lfd = Math.max(max, (konfig.beleg.start[jahr] ?? 1) - 1) + 1;
-  const nummer = `${jahr}-${String(lfd).padStart(3, "0")}`;
+  const max = (db.prepare("SELECT coalesce(max(lfd), 0) AS n FROM belege").get() as { n: number }).n;
+  const lfd = Math.max(max, konfig.beleg.start - 1) + 1;
+  // Storno trägt die Initialen des Originals, auch wenn sich der Name nie ändert
+  const ini = original?.nummer.match(/^[A-Z]{2}-(\p{Lu}{2})-/u)?.[1] ?? initialen(b.name);
+  const nummer = `${KUERZEL[b.art]}-${ini}-${String(jahr).slice(2)}${String(lfd).padStart(6, "0")}`;
   const voll = { ...b, jahr, lfd, nummer } as Beleg;
   voll.pdf = pdf(voll, original);
   const r = db

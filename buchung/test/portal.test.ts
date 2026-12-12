@@ -102,6 +102,7 @@ before(async () => {
       BELEG_BIC: "BYLADEM1001",
       BELEG_BANK: "Testbank",
       BELEG_STUNDENSATZ: "60",
+      BELEG_START: "42",
     },
     stdio: ["ignore", "pipe", "inherit"],
   });
@@ -236,6 +237,7 @@ test("Geräte: Liste, eigenes nicht löschbar, anderes löschen beendet dessen S
 });
 
 const JAHR = new Date().getFullYear();
+const JJ = String(JAHR).slice(2);
 const mails = () => (existsSync(join(ordner, "mails")) ? readdirSync(join(ordner, "mails")).map((f) => readFileSync(join(ordner, "mails", f), "utf8")) : []);
 
 test("Abgesagten Termin löschen, danach ist er weg", async () => {
@@ -261,7 +263,7 @@ test("Rechnung ohne Termin: Stunden × Satz, Nummer, PDF, Mail mit Anhang, GiroC
     positionen: [{ text: "Backup eingerichtet", zeit: "1:30" }, { text: "SSD 1 TB", betrag: "89,90" }],
   }, sitzung);
   assert.equal(r.j.ok, true, r.j.meldung);
-  assert.equal(r.j.beleg.nummer, `${JAHR}-001`);
+  assert.equal(r.j.beleg.nummer, `RE-EM-${JJ}000042`);
   assert.equal(r.j.beleg.betrag, "179,90 €");
   assert.equal(r.j.beleg.offen, true);
   assert.equal(r.j.mail, true);
@@ -270,7 +272,7 @@ test("Rechnung ohne Termin: Stunden × Satz, Nummer, PDF, Mail mit Anhang, GiroC
   rechnungId = r.j.beleg.id;
   const m = mails();
   assert.equal(m.length, vorher + 1);
-  const mail = m.find((x) => x.includes("Rechnung-" + JAHR + "-001.pdf"));
+  const mail = m.find((x) => x.includes(`Rechnung-RE-EM-${JJ}000042.pdf`));
   assert.ok(mail, "Mail mit PDF-Anhang fehlt");
 
   const pdf = await fetch(`${BASIS}/buchung-api/portal/beleg-pdf/?id=${rechnungId}`, { headers: { Cookie: sitzung } });
@@ -291,14 +293,14 @@ test("Rechnung bezahlt, Quittung bar, Storno mit eigener Nummer und Mail", async
   const q = await api("/portal/beleg", {
     zahlart: "bar", name: "Max Bar", leistungsdatum: `${JAHR}-01-03`, positionen: [{ text: "Drucker", betrag: "45" }],
   }, sitzung);
-  assert.equal(q.j.beleg.nummer, `${JAHR}-002`);
+  assert.equal(q.j.beleg.nummer, `QU-MB-${JJ}000043`);
   assert.equal(q.j.mail, null);
   assert.equal(q.j.giro_svg, "");
 
   const vorher = mails().length;
   const s = await api("/portal/storno", { id: rechnungId }, sitzung);
   assert.equal(s.j.ok, true, s.j.meldung);
-  assert.equal(s.j.nummer, `${JAHR}-003`);
+  assert.equal(s.j.nummer, `ST-EM-${JJ}000044`);
   assert.equal(mails().length, vorher + 1, "Storno-Mail fehlt");
   assert.equal((await api("/portal/storno", { id: rechnungId }, sitzung)).status, 400);
 
