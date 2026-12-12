@@ -84,6 +84,8 @@ async function anmelden(g: Geraet) {
   return api("/portal/anmelden", g.melde(s.j.challenge));
 }
 
+const CRM = "crm-testschluessel-0123456789abcdef";
+
 before(async () => {
   server = spawn(process.execPath, ["src/server.ts"], {
     cwd: new URL("..", import.meta.url).pathname,
@@ -103,6 +105,7 @@ before(async () => {
       BELEG_BANK: "Testbank",
       BELEG_STUNDENSATZ: "60",
       BELEG_START: "42",
+      CRM_SCHLUESSEL: CRM,
     },
     stdio: ["ignore", "pipe", "inherit"],
   });
@@ -258,7 +261,8 @@ test("Rechnung ohne Termin: Stunden × Satz, Nummer, PDF, Mail mit Anhang, GiroC
   assert.equal((await api("/portal/beleg", { zahlart: "bar" })).status, 401);
   const vorher = mails().length;
   const r = await api("/portal/beleg", {
-    zahlart: "ueberweisung", name: "Erika Muster", firma: "Muster GmbH", anschrift: "Weg 2\n90000 Nürnberg",
+    zahlart: "ueberweisung", anrede: "Frau", vorname: "Erika", nachname: "Muster", firma: "Muster GmbH",
+    strasse: "Weg 2", plz: "90000", ort: "Nürnberg", land: "Deutschland", telefon: "0911 2",
     email: "erika@example.org", leistungsdatum: `${JAHR}-01-02`,
     positionen: [{ text: "Backup eingerichtet", zeit: "1:30" }, { text: "SSD 1 TB", betrag: "89,90" }],
   }, sitzung);
@@ -274,6 +278,8 @@ test("Rechnung ohne Termin: Stunden × Satz, Nummer, PDF, Mail mit Anhang, GiroC
   assert.equal(m.length, vorher + 1);
   const mail = m.find((x) => x.includes(`Rechnung-RE-EM-${JJ}000042.pdf`));
   assert.ok(mail, "Mail mit PDF-Anhang fehlt");
+  // Text ist base64; die ersten 24 Zeichen (durch 3 teilbar) stehen kodiert vorn im Teil
+  assert.ok(mail.includes(Buffer.from("Sehr geehrte Frau Muster,\n\nvie").toString("base64").slice(0, 32)), "Briefanrede fehlt");
 
   const pdf = await fetch(`${BASIS}/buchung-api/portal/beleg-pdf/?id=${rechnungId}`, { headers: { Cookie: sitzung } });
   assert.equal(pdf.headers.get("content-type"), "application/pdf");
@@ -291,7 +297,7 @@ test("Rechnung bezahlt, Quittung bar, Storno mit eigener Nummer und Mail", async
   assert.equal((await api("/portal/belege", undefined, sitzung)).j.offen.length, 0);
 
   const q = await api("/portal/beleg", {
-    zahlart: "bar", name: "Max Bar", leistungsdatum: `${JAHR}-01-03`, positionen: [{ text: "Drucker", betrag: "45" }],
+    zahlart: "bar", vorname: "Max", nachname: "Bar", leistungsdatum: `${JAHR}-01-03`, positionen: [{ text: "Drucker", betrag: "45" }],
   }, sitzung);
   assert.equal(q.j.beleg.nummer, `QU-MB-${JJ}000043`);
   assert.equal(q.j.mail, null);
@@ -307,16 +313,25 @@ test("Rechnung bezahlt, Quittung bar, Storno mit eigener Nummer und Mail", async
   const l = (await api("/portal/belege?suche=muster%20gmbh", undefined, sitzung)).j.belege;
   assert.equal(l.length, 2);
   assert.equal(l.find((b: any) => b.id === rechnungId).storniert, true);
-  assert.equal((await api("/portal/belege?suche=nurnberg", undefined, sitzung)).j.belege.length, 0); // Anschrift wird nicht durchsucht
+  assert.equal((await api("/portal/belege?suche=nurnberg", undefined, sitzung)).j.belege.length, 2); // Ort wird durchsucht
+
+  const k = (await api("/portal/abrechnen", undefined, sitzung)).j.kunden;
+  const erika = k.find((x: any) => x.nachname === "Muster");
+  assert.deepEqual(
+    [erika.anrede, erika.vorname, erika.firma, erika.strasse, erika.plz, erika.ort, erika.telefon],
+    ["Frau", "Erika", "Muster GmbH", "Weg 2", "90000", "Nürnberg", "0911 2"],
+  );
 });
 
 test("Fehleingaben werden abgelehnt", async () => {
-  const f = (e: any) => api("/portal/beleg", { zahlart: "bar", name: "X", leistungsdatum: `${JAHR}-01-03`, ...e }, sitzung);
+  const f = (e: any) => api("/portal/beleg", { zahlart: "bar", nachname: "X", leistungsdatum: `${JAHR}-01-03`, ...e }, sitzung);
   assert.equal((await f({ positionen: [] })).status, 400);
   assert.equal((await f({ positionen: [{ text: "a", betrag: "abc" }] })).status, 400);
   assert.equal((await f({ positionen: [{ text: "a", zeit: "x7" }] })).status, 400);
   assert.equal((await f({ positionen: [{ text: "a", betrag: "5" }], leistungsdatum: "2099-01-01" })).status, 400);
   assert.equal((await f({ zahlart: "karte", positionen: [{ text: "a", betrag: "5" }] })).status, 400);
+  assert.equal((await f({ nachname: "", positionen: [{ text: "a", betrag: "5" }] })).status, 400); // weder Name noch Firma
+  assert.equal((await f({ plz: "9<0>", positionen: [{ text: "a", betrag: "5" }] })).status, 400);
 });
 
 test("Termin abrechnen: erscheint unter Abrechnen, danach nicht mehr; kostenlose nie", async () => {
@@ -331,14 +346,54 @@ test("Termin abrechnen: erscheint unter Abrechnen, danach nicht mehr; kostenlose
   const a = (await api("/portal/abrechnen", undefined, sitzung)).j.termine;
   assert.equal(a.length, 1);
   assert.equal(a[0].name, "Paul Vorort");
+  assert.deepEqual([a[0].vorname, a[0].nachname, a[0].telefon, a[0].email], ["Paul", "Vorort", "0911 1", "paul@example.org"]);
   const r = await api("/portal/beleg", {
-    termin: a[0].id, zahlart: "bar", name: "Paul Vorort", leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "Server", zeit: "45m" }],
+    termin: a[0].id, zahlart: "bar", firma: "Vorort KG", leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "Server", zeit: "45m" }],
   }, sitzung);
   assert.equal(r.j.beleg.betrag, "45,00 €");
+  assert.match(r.j.beleg.nummer, /^QU-KD-/); // nur Firma: Initialen KD wie im CRM
   assert.equal((await api("/portal/abrechnen", undefined, sitzung)).j.termine.length, 0);
-  assert.equal((await api("/portal/beleg", { termin: a[0].id, zahlart: "bar", name: "P", leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "x", betrag: "1" }] }, sitzung)).status, 400);
+  assert.equal((await api("/portal/beleg", { termin: a[0].id, zahlart: "bar", nachname: "P", leistungsdatum: `${JAHR}-01-04`, positionen: [{ text: "x", betrag: "1" }] }, sitzung)).status, 400);
   const termine = (await api("/portal/termine", undefined, sitzung)).j.termine;
   assert.equal(termine.find((x: any) => x.id === a[0].id).beleg, r.j.beleg.nummer);
+});
+
+test("CRM-Nummern: dieselbe Reihe wie die Belege, Freigeben ohne Lücke", async () => {
+  const crm = async (pfad: string, koerper?: unknown, schluessel = CRM) => {
+    const r = await fetch(`${BASIS}/buchung-api/crm/${pfad}`, {
+      method: koerper === undefined ? "GET" : "POST",
+      headers: { "Content-Type": "application/json", ...(schluessel ? { Authorization: `Bearer ${schluessel}` } : {}) },
+      body: koerper === undefined ? undefined : JSON.stringify(koerper),
+    });
+    return { status: r.status, j: (await r.json()) as any };
+  };
+  assert.equal((await crm("nummer", undefined, "")).status, 404);
+  assert.equal((await crm("nummer", undefined, CRM + "x")).status, 404);
+  const n = (await crm("nummer")).j.naechste;
+  assert.equal(n, 46); // 42–45 aus dem Portal
+  assert.equal((await crm("nummer", { initialen: "A" })).status, 400);
+
+  const a = (await crm("nummer", { initialen: "ag", name: "Anton Gans" })).j;
+  assert.deepEqual([a.lfd, a.nummer], [46, `RE-AG-${JJ}000046`]);
+  // das Portal zählt danach weiter
+  const p = await api("/portal/beleg", { zahlart: "bar", vorname: "Max", nachname: "Bar", leistungsdatum: `${JAHR}-01-05`, positionen: [{ text: "x", betrag: "1" }] }, sitzung);
+  assert.equal(p.j.beleg.nummer, `QU-MB-${JJ}000047`);
+
+  // abgebrochen und noch die letzte: Nummer wird wieder frei
+  const b = (await crm("nummer", { initialen: "KD" })).j;
+  assert.equal(b.lfd, 48);
+  assert.equal((await crm("freigeben", { nummer: b.nummer })).j.freigegeben, true);
+  assert.equal((await crm("nummer")).j.naechste, 48);
+
+  // abgebrochen, aber inzwischen weitergezählt: bleibt als verworfen stehen
+  const c = (await crm("nummer", { initialen: "KD" })).j;
+  await crm("nummer", { initialen: "KD" });
+  assert.equal((await crm("freigeben", { nummer: c.nummer })).j.freigegeben, false);
+  assert.equal((await crm("versendet", { nummer: c.nummer })).status, 409);
+
+  assert.equal((await crm("versendet", { nummer: a.nummer })).j.ok, true);
+  assert.equal((await crm("freigeben", { nummer: a.nummer })).status, 409);
+  assert.equal((await crm("versendet", { nummer: "RE-XX-99000001" })).status, 404);
 });
 
 test("Abmelden beendet die Sitzung", async () => {

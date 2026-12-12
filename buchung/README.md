@@ -9,6 +9,7 @@ Abhängigkeiten: SES-SDK und `qrcode`; für die Belege-PDFs `typst` (im Image pe
 | `src/server.ts` | HTTP: `/zeiten`, `/buchen`, `/details`, `/absagen`, `/absagen-alex`, `/gesund`, `/portal/*` |
 | `src/portal.ts` | Portal für Alex: Sitzung (Cookie), Termine, Absage, Geräte, Routen fürs Abrechnen |
 | `src/belege.ts` | Quittung/Rechnung/Storno: Nummern, PDF (typst), GiroCode, Mails |
+| `src/crm.ts` | `/crm/*`: Rechnungsnummern fürs Desktop-CRM aus derselben Reihe |
 | `vorlage/beleg.typ` | Satz des Belegs, liest `daten.json` (Texte fertig formatiert) |
 | `src/passkey.ts` | WebAuthn-Prüfung ohne Bibliothek (ES256/RS256 mit `node:crypto`) |
 | `src/werkzeug.ts` | Fehler, Bremse, Reihenfolge – gemeinsam für Buchung und Portal |
@@ -69,21 +70,40 @@ spätestens nach 30 Tagen. POSTs brauchen den Kopf `X-Portal: 1`.
 - **Abrechnen** listet Termine von heute und den letzten 30 Tagen ohne Beleg. Termintypen mit
   `"kostenlos": true` in `buchung.json` (CMS: Häkchen „Kostenlos“) stehen dort nie, z. B. das Erstgespräch.
   „Ohne Beleg“ nimmt einen Termin heraus (Tabelle `ohne_beleg`), „Ohne Termin abrechnen“ für alles andere.
-- Formular: Name (Vorschläge aus früheren Belegen füllen Firma/Anschrift/E-Mail), Leistungsdatum,
+- Formular: Anschrift in Einzelfeldern wie in Mautic (Anrede, Vorname, Nachname, Firma, Straße, PLZ, Ort,
+  Land, E-Mail, Telefon; Pflicht: Nachname oder Firma). Aus einem Termin wird der Name in Vor-/Nachname
+  geteilt (letztes Wort = Nachname, bitte prüfen); gab es schon einen Beleg an dieselbe E-Mail, kommen dessen
+  Angaben. „Früheren Kunden übernehmen“ füllt alle Felder aus dem letzten Beleg. Land leer = Deutschland
+  (steht dann nicht im Anschriftfeld). Leistungsdatum,
   Positionen mit **Zeit** (`1:30`, `1,5`, `45m` → minutengenau × `BELEG_STUNDENSATZ`) **oder Betrag**.
   **Bar** = Quittung (bezahlt), **Überweisung** = Rechnung mit GiroCode.
 - Danach: Mail mit PDF (wenn E-Mail eingetragen), auf dem Display der GiroCode (Kunde überweist mit der
   Banking-App) und ein QR-Code mit dem Link aufs PDF (`/buchung-api/beleg/?t=…`, `BELEG_LINK_TAGE`, Vorgabe 30).
 - **Nummern:** eine Reihe für Quittung, Rechnung, Storno, über die Jahre durchlaufend:
   `<Art>-<Initialen Kunde>-<jj><lfd, 6 Stellen>`, Art `RE`/`QU`/`ST`, z. B. `RE-EM-26000042`
-  (Initialen = erster Buchstabe vom ersten und letzten Wort des Namens, sonst `KD`; das Storno
-  übernimmt die des Originals). Vergeben in derselben Transaktion wie das PDF (typst läuft
+  (Initialen = erster Buchstabe von Vor- und Nachname, sonst `KD`; das Storno übernimmt die des Originals). Vergeben in derselben Transaktion wie das PDF (typst läuft
   synchron) → lückenlos. Erste laufende Nummer: `BELEG_START=42`.
 - **Unveränderlich:** PDF liegt in der Tabelle `belege`; Korrektur nur per „Stornieren“ (eigene Nummer,
   negativer Betrag, Mail an den Kunden, wenn das Original per Mail ging). Belege hängen nicht an der
   Buchung (nur deren Token) und werden **nie** automatisch gelöscht.
 - **Belege:** offene Rechnungen mit „Bezahlt“, Suche (Nummer, Name, Firma, E-Mail, Leistung), PDF, QR, Storno.
 - Ohne `BELEG_STRASSE`/`BELEG_ORT` stellt das Portal keine Belege aus, ohne `BELEG_IBAN` keine Rechnungen.
+
+## Rechnungsnummern fürs Desktop-CRM (/crm/)
+
+Das CRM (`~/Projekte/Mautic_CRM`) schreibt weiter Rechnungen, holt die Nummer aber hier: Portal und CRM
+teilen eine Reihe (`max(lfd)` über `belege` und `crm_nummern`). Zugang per `Authorization: Bearer
+<CRM_SCHLUESSEL>` (mind. 32 Zeichen, `openssl rand -hex 24`); ohne Schlüssel antwortet `/crm/` mit 404.
+
+- `GET /crm/nummer` → `{ naechste }`: nur ansehen (Anzeige und Vorschau im CRM).
+- `POST /crm/nummer { initialen, name }` → `{ lfd, nummer }`: reserviert `RE-<ini>-<jj><lfd>`; das CRM
+  ruft das erst beim Versand auf.
+- `POST /crm/versendet { nummer }`: Rechnung ist raus.
+- `POST /crm/freigeben { nummer }`: Versand abgebrochen. Ist die Nummer noch die letzte, wird sie gelöscht
+  (keine Lücke); sonst bleibt sie mit `verworfen` stehen, damit die Lücke erklärt ist.
+
+Die CRM-Rechnungen selbst (PDF, Beträge) liegen weiter nur im CRM-Archiv `Gesendet/`; in `crm_nummern`
+stehen nur Nummer, Kunde und Zeitpunkte.
 
 ## Kalender
 
@@ -116,6 +136,7 @@ BELEG_BIC=
 BELEG_BANK=
 BELEG_STUNDENSATZ=                # Euro je Stunde, z. B. 75 oder 72,50
 # optional: BELEG_STEUERNUMMER, BELEG_INHABER (Vorgabe Alexander Graf), BELEG_START=42
+CRM_SCHLUESSEL=                   # für /crm/ (Desktop-CRM holt Rechnungsnummern), leer = aus
 # optional: BUCHUNG_MAIL_ABSENDER, BUCHUNG_MAIL_AN, BUCHUNG_KALENDER=test
 ```
 

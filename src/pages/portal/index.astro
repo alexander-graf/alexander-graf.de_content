@@ -73,15 +73,42 @@
         <form id="formular" hidden autocomplete="off">
           <h2 id="formular-titel">Abrechnen</h2>
           <p id="formular-termin" class="leise"></p>
-          <label for="f-name">Name</label>
-          <input id="f-name" list="kundenliste" maxlength="120" required />
+          <label for="f-kunde">Früheren Kunden übernehmen</label>
+          <input id="f-kunde" list="kundenliste" placeholder="Name oder Firma tippen …" />
           <datalist id="kundenliste"></datalist>
-          <label for="f-firma">Firma (freiwillig)</label>
+          <div class="reihe anrede-reihe">
+            <div>
+              <label for="f-anrede">Anrede</label>
+              <select id="f-anrede"><option value="">–</option><option>Herr</option><option>Frau</option></select>
+            </div>
+            <div>
+              <label for="f-vorname">Vorname</label>
+              <input id="f-vorname" maxlength="80" autocapitalize="words" />
+            </div>
+          </div>
+          <label for="f-nachname">Nachname</label>
+          <input id="f-nachname" maxlength="80" autocapitalize="words" />
+          <label for="f-firma">Firma</label>
           <input id="f-firma" maxlength="120" />
-          <label for="f-anschrift">Anschrift (freiwillig)</label>
-          <textarea id="f-anschrift" rows="2" maxlength="400" placeholder="Straße Nr.&#10;PLZ Ort"></textarea>
+          <p class="leise">Nachname oder Firma muss sein.</p>
+          <label for="f-strasse">Straße und Hausnummer</label>
+          <input id="f-strasse" maxlength="120" />
+          <div class="reihe plz-reihe">
+            <div>
+              <label for="f-plz">PLZ</label>
+              <input id="f-plz" maxlength="10" inputmode="numeric" />
+            </div>
+            <div>
+              <label for="f-ort">Ort</label>
+              <input id="f-ort" maxlength="80" />
+            </div>
+          </div>
+          <label for="f-land">Land (leer = Deutschland)</label>
+          <input id="f-land" maxlength="60" />
           <label for="f-email">E-Mail (dann geht der Beleg per Mail raus)</label>
           <input id="f-email" type="email" maxlength="200" />
+          <label for="f-telefon">Telefon</label>
+          <input id="f-telefon" type="tel" maxlength="40" />
           <label for="f-datum">Leistungsdatum</label>
           <input id="f-datum" type="date" required />
           <h3>Leistungen</h3>
@@ -268,7 +295,18 @@
         font-weight: 600;
         margin: 0.8rem 0 0.25rem;
       }
+      .reihe {
+        display: grid;
+        gap: 0.6rem;
+      }
+      .anrede-reihe {
+        grid-template-columns: 6rem 1fr;
+      }
+      .plz-reihe {
+        grid-template-columns: 7rem 1fr;
+      }
       input,
+      select,
       textarea {
         width: 100%;
         font: inherit;
@@ -804,16 +842,27 @@
         summeZeigen();
       }
 
+      const KUNDENFELDER = ["anrede", "vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "email", "telefon"];
+      const kundeName = (k: any) => [k.vorname, k.nachname].filter(Boolean).join(" ");
+      const kundeText = (k: any) => [kundeName(k), k.firma].filter(Boolean).join(" · ");
+
+      /** Felder füllen; ohne „alle“ nur die noch leeren. */
+      function kundeEintragen(k: any, alle = false) {
+        for (const f of KUNDENFELDER) {
+          const feld = $<HTMLInputElement>(`f-${f}`);
+          if (alle || !feld.value) feld.value = k[f] ?? "";
+        }
+      }
+
+      const kundeLesen = () => Object.fromEntries(KUNDENFELDER.map((f) => [f, $<HTMLInputElement>(`f-${f}`).value.trim()]));
+
       function formularOeffnen(t: any | null) {
         formularTermin = t ? t.id : null;
         const f = $<HTMLFormElement>("formular");
         f.reset();
         $("formular-titel").textContent = t ? "Termin abrechnen" : "Ohne Termin abrechnen";
         $("formular-termin").textContent = t ? `${t.termin}, ${t.datum}, ${t.uhrzeit}` : "";
-        $<HTMLInputElement>("f-name").value = t?.name ?? "";
-        $<HTMLInputElement>("f-firma").value = t?.firma ?? "";
-        $<HTMLTextAreaElement>("f-anschrift").value = t?.anschrift ?? "";
-        $<HTMLInputElement>("f-email").value = t?.email ?? "";
+        kundeEintragen(t ?? {}, true);
         $<HTMLInputElement>("f-datum").value = isoTag(t ? t.beginn : Date.now() / 1000);
         $("positionen").replaceChildren();
         positionPlus(t ? t.termin : "", "");
@@ -841,8 +890,8 @@
         $("kundenliste").replaceChildren(
           ...j.kunden.map((k: any) => {
             const o = document.createElement("option");
-            o.value = k.name;
-            o.label = [k.firma, k.email].filter(Boolean).join(", ");
+            o.value = kundeText(k);
+            o.label = [k.ort, k.email].filter(Boolean).join(", ");
             return o;
           }),
         );
@@ -912,15 +961,13 @@
       async function belegAusstellen(zahlart: string) {
         const positionen = [...$("positionen").children].map((el) => positionLesen(el as HTMLElement));
         const art = zahlart === "bar" ? "Quittung" : "Rechnung";
-        const name = $<HTMLInputElement>("f-name").value.trim();
+        const kunde = kundeLesen();
+        const name = kundeText(kunde);
         if (!confirm(`${art} an ${name || "?"} über ${$("summe").textContent} ausstellen? Ein Beleg lässt sich danach nur noch stornieren.`)) return;
         const j = await api("beleg", {
           zahlart,
           termin: formularTermin,
-          name,
-          firma: $<HTMLInputElement>("f-firma").value,
-          anschrift: $<HTMLTextAreaElement>("f-anschrift").value,
-          email: $<HTMLInputElement>("f-email").value.trim(),
+          ...kunde,
           leistungsdatum: $<HTMLInputElement>("f-datum").value,
           positionen,
         });
@@ -1160,14 +1207,13 @@
       for (const b of document.querySelectorAll<HTMLButtonElement>("[data-zahlart]")) {
         b.addEventListener("click", () => mitKnopf(b, () => belegAusstellen(b.dataset.zahlart!)));
       }
-      // Früheren Kunden gewählt: Firma, Anschrift, E-Mail übernehmen, wenn noch leer
-      $("f-name").addEventListener("change", () => {
-        const k = abrechnenDaten?.kunden.find((x: any) => x.name === $<HTMLInputElement>("f-name").value);
+      // Früheren Kunden gewählt: alle Felder übernehmen (überschreibt, was aus dem Termin kam)
+      $("f-kunde").addEventListener("change", () => {
+        const suche = $<HTMLInputElement>("f-kunde");
+        const k = abrechnenDaten?.kunden.find((x: any) => kundeText(x) === suche.value);
         if (!k) return;
-        for (const [id, wert] of [["f-firma", k.firma], ["f-anschrift", k.anschrift], ["f-email", k.email]] as const) {
-          const feld = $<HTMLInputElement>(id);
-          if (!feld.value) feld.value = wert;
-        }
+        kundeEintragen(k, true);
+        suche.value = "";
       });
       let sucheTimer = 0;
       $("suche").addEventListener("input", () => {

@@ -82,6 +82,7 @@ services:
       - BELEG_BANK=${BELEG_BANK:-}
       - BELEG_INHABER=${BELEG_INHABER:-Alexander Graf}
       - BELEG_STUNDENSATZ=${BELEG_STUNDENSATZ:-}
+      - CRM_SCHLUESSEL=${CRM_SCHLUESSEL:-}
       - BELEG_START=${BELEG_START:-}
       - BELEG_LINK_TAGE=${BELEG_LINK_TAGE:-30}
     volumes:

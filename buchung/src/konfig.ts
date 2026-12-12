@@ -61,6 +61,9 @@ export const konfig = {
   // Wirkt nur, solange noch kein Passkey eingerichtet ist; leer oder kürzer als 20 Zeichen = aus.
   portalEinrichten: env.PORTAL_EINRICHTEN ?? "",
 
+  // Desktop-CRM holt Rechnungsnummern über /crm/ (crm.ts); mind. 32 Zeichen, leer = aus.
+  crmSchluessel: env.CRM_SCHLUESSEL ?? "",
+
   telegramToken: env.TELEGRAM_TOKEN ?? "",
   telegramChat: env.TELEGRAM_CHAT_ID ?? "",
 

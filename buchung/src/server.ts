@@ -23,6 +23,7 @@ import { mailBestaetigung, mailAbsageKunde, meldeAlex, datumLang, uhrzeit } from
 import { Fehler, jetzt, nacheinander, bremse, text } from "./werkzeug.ts";
 import { portal, absageDurchAlex, portalAufraeumen } from "./portal.ts";
 import { belegNachToken, dateiname } from "./belege.ts";
+import { crm, crmErlaubt } from "./crm.ts";
 
 async function turnstileGueltig(antwort: string, ip: string): Promise<boolean> {
   if (!konfig.turnstileSecret) return vorschau(); // lokal ohne Schlüssel erlaubt
@@ -234,6 +235,11 @@ const server = createServer(async (req, res) => {
       if (!p) return antworte(res, 404, { ok: false, meldung: "Unbekannte Adresse." });
       if (p.datei) return sendeDatei(res, p.datei);
       return antworte(res, 200, { ok: true, ...p.ergebnis }, p.cookie);
+    }
+    if (pfad.startsWith("/crm/")) {
+      const c = crmErlaubt(req) ? await crm(pfad, post, () => lies(req)) : null;
+      if (!c) return antworte(res, 404, { ok: false, meldung: "Unbekannte Adresse." });
+      return antworte(res, 200, { ok: true, ...c });
     }
     if (pfad === "/beleg" && !post) {
       const b = belegNachToken(url.searchParams.get("t") ?? "");

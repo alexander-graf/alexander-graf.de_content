@@ -23,13 +23,75 @@ import { db, token, GEBUCHT, type Buchung } from "./db.ts";
 import { sende, gruss } from "./mail.ts";
 import { Fehler, jetzt, text } from "./werkzeug.ts";
 
+export const nummerText = (kuerzel: string, ini: string, jahr: number, lfd: number) =>
+  `${kuerzel}-${ini}-${String(jahr).slice(2)}${String(lfd).padStart(6, "0")}`;
+
 export const ARTEN: Record<string, string> = { quittung: "Quittung", rechnung: "Rechnung", storno: "Storno" };
 const KUERZEL: Record<string, string> = { quittung: "QU", rechnung: "RE", storno: "ST" };
 
 /** Initialen wie im CRM: erster Buchstabe von Vor- und Nachname, sonst „KD“. */
-export function initialen(name: string): string {
-  const w = name.split(/\s+/).filter((x) => /^\p{L}/u.test(x));
-  return w.length >= 2 ? (w[0][0] + w[w.length - 1][0]).toUpperCase() : "KD";
+export function initialen(vorname: string, nachname: string): string {
+  const v = vorname.trim().match(/\p{L}/u)?.[0];
+  const n = nachname.trim().match(/\p{L}/u)?.[0];
+  return v && n ? (v + n).toUpperCase() : "KD";
+}
+
+// Anschrift in einzelnen Feldern, wie die Standardfelder in Mautic (Schritt 3: Mautic als Adressbuch).
+export const KUNDENFELDER = ["anrede", "vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "email", "telefon"] as const;
+export type Kunde = Record<(typeof KUNDENFELDER)[number], string>;
+
+/** „Max Mustermann“ aus einer Buchung → Vorname „Max“, Nachname „Mustermann“ (nur Vorschlag). */
+export function nameTeilen(name: string): { vorname: string; nachname: string } {
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  return { vorname: w.slice(0, -1).join(" "), nachname: w.at(-1) ?? "" };
+}
+
+/** Anzeigename: „Max Mustermann“, sonst die Firma. */
+export const anzeigename = (k: Pick<Kunde, "vorname" | "nachname" | "firma">) =>
+  [k.vorname, k.nachname].map((s) => s.trim()).filter(Boolean).join(" ") || k.firma.trim();
+
+const istDeutschland = (land: string) => /^(|de|deu|deutschland|germany)$/i.test(land.trim());
+
+/** Zeilen fürs Anschriftfeld (DIN 5008): Firma, Anrede + Name, Straße, PLZ Ort, Land (nur Ausland). */
+export function anschriftZeilen(k: Kunde): string[] {
+  const person = [k.anrede, k.vorname, k.nachname].map((s) => s.trim()).filter(Boolean).join(" ");
+  return [
+    k.firma,
+    k.vorname || k.nachname ? person : "",
+    k.strasse,
+    [k.plz, k.ort].map((s) => s.trim()).filter(Boolean).join(" "),
+    istDeutschland(k.land) ? "" : k.land.toUpperCase(),
+  ]
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Briefanrede wie im CRM. */
+export function briefanrede(k: Kunde): string {
+  if (k.nachname && k.anrede === "Herr") return `Sehr geehrter Herr ${k.nachname},`;
+  if (k.nachname && k.anrede === "Frau") return `Sehr geehrte Frau ${k.nachname},`;
+  const n = [k.vorname, k.nachname].filter(Boolean).join(" ");
+  return n ? `Guten Tag ${n},` : "Guten Tag,";
+}
+
+function kundeAus(e: Record<string, unknown>): Kunde {
+  const anrede = String(e.anrede ?? "");
+  const k: Kunde = {
+    anrede: anrede === "Herr" || anrede === "Frau" ? anrede : "",
+    vorname: text(e.vorname, 80),
+    nachname: text(e.nachname, 80),
+    firma: text(e.firma, 120),
+    strasse: text(e.strasse, 120),
+    plz: text(e.plz, 10),
+    ort: text(e.ort, 80),
+    land: text(e.land, 60),
+    email: text(e.email, 200),
+    telefon: text(e.telefon, 40),
+  };
+  if (!k.nachname && !k.firma) throw new Fehler("Bitte den Nachnamen oder die Firma eintragen.");
+  if (k.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k.email)) throw new Fehler("Die E-Mail-Adresse sieht nicht richtig aus.");
+  if (k.plz && !/^[0-9A-Za-z -]{3,10}$/.test(k.plz)) throw new Fehler("Die PLZ sieht nicht richtig aus.");
+  return k;
 }
 
 db.exec(`
@@ -42,10 +104,17 @@ db.exec(`
     zahlart TEXT NOT NULL,           -- bar | ueberweisung
     datum INTEGER NOT NULL,          -- ausgestellt
     leistungsdatum INTEGER NOT NULL,
-    name TEXT NOT NULL,
+    name TEXT NOT NULL,              -- Anzeige: „Vorname Nachname“, sonst Firma
+    anrede TEXT NOT NULL DEFAULT '', -- Herr | Frau | leer
+    vorname TEXT NOT NULL DEFAULT '',
+    nachname TEXT NOT NULL DEFAULT '',
     firma TEXT NOT NULL DEFAULT '',
-    anschrift TEXT NOT NULL DEFAULT '',
+    strasse TEXT NOT NULL DEFAULT '',
+    plz TEXT NOT NULL DEFAULT '',
+    ort TEXT NOT NULL DEFAULT '',
+    land TEXT NOT NULL DEFAULT '',   -- leer = Deutschland
     email TEXT NOT NULL DEFAULT '',
+    telefon TEXT NOT NULL DEFAULT '',
     positionen TEXT NOT NULL,        -- JSON [{text, minuten, satz, betrag}]
     betrag INTEGER NOT NULL,         -- Summe in Cent, beim Storno negativ
     bezahlt INTEGER,                 -- Quittung sofort, Rechnung wenn Alex „Bezahlt“ tippt
@@ -62,11 +131,25 @@ db.exec(`
   CREATE UNIQUE INDEX IF NOT EXISTS belege_lfd ON belege (lfd);
   -- Termine, die Alex ohne Beleg aus der Liste „Abrechnen“ nimmt
   CREATE TABLE IF NOT EXISTS ohne_beleg (buchung TEXT PRIMARY KEY, wann INTEGER NOT NULL);
+  -- Nummern, die das Desktop-CRM für seine Rechnungen holt (crm.ts): dieselbe Reihe wie belege.lfd
+  CREATE TABLE IF NOT EXISTS crm_nummern (
+    lfd INTEGER PRIMARY KEY,
+    nummer TEXT NOT NULL UNIQUE,     -- RE-AG-26000043
+    name TEXT NOT NULL DEFAULT '',   -- Kunde, nur zur Übersicht
+    reserviert INTEGER NOT NULL,
+    versendet INTEGER,               -- Rechnung ging raus
+    verworfen INTEGER                -- nicht versendet und nicht mehr die letzte Nummer: Lücke, hier belegt
+  );
 `);
+// Bis 12.12.2026 war die Anschrift ein Textfeld (Spalte anschrift, bleibt in alten Dateien stehen).
+{
+  const da = new Set((db.prepare("PRAGMA table_info(belege)").all() as { name: string }[]).map((s) => s.name));
+  for (const f of KUNDENFELDER) if (!da.has(f)) db.exec(`ALTER TABLE belege ADD COLUMN ${f} TEXT NOT NULL DEFAULT ''`);
+}
 
 export type Position = { text: string; minuten: number | null; satz: number | null; betrag: number };
 
-type Beleg = {
+type Beleg = Kunde & {
   id: number;
   nummer: string;
   jahr: number;
@@ -76,9 +159,6 @@ type Beleg = {
   datum: number;
   leistungsdatum: number;
   name: string;
-  firma: string;
-  anschrift: string;
-  email: string;
   positionen: string;
   betrag: number;
   bezahlt: number | null;
@@ -152,26 +232,30 @@ export function termineOffen() {
     .map((b) => ({ ...kundeZurBuchung(b), id: b.id, termin: b.typ_name, beginn: b.beginn, dauer: b.dauer, anliegen: b.anliegen }));
 }
 
-function kundeZurBuchung(b: Buchung) {
-  // Anschrift vom letzten Beleg an dieselbe Adresse vorschlagen
+const KUNDE_SPALTEN = KUNDENFELDER.join(", ");
+
+function kundeZurBuchung(b: Buchung): Kunde & { name: string } {
+  // Gab es schon einen Beleg an dieselbe E-Mail-Adresse, dessen Angaben vorschlagen
   const frueher = b.email
-    ? (db.prepare("SELECT anschrift FROM belege WHERE lower(email) = lower(?) AND anschrift != '' ORDER BY id DESC LIMIT 1").get(b.email) as
-        | { anschrift: string }
+    ? (db.prepare(`SELECT ${KUNDE_SPALTEN} FROM belege WHERE lower(email) = lower(?) AND art != 'storno' ORDER BY id DESC LIMIT 1`).get(b.email) as
+        | Kunde
         | undefined)
     : undefined;
-  return { name: b.name, firma: b.firma, email: b.email, anschrift: frueher?.anschrift ?? "" };
+  const k: Kunde = frueher
+    ? { ...frueher, telefon: frueher.telefon || b.telefon }
+    : { anrede: "", ...nameTeilen(b.name), firma: b.firma, strasse: "", plz: "", ort: "", land: "", email: b.email, telefon: b.telefon };
+  return { ...k, name: b.name };
 }
 
-/** Frühere Kunden aus den Belegen (jüngster Stand je Name), für die Vorschlagsliste. */
-export function kunden() {
-  const z = db
+/** Frühere Kunden aus den Belegen (jüngster Stand je Person/Firma), für die Vorschlagsliste. */
+export function kunden(): Kunde[] {
+  return db
     .prepare(
-      `SELECT name, firma, anschrift, email FROM belege WHERE id IN (
-         SELECT max(id) FROM belege WHERE art != 'storno' GROUP BY lower(name), lower(firma)
-       ) ORDER BY name`,
+      `SELECT ${KUNDE_SPALTEN} FROM belege WHERE id IN (
+         SELECT max(id) FROM belege WHERE art != 'storno' GROUP BY lower(vorname), lower(nachname), lower(firma)
+       ) ORDER BY lower(nachname), lower(vorname), lower(firma)`,
     )
-    .all() as Record<string, string>[];
-  return z;
+    .all() as Kunde[];
 }
 
 export function ohneBeleg(id: number) {
@@ -224,17 +308,14 @@ function datumAus(roh: unknown): number {
   return Math.floor(d.getTime() / 1000);
 }
 
-/** e: { zahlart, name, firma, anschrift, email, leistungsdatum (YYYY-MM-DD), positionen, termin? } */
+/** e: { zahlart, anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum (YYYY-MM-DD), positionen, termin? } */
 export async function belegAnlegen(e: Record<string, unknown>) {
   const fehlt = absenderFehlt();
   if (fehlt) throw new Fehler(fehlt);
   const zahlart = e.zahlart === "bar" ? "bar" : e.zahlart === "ueberweisung" ? "ueberweisung" : "";
   if (!zahlart) throw new Fehler("Bar oder Überweisung?");
   if (zahlart === "ueberweisung" && !bankDa()) throw new Fehler("Für Rechnungen fehlt die Bankverbindung (BELEG_IBAN in der .env).");
-  const name = text(e.name, 120);
-  if (!name) throw new Fehler("Bitte den Namen eintragen.");
-  const email = text(e.email, 200);
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Fehler("Die E-Mail-Adresse sieht nicht richtig aus.");
+  const kunde = kundeAus(e);
   const positionen = positionenAus(e.positionen);
 
   let buchung: string | null = null;
@@ -257,10 +338,8 @@ export async function belegAnlegen(e: Record<string, unknown>) {
       zahlart,
       datum: t,
       leistungsdatum: datumAus(e.leistungsdatum),
-      name,
-      firma: text(e.firma, 120),
-      anschrift: text(e.anschrift, 400, true),
-      email,
+      ...kunde,
+      name: anzeigename(kunde),
       positionen: JSON.stringify(positionen),
       betrag: positionen.reduce((s, p) => s + p.betrag, 0),
       bezahlt: zahlart === "bar" ? t : null,
@@ -288,10 +367,8 @@ export async function belegStornieren(id: number) {
         zahlart: o.zahlart,
         datum: jetzt(),
         leistungsdatum: o.leistungsdatum,
+        ...Object.fromEntries(KUNDENFELDER.map((f) => [f, o[f]])) as Kunde,
         name: o.name,
-        firma: o.firma,
-        anschrift: o.anschrift,
-        email: o.email,
         positionen: JSON.stringify(pos),
         betrag: -o.betrag,
         bezahlt: o.bezahlt,
@@ -317,7 +394,7 @@ export function belegBezahlt(id: number, bezahlt: boolean) {
   db.prepare("UPDATE belege SET bezahlt = ? WHERE id = ?").run(bezahlt ? jetzt() : null, id);
 }
 
-function transaktion<T>(f: () => T): T {
+export function transaktion<T>(f: () => T): T {
   db.exec("BEGIN IMMEDIATE");
   try {
     const r = f();
@@ -333,22 +410,31 @@ function transaktion<T>(f: () => T): T {
 // kein anderer Aufruf dazwischen auf dieselbe Verbindung schreibt).
 function speichern(b: Omit<Beleg, "id" | "nummer" | "jahr" | "lfd" | "pdf" | "storniert" | "mail">, original?: Beleg): Beleg {
   const jahr = new Date(b.datum * 1000).getFullYear();
-  const max = (db.prepare("SELECT coalesce(max(lfd), 0) AS n FROM belege").get() as { n: number }).n;
-  const lfd = Math.max(max, konfig.beleg.start - 1) + 1;
+  const lfd = naechsteLfd();
   // Storno trägt die Initialen des Originals, auch wenn sich der Name nie ändert
-  const ini = original?.nummer.match(/^[A-Z]{2}-(\p{Lu}{2})-/u)?.[1] ?? initialen(b.name);
-  const nummer = `${KUERZEL[b.art]}-${ini}-${String(jahr).slice(2)}${String(lfd).padStart(6, "0")}`;
+  const ini = original?.nummer.match(/^[A-Z]{2}-(\p{Lu}{2})-/u)?.[1] ?? initialen(b.vorname, b.nachname);
+  const nummer = nummerText(KUERZEL[b.art], ini, jahr, lfd);
   const voll = { ...b, jahr, lfd, nummer } as Beleg;
   voll.pdf = pdf(voll, original);
   const r = db
     .prepare(
-      `INSERT INTO belege (nummer, jahr, lfd, art, zahlart, datum, leistungsdatum, name, firma, anschrift, email, positionen, betrag,
+      `INSERT INTO belege (nummer, jahr, lfd, art, zahlart, datum, leistungsdatum, name, ${KUNDE_SPALTEN}, positionen, betrag,
          bezahlt, storno_zu, buchung, token, steuerhinweis, pdf)
-       VALUES (:nummer, :jahr, :lfd, :art, :zahlart, :datum, :leistungsdatum, :name, :firma, :anschrift, :email, :positionen, :betrag,
+       VALUES (:nummer, :jahr, :lfd, :art, :zahlart, :datum, :leistungsdatum, :name, ${KUNDENFELDER.map((f) => ":" + f).join(", ")}, :positionen, :betrag,
          :bezahlt, :storno_zu, :buchung, :token, :steuerhinweis, :pdf)`,
     )
     .run(voll as any);
   return { ...voll, id: Number(r.lastInsertRowid), storniert: null, mail: null };
+}
+
+/** Nächste laufende Nummer über Portal-Belege und CRM-Nummern. Nur in einer Transaktion aufrufen. */
+export function naechsteLfd(): number {
+  const max = (
+    db.prepare("SELECT max(coalesce((SELECT max(lfd) FROM belege), 0), coalesce((SELECT max(lfd) FROM crm_nummern), 0)) AS n").get() as {
+      n: number;
+    }
+  ).n;
+  return Math.max(max, konfig.beleg.start - 1) + 1;
 }
 
 export function belegNach(id: number): Beleg | undefined {
@@ -390,7 +476,7 @@ function kurz(b: Beleg) {
   };
 }
 
-const SPALTEN = "id, nummer, art, zahlart, datum, leistungsdatum, name, firma, email, positionen, betrag, bezahlt, storniert, mail";
+const SPALTEN = "id, nummer, art, zahlart, datum, leistungsdatum, name, firma, email, ort, positionen, betrag, bezahlt, storniert, mail";
 
 const normal = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/\s+/g, " ").trim();
@@ -405,7 +491,7 @@ export function belegeListe(suche = "") {
     const woerter = s.split(" ");
     liste = (db.prepare(`SELECT ${SPALTEN} FROM belege ORDER BY id DESC`).all() as Beleg[])
       .filter((b) => {
-        const heu = normal(`${b.nummer} ${b.name} ${b.firma} ${b.email} ${b.positionen}`);
+        const heu = normal(`${b.nummer} ${b.name} ${b.firma} ${b.email} ${b.ort} ${b.positionen}`);
         return woerter.every((w) => heu.includes(w));
       })
       .slice(0, 100);
@@ -463,7 +549,7 @@ function pdf(b: Beleg, original?: Beleg): Uint8Array {
     nummer: b.nummer,
     ueberschrift: original ? `Storno zu ${ARTEN[original.art]} ${original.nummer}` : `${titel} ${b.nummer}`,
     angaben,
-    empfaenger: [b.firma, b.name, ...b.anschrift.split("\n")].map((s) => s.trim()).filter(Boolean),
+    empfaenger: anschriftZeilen(b),
     positionen: pos.map((p) => ({
       text: p.text,
       menge: p.minuten !== null && p.satz ? `${zeitText(p.minuten)} × ${euro(p.satz)}` : "",
@@ -516,7 +602,7 @@ async function belegMailen(b: Beleg, original?: Beleg): Promise<boolean | null> 
   const pos = JSON.parse(b.positionen) as Position[];
   const leistung = pos.length === 1 ? pos[0].text.split("\n")[0] : "meine Leistungen";
   const bank = `Kontoinhaber: ${a.inhaber}\nIBAN: ${a.iban.replace(/(.{4})/g, "$1 ").trim()}${a.bic ? `\nBIC: ${a.bic}` : ""}${a.bank ? `\nBank: ${a.bank}` : ""}`;
-  const anrede = `Guten Tag ${b.name},\n\n`;
+  const anrede = `${briefanrede(b)}\n\n`;
   const [betreff, inhalt] =
     b.art === "quittung"
       ? [`Ihre Quittung ${b.nummer}`, `${anrede}vielen Dank für Ihren Auftrag. Im Anhang finden Sie die Quittung über ${euro(b.betrag)} für ${leistung} am ${tag(b.leistungsdatum)}.\n\n${gruss}\n`]
