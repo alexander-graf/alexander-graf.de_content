@@ -66,7 +66,7 @@ export default defineConfig({
           ws: true,
           rewrite: (p) => p.replace(/^\/zeichnung-sync/, ""),
         },
-        // Buchung lokal: npm start in buchung/ (Port 8788), siehe buchung/README.md
+        // Buchung lokal: Dienst aus dem eigenen Repo auf Port 8788 starten
         "/buchung-api": {
           target: "http://localhost:8788",
           rewrite: (p) => p.replace(/^\/buchung-api/, ""),
