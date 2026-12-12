@@ -189,11 +189,11 @@ async function absagenAlex(e: Record<string, unknown>) {
 
 // --- HTTP --------------------------------------------------------------------
 
-async function lies(req: IncomingMessage): Promise<Record<string, unknown>> {
+async function lies(req: IncomingMessage, max = 20_000): Promise<Record<string, unknown>> {
   let roh = "";
   for await (const teil of req) {
     roh += teil;
-    if (roh.length > 20_000) throw new Fehler("Anfrage zu groß.");
+    if (roh.length > max) throw new Fehler("Anfrage zu groß.");
   }
   try {
     const j = JSON.parse(roh || "{}");
@@ -237,7 +237,7 @@ const server = createServer(async (req, res) => {
       return antworte(res, 200, { ok: true, ...p.ergebnis }, p.cookie);
     }
     if (pfad.startsWith("/crm/")) {
-      const c = crmErlaubt(req) ? await crm(pfad, post, () => lies(req)) : null;
+      const c = crmErlaubt(req) ? await crm(pfad, post, () => lies(req, pfad === "/crm/archiv" ? 8_000_000 : 20_000)) : null;
       if (!c) return antworte(res, 404, { ok: false, meldung: "Unbekannte Adresse." });
       return antworte(res, 200, { ok: true, ...c });
     }

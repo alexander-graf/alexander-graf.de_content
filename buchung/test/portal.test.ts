@@ -438,6 +438,35 @@ test("CRM-Nummern: dieselbe Reihe wie die Belege, Freigeben ohne Lücke", async 
   assert.equal((await crm("versendet", { nummer: a.nummer })).j.ok, true);
   assert.equal((await crm("freigeben", { nummer: a.nummer })).status, 409);
   assert.equal((await crm("versendet", { nummer: "RE-XX-99000001" })).status, 404);
+
+  // versendete CRM-Rechnung ins Belegarchiv: danach ein Beleg wie jeder andere
+  const pdf = Buffer.from("%PDF-1.7\n" + "x".repeat(200)).toString("base64");
+  const archiv = {
+    nummer: a.nummer, pdf, anrede: "Herr", vorname: "Anton", nachname: "Gans", firma: "", strasse: "Weg 1", plz: "90402", ort: "Nürnberg",
+    email: "anton@example.org", datum: `${JAHR}-01-05`, leistungsdatum: `${JAHR}-01-02`, betrag: 13500,
+    positionen: [{ text: "Fernwartung", anz: "1,50 Std.", einzel: 9000, betrag: 13500 }],
+  };
+  assert.equal((await crm("archiv", { ...archiv, pdf: "" })).status, 400);
+  assert.equal((await crm("archiv", { ...archiv, betrag: 1 })).status, 400);
+  assert.equal((await crm("archiv", { ...archiv, nummer: c.nummer })).status, 409); // freigegeben
+  assert.equal((await crm("archiv", archiv, "")).status, 404);
+  const ar = (await crm("archiv", archiv)).j;
+  assert.equal(ar.neu, true, ar.meldung);
+  assert.equal((await crm("archiv", archiv)).j.id, ar.id); // Wiederholung legt nichts doppelt an
+  const liste = (await api("/portal/belege", undefined, sitzung)).j;
+  const eintrag = liste.offen.find((x: any) => x.nummer === a.nummer);
+  assert.equal(eintrag?.betrag, "135,00 €");
+  assert.equal(eintrag.name, "Anton Gans");
+  assert.equal(eintrag.mail, true);
+  const pdfAntwort = await fetch(`${BASIS}/buchung-api/portal/beleg-pdf?id=${ar.id}`, { headers: { Cookie: sitzung, "X-Portal": "1" } });
+  assert.equal(pdfAntwort.status, 200);
+  assert.match(Buffer.from(await pdfAntwort.arrayBuffer()).subarray(0, 5).toString(), /%PDF-/);
+  // Storno einer CRM-Rechnung: Portal erzeugt das Storno-PDF, Kunde bekommt es per Mail
+  const vorherMails = mails().length;
+  const st = await api("/portal/storno", { id: ar.id }, sitzung);
+  assert.equal(st.j.ok, true, st.j.meldung);
+  assert.match(st.j.nummer, /^ST-AG-/);
+  assert.equal(mails().length, vorherMails + 1, "Storno-Mail zur CRM-Rechnung fehlt");
 });
 
 test("Mautic als Adressbuch: nur echte Kontakte, Anlegen, Nachtragen, Ausfall", async () => {

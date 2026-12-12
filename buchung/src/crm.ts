@@ -5,6 +5,7 @@
 //   POST /crm/nummer    { initialen, name } → { lfd, nummer }     reservieren, kurz vor dem Versand
 //   POST /crm/versendet { nummer }                                Rechnung ist raus
 //   POST /crm/freigeben { nummer }          → { freigegeben }     Versand abgebrochen
+//   POST /crm/archiv    { nummer, pdf, … }  → { id, neu }         versendete Rechnung ins Belegarchiv
 //
 // Freigeben löscht die Nummer, wenn danach noch nichts vergeben wurde (keine Lücke). Sonst bleibt
 // sie als „verworfen“ stehen, damit die Lücke erklärt ist.
@@ -14,7 +15,7 @@ import { timingSafeEqual, createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { db } from "./db.ts";
 import { konfig } from "./konfig.ts";
-import { naechsteLfd, nummerText, transaktion } from "./belege.ts";
+import { crmBelegUebernehmen, naechsteLfd, nummerText, transaktion } from "./belege.ts";
 import { Fehler, jetzt, text } from "./werkzeug.ts";
 
 const h = (s: string) => createHash("sha256").update(s).digest();
@@ -70,6 +71,10 @@ export async function crm(pfad: string, post: boolean, lies: () => Promise<Recor
       db.prepare("UPDATE crm_nummern SET verworfen = coalesce(verworfen, ?) WHERE lfd = ?").run(jetzt(), n.lfd);
       return { freigegeben: false };
     });
+  }
+  if (pfad === "/crm/archiv" && post) {
+    const r = crmBelegUebernehmen(await lies());
+    return { id: r.id, neu: r.neu };
   }
   return null;
 }

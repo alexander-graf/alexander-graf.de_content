@@ -120,8 +120,13 @@ teilen eine Reihe (`max(lfd)` über `belege` und `crm_nummern`). Zugang per `Aut
 - `POST /crm/freigeben { nummer }`: Versand abgebrochen. Ist die Nummer noch die letzte, wird sie gelöscht
   (keine Lücke); sonst bleibt sie mit `verworfen` stehen, damit die Lücke erklärt ist.
 
-Die CRM-Rechnungen selbst (PDF, Beträge) liegen weiter nur im CRM-Archiv `Gesendet/`; in `crm_nummern`
-stehen nur Nummer, Kunde und Zeitpunkte.
+- `POST /crm/archiv { nummer, pdf, anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon,
+  datum, leistungsdatum, betrag, positionen: [{ text, anz, einzel, betrag }] }` → `{ id, neu }`: legt die
+  versendete Rechnung als Beleg ab (`pdf` Base64, Beträge in Cent, Daten `JJJJ-MM-TT`, bis 8 MB). Danach steht
+  sie unter „Belege“ wie eine Portal-Rechnung: offen, Bezahlt, Storno (das Storno-PDF macht das Portal, der
+  Kunde bekommt es per Mail). Dieselbe Nummer zweimal legt nichts doppelt an.
+
+Ältere CRM-Rechnungen (vor dem Archiv) liegen nur im CRM-Archiv `Gesendet/`.
 
 ## Kalender
 

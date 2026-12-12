@@ -147,7 +147,8 @@ db.exec(`
   for (const f of KUNDENFELDER) if (!da.has(f)) db.exec(`ALTER TABLE belege ADD COLUMN ${f} TEXT NOT NULL DEFAULT ''`);
 }
 
-export type Position = { text: string; minuten: number | null; satz: number | null; betrag: number };
+// anz/einzel nur bei Rechnungen aus dem CRM (/crm/archiv): Menge mit Einheit als Text, Einzelpreis in Cent.
+export type Position = { text: string; minuten: number | null; satz: number | null; betrag: number; anz?: string; einzel?: number };
 
 type Beleg = Kunde & {
   id: number;
@@ -427,6 +428,81 @@ function speichern(b: Omit<Beleg, "id" | "nummer" | "jahr" | "lfd" | "pdf" | "st
   return { ...voll, id: Number(r.lastInsertRowid), storniert: null, mail: null };
 }
 
+/**
+ * Rechnung aus dem Desktop-CRM ins Archiv (POST /crm/archiv): PDF kommt fertig mit, die Nummer hat das
+ * CRM vorher hier geholt (crm_nummern). Danach ist sie ein Beleg wie jeder andere: Liste, Bezahlt, Storno.
+ * Zweimal dieselbe Nummer schickt das vorhandene zurück (das CRM darf wiederholen).
+ */
+export function crmBelegUebernehmen(e: Record<string, unknown>): { id: number; nummer: string; neu: boolean } {
+  const nummer = String(e.nummer ?? "");
+  const pdf = Buffer.from(String(e.pdf ?? ""), "base64");
+  if (pdf.length < 100 || pdf.subarray(0, 5).toString("latin1") !== "%PDF-") throw new Fehler("Das PDF fehlt oder ist keins.");
+  const anrede = String(e.anrede ?? "").trim();
+  const kunde = {
+    ...(Object.fromEntries(KUNDENFELDER.map((f) => [f, text(e[f], f === "email" ? 200 : 120)])) as Kunde),
+    anrede: anrede === "Herr" || anrede === "Frau" ? anrede : "",
+  };
+  if (!kunde.nachname && !kunde.firma) throw new Fehler("Nachname oder Firma fehlt.");
+  if (!Array.isArray(e.positionen) || e.positionen.length === 0 || e.positionen.length > 50) throw new Fehler("Die Positionen fehlen.");
+  const positionen: Position[] = e.positionen.map((r: any) => {
+    const betrag = Number(r?.betrag);
+    const einzel = Number(r?.einzel);
+    if (!Number.isInteger(betrag) || !Number.isInteger(einzel)) throw new Fehler("Beträge bitte in ganzen Cent.");
+    return { text: text(r?.text, 1000) || "Leistung", minuten: null, satz: null, betrag, anz: text(r?.anz, 30) || "1", einzel };
+  });
+  const betrag = positionen.reduce((s, p) => s + p.betrag, 0);
+  if (e.betrag !== undefined && Number(e.betrag) !== betrag) throw new Fehler("Die Summe passt nicht zu den Positionen.");
+  const tagAus = (roh: unknown, was: string) => {
+    const m = String(roh ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const d = m && new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12);
+    if (!d || d.getDate() !== Number(m![3]) || d.getFullYear() < 2020) throw new Fehler(`${was} fehlt oder stimmt nicht.`);
+    return Math.floor(d.getTime() / 1000);
+  };
+  const datum = tagAus(e.datum, "Das Rechnungsdatum");
+  const leistungsdatum = tagAus(e.leistungsdatum, "Das Leistungsdatum");
+
+  return transaktion(() => {
+    const schon = db.prepare("SELECT id FROM belege WHERE nummer = ?").get(nummer) as { id: number } | undefined;
+    if (schon) return { id: schon.id, nummer, neu: false };
+    const n = db.prepare("SELECT lfd, versendet, verworfen FROM crm_nummern WHERE nummer = ?").get(nummer) as
+      | { lfd: number; versendet: number | null; verworfen: number | null }
+      | undefined;
+    if (!n) throw new Fehler("Diese Nummer hat das CRM hier nicht geholt.", {}, 404);
+    if (n.verworfen) throw new Fehler(`${nummer} wurde freigegeben, nicht versendet.`, {}, 409);
+    const t = jetzt();
+    db.prepare("UPDATE crm_nummern SET versendet = coalesce(versendet, ?) WHERE lfd = ?").run(t, n.lfd);
+    const b = {
+      nummer,
+      jahr: Number("20" + nummer.slice(6, 8)),
+      lfd: n.lfd,
+      art: "rechnung",
+      zahlart: "ueberweisung",
+      datum,
+      leistungsdatum,
+      name: anzeigename(kunde),
+      ...kunde,
+      positionen: JSON.stringify(positionen),
+      betrag,
+      bezahlt: null,
+      storno_zu: null,
+      buchung: null,
+      token: token(),
+      steuerhinweis: konfig.beleg.hinweis,
+      pdf: new Uint8Array(pdf),
+      mail: n.versendet ?? t, // das CRM hat sie per Mail verschickt; ein Storno geht dann auch per Mail
+    };
+    const r = db
+      .prepare(
+        `INSERT INTO belege (nummer, jahr, lfd, art, zahlart, datum, leistungsdatum, name, ${KUNDE_SPALTEN}, positionen, betrag,
+           bezahlt, storno_zu, buchung, token, steuerhinweis, pdf, mail)
+         VALUES (:nummer, :jahr, :lfd, :art, :zahlart, :datum, :leistungsdatum, :name, ${KUNDENFELDER.map((f) => ":" + f).join(", ")}, :positionen, :betrag,
+           :bezahlt, :storno_zu, :buchung, :token, :steuerhinweis, :pdf, :mail)`,
+      )
+      .run(b as any);
+    return { id: Number(r.lastInsertRowid), nummer, neu: true };
+  });
+}
+
 /** Nächste laufende Nummer über Portal-Belege und CRM-Nummern. Nur in einer Transaktion aufrufen. */
 export function naechsteLfd(): number {
   const max = (
@@ -565,8 +641,8 @@ function pdf(b: Beleg, original?: Beleg): Uint8Array {
       return {
         pos: String(i + 1),
         bez: p.text,
-        anz: p.minuten !== null ? zeitText(p.minuten) : "1",
-        einzel: p.satz ? euro(p.satz) : p.minuten !== null ? "pauschal" : euro(p.betrag),
+        anz: p.anz ?? (p.minuten !== null ? zeitText(p.minuten) : "1"),
+        einzel: p.einzel !== undefined ? euro(p.einzel) : p.satz ? euro(p.satz) : p.minuten !== null ? "pauschal" : euro(p.betrag),
         sum: euro(p.betrag),
       };
     }),
