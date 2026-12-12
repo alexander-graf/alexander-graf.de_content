@@ -525,6 +525,8 @@ export async function belegQr(id: number) {
 // --- PDF ------------------------------------------------------------------------------
 
 const VORLAGE = new URL("../vorlage/beleg.typ", import.meta.url).pathname;
+const LOGO = new URL("../vorlage/logo.png", import.meta.url).pathname;
+const SCHRIFTEN = new URL("../vorlage/schriften", import.meta.url).pathname;
 
 function pdf(b: Beleg, original?: Beleg): Uint8Array {
   const a = konfig.beleg;
@@ -533,33 +535,48 @@ function pdf(b: Beleg, original?: Beleg): Uint8Array {
   const giro = b.art === "rechnung" && bankDa();
   const satz =
     b.art === "quittung"
-      ? `Betrag am ${tag(b.datum)} in bar erhalten. Vielen Dank!`
+      ? `Den Betrag habe ich am ${tag(b.datum)} in bar erhalten.`
       : b.art === "rechnung"
-        ? `Bitte überweisen Sie den Betrag ohne Abzug auf das unten genannte Konto, Verwendungszweck: Rechnung ${b.nummer}. Vielen Dank für Ihren Auftrag!`
-        : `${ARTEN[original!.art]} ${original!.nummer} vom ${tag(original!.datum)} wird hiermit storniert.` +
-          (original!.bezahlt !== null ? " Den bereits gezahlten Betrag erstatte ich Ihnen." : "");
+        ? `Bitte überweisen Sie den Betrag ohne Abzug auf das unten genannte Konto, Verwendungszweck: Rechnung ${b.nummer}.`
+        : original!.bezahlt !== null
+          ? "Den bereits gezahlten Betrag erstatte ich Ihnen."
+          : "";
+  const einleitung =
+    b.art === "storno"
+      ? `hiermit storniere ich meine ${ARTEN[original!.art]} ${original!.nummer} vom ${tag(original!.datum)}:`
+      : b.art === "rechnung"
+        ? `für meine Leistungen vom ${tag(b.leistungsdatum)} stelle ich Ihnen in Rechnung:`
+        : `für meine Leistungen vom ${tag(b.leistungsdatum)} berechne ich Ihnen:`;
   const angaben: [string, string][] = [
-    [`${titel}-Nr.`, b.nummer],
-    ["Datum", tag(b.datum)],
+    [`${titel}snr.`, b.nummer],
+    [`${titel}sdatum`, tag(b.datum)],
     ["Leistungsdatum", tag(b.leistungsdatum)],
   ];
-  if (original) angaben.push(["zu", `${ARTEN[original.art]} ${original.nummer}`]);
   const daten_ = {
     titel,
     nummer: b.nummer,
-    ueberschrift: original ? `Storno zu ${ARTEN[original.art]} ${original.nummer}` : `${titel} ${b.nummer}`,
+    ueberschrift: original ? `Storno zu ${ARTEN[original.art]} ${original.nummer}` : titel,
     angaben,
     empfaenger: anschriftZeilen(b),
-    positionen: pos.map((p) => ({
-      text: p.text,
-      menge: p.minuten !== null && p.satz ? `${zeitText(p.minuten)} × ${euro(p.satz)}` : "",
-      betrag: euro(p.betrag),
-    })),
+    anrede: briefanrede(b),
+    einleitung,
+    positionen: pos.map((p, i) => {
+      // Zeit mit Stundensatz, Zeit mit Pauschalbetrag oder nur ein Betrag
+      return {
+        pos: String(i + 1),
+        bez: p.text,
+        anz: p.minuten !== null ? zeitText(p.minuten) : "1",
+        einzel: p.satz ? euro(p.satz) : p.minuten !== null ? "pauschal" : euro(p.betrag),
+        sum: euro(p.betrag),
+      };
+    }),
+    summe_titel: { quittung: "Gesamtbetrag", rechnung: "Rechnungsbetrag", storno: "Stornobetrag" }[b.art] ?? "Gesamtbetrag",
     gesamt: euro(b.betrag),
     satz,
     hinweis: b.steuerhinweis,
+    dank: b.art === "storno" ? "" : "Vielen Dank für Ihren Auftrag und die angenehme Zusammenarbeit.",
     giro,
-    absender: { name: a.name, zusatz: a.zusatz, zeile: [a.name, a.strasse, a.ort].join(" · ") },
+    absender: { name: a.name, zeile: [[a.name, a.zusatz].filter(Boolean).join(" · "), a.strasse, a.ort].join(" · ") },
     fuss: [
       [a.name, a.zusatz, a.strasse, a.ort].filter(Boolean),
       [`Telefon ${a.telefon}`, a.email, a.web, ...(a.steuernummer ? [`Steuernummer ${a.steuernummer}`] : [])],
@@ -570,8 +587,9 @@ function pdf(b: Beleg, original?: Beleg): Uint8Array {
   try {
     writeFileSync(join(ordner, "beleg.typ"), readFileSync(VORLAGE));
     writeFileSync(join(ordner, "daten.json"), JSON.stringify(daten_));
+    writeFileSync(join(ordner, "logo.png"), readFileSync(LOGO));
     if (giro) writeFileSync(join(ordner, "giro.svg"), qrSvgSync(girocodeText(b)));
-    const args = ["compile", "--root", ordner, join(ordner, "beleg.typ"), join(ordner, "beleg.pdf")];
+    const args = ["compile", "--root", ordner, "--font-path", SCHRIFTEN, join(ordner, "beleg.typ"), join(ordner, "beleg.pdf")];
     if (a.schriften) args.splice(1, 0, "--font-path", a.schriften);
     execFileSync(a.typst, args, { timeout: 30_000, stdio: ["ignore", "ignore", "pipe"] });
     return new Uint8Array(readFileSync(join(ordner, "beleg.pdf")));

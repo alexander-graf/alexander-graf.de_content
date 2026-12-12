@@ -2,7 +2,7 @@
 # buchung.json kommt aus src/content/ (zweiter Build-Kontext "inhalt" in docker-compose.yml).
 FROM node:24-alpine
 ENV NODE_ENV=production TZ=Europe/Berlin
-# typst + Fira Sans für die Belege (PDF), siehe vorlage/beleg.typ
+# typst für die Belege (PDF), siehe vorlage/beleg.typ; Schrift Ubuntu liegt in vorlage/schriften, Fira als Ersatz
 RUN apk add --no-cache tzdata typst font-fira-otf
 WORKDIR /app
 COPY package*.json ./

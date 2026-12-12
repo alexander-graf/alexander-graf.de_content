@@ -11,7 +11,8 @@ Abhängigkeiten: SES-SDK und `qrcode`; für die Belege-PDFs `typst` (im Image pe
 | `src/mautic.ts` | Mautic als Adressbuch: Kontakte fürs Abrechnen lesen, Kunden anlegen/ergänzen |
 | `src/belege.ts` | Quittung/Rechnung/Storno: Nummern, PDF (typst), GiroCode, Mails |
 | `src/crm.ts` | `/crm/*`: Rechnungsnummern fürs Desktop-CRM aus derselben Reihe |
-| `vorlage/beleg.typ` | Satz des Belegs, liest `daten.json` (Texte fertig formatiert) |
+| `vorlage/beleg.typ` | Satz des Belegs, liest `daten.json` (Texte fertig formatiert); Aussehen wie die Rechnungsvorlage des Desktop-CRM |
+| `vorlage/logo.png`, `vorlage/schriften/` | Logo und Schrift Ubuntu (Ubuntu Font Licence, `UFL.txt`) für den Beleg |
 | `src/passkey.ts` | WebAuthn-Prüfung ohne Bibliothek (ES256/RS256 mit `node:crypto`) |
 | `src/werkzeug.ts` | Fehler, Bremse, Reihenfolge – gemeinsam für Buchung und Portal |
 | `src/zeiten.ts` | welche Beginnzeiten frei sind |
