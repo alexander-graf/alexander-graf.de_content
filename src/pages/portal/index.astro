@@ -903,11 +903,12 @@
           o.textContent = l.zeit ? `${l.name} (${l.satz ? euro(l.satz) + "/Std." : "Zeit"})` : l.betrag ? `${l.name} (${euro(l.betrag)})` : l.name;
           art.append(o);
         }
-        let vorher = "";
+        // Text ersetzen, solange Alex ihn nicht selbst getippt hat (Vorbelegung aus dem Termin zählt nicht)
+        let getippt = false;
+        textFeld.addEventListener("input", () => (getippt = textFeld.value.trim() !== ""));
         art.addEventListener("change", () => {
           const l = arten.find((x) => x.name === art.value);
-          if (!textFeld.value.trim() || textFeld.value.trim() === vorher) textFeld.value = l ? l.name : "";
-          vorher = l ? l.name : "";
+          if (!getippt) textFeld.value = l ? l.name : "";
           el.dataset.satz = l?.zeit && l.satz ? String(l.satz) : "";
           if (l?.zeit) {
             zeitFeld.hidden = false;
