@@ -393,6 +393,26 @@ test("Rechnung ohne Bankverbindung, Quittung ohne Nummer beim Kunden", async () 
   assert.ok(!qm.includes(q.j.beleg.nummer), "Quittungsnummer steht in der Kundenmail");
 });
 
+test("Leistungsarten und Vorschau ohne Nummernverbrauch", async () => {
+  const a = (await api("/portal/abrechnen", undefined, sitzung)).j;
+  const fw = a.leistungen.find((l: any) => l.name === "Fernwartung");
+  assert.deepEqual([fw.zeit, fw.satz], [true, 6000]);
+  assert.equal(a.leistungen.find((l: any) => l.name === "Anfahrt").zeit, false);
+
+  const eingabe = {
+    zahlart: "ueberweisung", vorname: "Vera", nachname: "Vorschau", leistungsdatum: `${JAHR}-01-04`,
+    positionen: Array.from({ length: 12 }, (_, i) => ({ art: "Fernwartung", text: `Fernwartung Teil ${i + 1}`, zeit: "0:30" })),
+  };
+  const v = await api("/portal/beleg-vorschau", eingabe, sitzung);
+  assert.equal(v.j.ok, true, v.j.meldung);
+  assert.match(v.j.nummer, /^RE-VV-/);
+  assert.ok(v.j.seiten.length >= 1);
+  for (const s of v.j.seiten) assert.match(s, /^data:image\/png;base64,iVBOR/);
+  const v2 = await api("/portal/beleg-vorschau", eingabe, sitzung);
+  assert.equal(v2.j.nummer, v.j.nummer, "Vorschau hat eine Nummer verbraucht");
+  assert.equal((await api("/portal/beleg-vorschau", eingabe)).status, 401);
+});
+
 test("Fehleingaben werden abgelehnt", async () => {
   const f = (e: any) => api("/portal/beleg", { zahlart: "bar", nachname: "X", leistungsdatum: `${JAHR}-01-03`, ...e }, sitzung);
   assert.equal((await f({ positionen: [] })).status, 400);

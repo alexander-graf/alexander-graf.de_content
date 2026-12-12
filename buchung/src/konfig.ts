@@ -31,6 +31,23 @@ export type Buchungsdaten = {
 
 const env = process.env;
 
+export type Leistung = { name: string; betrag: number | null; satz: number | null; zeit: boolean };
+
+/** „Anfahrt=20;Fernwartung=/Std;Entwicklung=75/Std“ → Liste. Beträge in Cent; satz null = BELEG_STUNDENSATZ. */
+export function leistungenAus(roh: string): Leistung[] {
+  const cent = (t: string) => (t.trim() ? Math.round(Number(t.trim().replace(",", ".")) * 100) || null : null);
+  return roh
+    .split(";")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((t) => {
+      const [name, wert = ""] = t.split("=").map((x) => x.trim());
+      const zeit = /\/\s*std\.?$/i.test(wert);
+      const zahl = cent(wert.replace(/\/\s*std\.?$/i, ""));
+      return { name, zeit, satz: zeit ? zahl : null, betrag: zeit ? null : zahl };
+    });
+}
+
 export const konfig = {
   port: Number(env.PORT ?? 8788),
   datenbank: env.DATENBANK ?? "/daten/buchung.sqlite",
@@ -91,6 +108,9 @@ export const konfig = {
     bic: (env.BELEG_BIC ?? "").replace(/\s+/g, "").toUpperCase(),
     // Euro je Stunde, z. B. „85“ oder „85,50“; leer = nur Pauschalbeträge
     stundensatz: Math.round(Number((env.BELEG_STUNDENSATZ ?? "").replace(",", ".")) * 100) || 0,
+    // Leistungsarten für die Klappbox im Abrechnen, „;“-getrennt: Name, „Name=20“ (Pauschale in €),
+    // „Name=/Std“ (Zeit × BELEG_STUNDENSATZ) oder „Name=75/Std“ (eigener Satz). Preise nur in der .env.
+    leistungen: leistungenAus(env.BELEG_LEISTUNGEN || "Anfahrt;Fernwartung=/Std;Vor-Ort-Service=/Std;Entwicklung=/Std"),
     // Erste laufende Nummer (durchlaufend über die Jahre), z. B. „42“ → RE-XX-26000042
     start: Math.max(1, Math.floor(Number(env.BELEG_START ?? "")) || 1),
     linkTage: Number(env.BELEG_LINK_TAGE ?? 30),

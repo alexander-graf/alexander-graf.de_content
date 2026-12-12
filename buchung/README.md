@@ -86,6 +86,10 @@ spätestens nach 30 Tagen. POSTs brauchen den Kopf `X-Portal: 1`.
   (Initialen = erster Buchstabe von Vor- und Nachname, sonst `KD`; das Storno übernimmt die des Originals). Vergeben in derselben Transaktion wie das PDF (typst läuft
   synchron) → lückenlos. Erste laufende Nummer: `BELEG_START=42`.
   **Quittungen** zeigen ihre Nummer nur im Portal; PDF, Mail und Dateiname nennen das Datum.
+- **Leistungsarten:** Klappbox je Position aus `BELEG_LEISTUNGEN` (z. B. `Anfahrt=20;Fernwartung=/Std;Entwicklung=75/Std`):
+  Pauschale trägt den Betrag ein, `/Std` erwartet Zeit (ohne Zahl = `BELEG_STUNDENSATZ`). Preise nur in der `.env`.
+- **Vorschau:** „Rechnung als Vorschau ansehen“ setzt die Rechnung als PNG-Seiten (`/portal/beleg-vorschau`),
+  speichert nichts und verbraucht keine Nummer; aus dem Dialog heraus ausstellen.
 - **Bankverbindung** je Beleg abwählbar (Haken im Formular, Spalte `bank`): dann kein Konto im Fuß,
   kein GiroCode, „auf das Ihnen bekannte Konto“ (wie im Desktop-CRM). Ein Storno übernimmt die Wahl.
 - **Unveränderlich:** PDF liegt in der Tabelle `belege`; Korrektur nur per „Stornieren“ (eigene Nummer,
@@ -158,6 +162,7 @@ PORTAL_EINRICHTEN=                # Einmal-Schlüssel für den ersten Passkey (s
 BELEG_STRASSE=                    # Absender auf Belegen (Pflicht fürs Abrechnen)
 BELEG_ORT=                        # „PLZ Ort“
 BELEG_IBAN=                       # ohne: Rechnungen nur ohne Bankverbindung
+BELEG_LEISTUNGEN=                 # Klappbox, z. B. Anfahrt=20;Fernwartung=/Std;Vor-Ort-Service=/Std
 BELEG_BIC=
 BELEG_BANK=
 BELEG_STUNDENSATZ=                # Euro je Stunde, z. B. 75 oder 72,50

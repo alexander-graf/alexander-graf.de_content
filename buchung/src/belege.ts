@@ -18,7 +18,7 @@
 // Geld immer in Cent.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import QRCode from "qrcode";
@@ -298,7 +298,9 @@ function positionenAus(roh: unknown): Position[] {
     let betrag: number | null;
     let satz: number | null = null;
     if (minuten !== null && !String(p?.betrag ?? "").trim()) {
-      satz = konfig.beleg.stundensatz;
+      // Leistungsart aus der Klappbox mit eigenem Satz (BELEG_LEISTUNGEN), sonst der allgemeine
+      const art = konfig.beleg.leistungen.find((l) => l.name === p?.art && l.zeit);
+      satz = art?.satz ?? konfig.beleg.stundensatz;
       if (!satz) throw new Fehler("Kein Stundensatz eingestellt (BELEG_STUNDENSATZ). Bitte den Betrag eintragen.");
       betrag = Math.round((minuten * satz) / 60);
     } else {
@@ -323,6 +325,35 @@ function datumAus(roh: unknown): number {
 
 /** e: { zahlart, bank (false = ohne Bankverbindung), anrede, vorname, nachname, firma, strasse, plz, ort, land, email, telefon, leistungsdatum (YYYY-MM-DD), positionen, termin? } */
 export async function belegAnlegen(e: Record<string, unknown>) {
+  const { buchung, ...entwurf } = belegEntwurf(e);
+  const b = transaktion(() => {
+    if (buchung) {
+      const schon = db
+        .prepare("SELECT nummer FROM belege WHERE buchung = ? AND art != 'storno' AND storniert IS NULL")
+        .get(buchung) as { nummer: string } | undefined;
+      if (schon) throw new Fehler(`Für diesen Termin gibt es schon Beleg ${schon.nummer}.`);
+    }
+    return speichern({ ...entwurf, buchung, token: token() });
+  });
+  return { beleg: b, mail: await belegMailen(b) };
+}
+
+/**
+ * Vorschau: derselbe Beleg als PNG-Seiten (data-URLs), nichts gespeichert, keine Nummer verbraucht.
+ * Die Nummer ist die, die er jetzt bekäme.
+ */
+export function belegVorschau(e: Record<string, unknown>): { seiten: string[]; nummer: string } {
+  const { buchung, ...entwurf } = belegEntwurf(e);
+  const lfd = naechsteLfd();
+  const jahr = new Date(entwurf.datum * 1000).getFullYear();
+  const nummer = nummerText(KUERZEL[entwurf.art], initialen(entwurf.vorname, entwurf.nachname), jahr, lfd);
+  const voll = { ...entwurf, buchung, token: "", jahr, lfd, nummer, id: 0, storniert: null, mail: null, pdf: new Uint8Array() } as Beleg;
+  const seiten = setzen(voll, undefined, "png").map((b) => "data:image/png;base64," + Buffer.from(b).toString("base64"));
+  return { seiten, nummer };
+}
+
+/** Prüft die Eingaben und baut den Beleg ohne Nummer, Token und PDF. */
+function belegEntwurf(e: Record<string, unknown>) {
   const fehlt = absenderFehlt();
   if (fehlt) throw new Fehler(fehlt);
   const zahlart = e.zahlart === "bar" ? "bar" : e.zahlart === "ueberweisung" ? "ueberweisung" : "";
@@ -341,31 +372,21 @@ export async function belegAnlegen(e: Record<string, unknown>) {
   }
 
   const t = jetzt();
-  const b = transaktion(() => {
-    if (buchung) {
-      const schon = db
-        .prepare("SELECT nummer FROM belege WHERE buchung = ? AND art != 'storno' AND storniert IS NULL")
-        .get(buchung) as { nummer: string } | undefined;
-      if (schon) throw new Fehler(`Für diesen Termin gibt es schon Beleg ${schon.nummer}.`);
-    }
-    return speichern({
-      art: zahlart === "bar" ? "quittung" : "rechnung",
-      zahlart,
-      datum: t,
-      leistungsdatum: datumAus(e.leistungsdatum),
-      ...kunde,
-      name: anzeigename(kunde),
-      positionen: JSON.stringify(positionen),
-      betrag: positionen.reduce((s, p) => s + p.betrag, 0),
-      bezahlt: zahlart === "bar" ? t : null,
-      storno_zu: null,
-      buchung,
-      token: token(),
-      steuerhinweis: konfig.beleg.hinweis,
-      bank,
-    });
-  });
-  return { beleg: b, mail: await belegMailen(b) };
+  return {
+    art: zahlart === "bar" ? "quittung" : "rechnung",
+    zahlart,
+    datum: t,
+    leistungsdatum: datumAus(e.leistungsdatum),
+    ...kunde,
+    name: anzeigename(kunde),
+    positionen: JSON.stringify(positionen),
+    betrag: positionen.reduce((s, p) => s + p.betrag, 0),
+    bezahlt: zahlart === "bar" ? t : null,
+    storno_zu: null,
+    buchung,
+    steuerhinweis: konfig.beleg.hinweis,
+    bank,
+  };
 }
 
 export async function belegStornieren(id: number) {
@@ -621,7 +642,10 @@ const VORLAGE = new URL("../vorlage/beleg.typ", import.meta.url).pathname;
 const LOGO = new URL("../vorlage/logo.png", import.meta.url).pathname;
 const SCHRIFTEN = new URL("../vorlage/schriften", import.meta.url).pathname;
 
-function pdf(b: Beleg, original?: Beleg): Uint8Array {
+const pdf = (b: Beleg, original?: Beleg): Uint8Array => setzen(b, original, "pdf")[0];
+
+/** typst: ein PDF oder eine PNG je Seite. */
+function setzen(b: Beleg, original: Beleg | undefined, format: "pdf" | "png"): Uint8Array[] {
   const a = konfig.beleg;
   const titel = ARTEN[b.art];
   const pos = JSON.parse(b.positionen) as Position[];
@@ -686,10 +710,13 @@ function pdf(b: Beleg, original?: Beleg): Uint8Array {
     writeFileSync(join(ordner, "daten.json"), JSON.stringify(daten_));
     writeFileSync(join(ordner, "logo.png"), readFileSync(LOGO));
     if (giro) writeFileSync(join(ordner, "giro.svg"), qrSvgSync(girocodeText(b)));
-    const args = ["compile", "--root", ordner, "--font-path", SCHRIFTEN, join(ordner, "beleg.typ"), join(ordner, "beleg.pdf")];
+    const ziel = format === "pdf" ? "beleg.pdf" : "seite-{0p}.png";
+    const args = ["compile", "--root", ordner, "--font-path", SCHRIFTEN, join(ordner, "beleg.typ"), join(ordner, ziel)];
+    if (format === "png") args.splice(1, 0, "--ppi", "110");
     if (a.schriften) args.splice(1, 0, "--font-path", a.schriften);
     execFileSync(a.typst, args, { timeout: 30_000, stdio: ["ignore", "ignore", "pipe"] });
-    return new Uint8Array(readFileSync(join(ordner, "beleg.pdf")));
+    if (format === "pdf") return [new Uint8Array(readFileSync(join(ordner, "beleg.pdf")))];
+    return readdirSync(ordner).filter((f) => /^seite-\d+\.png$/.test(f)).sort().map((f) => new Uint8Array(readFileSync(join(ordner, f))));
   } catch (e: any) {
     console.error("typst:", e?.stderr?.toString() || e);
     throw new Fehler("Das PDF ließ sich nicht erzeugen.", {}, 500);

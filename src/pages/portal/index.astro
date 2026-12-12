@@ -119,6 +119,7 @@
           <label class="haken"><input type="checkbox" id="f-bank" checked /> Bankverbindung auf den Beleg</label>
           <p class="leise klein-hinweis">Ohne Haken: kein Konto, kein GiroCode, „auf das Ihnen bekannte Konto“.</p>
           <div class="zahlknoepfe">
+            <button type="button" class="knopf hell" id="vorschau-knopf">Rechnung als Vorschau ansehen</button>
             <button type="button" class="knopf" data-zahlart="bar">Bar bezahlt → Quittung</button>
             <button type="button" class="knopf" data-zahlart="ueberweisung">Überweisung → Rechnung</button>
           </div>
@@ -172,6 +173,16 @@
       </section>
     </main>
 
+    <dialog id="vorschau-dialog">
+      <h2>Vorschau <span id="vorschau-nummer" class="leise"></span></h2>
+      <p class="leise klein-hinweis">So geht die Rechnung raus. Noch ist nichts gespeichert und keine Nummer vergeben.</p>
+      <div id="vorschau-seiten"></div>
+      <div class="vorschau-knoepfe">
+        <button type="button" class="knopf" id="vorschau-ausstellen">Rechnung ausstellen</button>
+        <form method="dialog"><button class="knopf hell">Zurück zum Bearbeiten</button></form>
+      </div>
+    </dialog>
+
     <dialog id="qr-dialog">
       <h2 id="qr-titel"></h2>
       <div class="qr-feld"></div>
@@ -180,6 +191,7 @@
 
     <template id="position">
       <div class="position">
+        <select class="p-art" aria-label="Leistungsart"><option value="">Leistungsart wählen …</option></select>
         <textarea class="p-text" rows="2" maxlength="300" placeholder="Was wurde gemacht?"></textarea>
         <div class="p-zahlen">
           <input class="p-zeit" inputmode="decimal" placeholder="Zeit 1:30" />
@@ -519,6 +531,28 @@
         max-width: min(92vw, 26rem);
         background: var(--grund);
       }
+      #vorschau-dialog {
+        max-width: min(96vw, 52rem);
+        width: 100%;
+      }
+      #vorschau-seiten img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0.6rem 0;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+        background: #fff;
+      }
+      .vorschau-knoepfe {
+        display: grid;
+        gap: 0.5rem;
+      }
+      .vorschau-knoepfe form .knopf {
+        width: 100%;
+      }
+      .p-art {
+        margin-bottom: 0.4rem;
+      }
       dialog::backdrop {
         background: rgba(0, 0, 0, 0.5);
       }
@@ -832,6 +866,7 @@
 
       function positionLesen(el: HTMLElement) {
         return {
+          art: el.querySelector<HTMLSelectElement>(".p-art")!.value,
           text: el.querySelector<HTMLTextAreaElement>(".p-text")!.value,
           zeit: el.querySelector<HTMLInputElement>(".p-zeit")!.value,
           betrag: el.querySelector<HTMLInputElement>(".p-betrag")!.value,
@@ -843,7 +878,8 @@
         for (const el of $("positionen").children) {
           const p = positionLesen(el as HTMLElement);
           const m = minuten(p.zeit);
-          const b = p.betrag.trim() ? cent(p.betrag) : m !== null ? Math.round((m * abrechnenDaten.stundensatz) / 60) : 0;
+          const satz = Number((el as HTMLElement).dataset.satz) || abrechnenDaten.stundensatz;
+          const b = p.betrag.trim() ? cent(p.betrag) : m !== null ? Math.round((m * satz) / 60) : 0;
           summe += b ?? 0;
         }
         $("summe").textContent = euro(summe);
@@ -853,7 +889,36 @@
         const el = ($("position") as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLElement;
         el.querySelector<HTMLTextAreaElement>(".p-text")!.value = text;
         el.querySelector<HTMLInputElement>(".p-zeit")!.value = zeit;
-        if (!abrechnenDaten.stundensatz) el.querySelector<HTMLInputElement>(".p-zeit")!.hidden = true;
+        const zeitFeld = el.querySelector<HTMLInputElement>(".p-zeit")!;
+        const betragFeld = el.querySelector<HTMLInputElement>(".p-betrag")!;
+        const textFeld = el.querySelector<HTMLTextAreaElement>(".p-text")!;
+        if (!abrechnenDaten.stundensatz) zeitFeld.hidden = true;
+        // Leistungsart: Text vorbelegen, Pauschale eintragen oder Zeit mit ihrem Satz erwarten
+        const art = el.querySelector<HTMLSelectElement>(".p-art")!;
+        const arten: any[] = abrechnenDaten.leistungen ?? [];
+        if (!arten.length) art.hidden = true;
+        for (const l of arten) {
+          const o = document.createElement("option");
+          o.value = l.name;
+          o.textContent = l.zeit ? `${l.name} (${l.satz ? euro(l.satz) + "/Std." : "Zeit"})` : l.betrag ? `${l.name} (${euro(l.betrag)})` : l.name;
+          art.append(o);
+        }
+        let vorher = "";
+        art.addEventListener("change", () => {
+          const l = arten.find((x) => x.name === art.value);
+          if (!textFeld.value.trim() || textFeld.value.trim() === vorher) textFeld.value = l ? l.name : "";
+          vorher = l ? l.name : "";
+          el.dataset.satz = l?.zeit && l.satz ? String(l.satz) : "";
+          if (l?.zeit) {
+            zeitFeld.hidden = false;
+            betragFeld.value = "";
+            zeitFeld.focus();
+          } else if (l?.betrag) {
+            zeitFeld.value = "";
+            betragFeld.value = (l.betrag / 100).toFixed(2).replace(".", ",");
+          }
+          summeZeigen();
+        });
         el.querySelector(".p-weg")!.addEventListener("click", () => {
           if ($("positionen").children.length > 1) el.remove();
           summeZeigen();
@@ -984,22 +1049,34 @@
 
       const pdfLink = (id: number) => `${API}/beleg-pdf/?id=${id}`;
 
-      async function belegAusstellen(zahlart: string) {
-        const positionen = [...$("positionen").children].map((el) => positionLesen(el as HTMLElement));
+      function belegEingaben(zahlart: string) {
+        return {
+          zahlart,
+          bank: $<HTMLInputElement>("f-bank").checked,
+          termin: formularTermin,
+          ...kundeLesen(),
+          leistungsdatum: $<HTMLInputElement>("f-datum").value,
+          positionen: [...$("positionen").children].map((el) => positionLesen(el as HTMLElement)),
+        };
+      }
+
+      async function vorschauZeigen() {
+        const j = await api("beleg-vorschau", belegEingaben("ueberweisung"));
+        $("vorschau-nummer").textContent = j.nummer;
+        $("vorschau-seiten").replaceChildren(
+          ...j.seiten.map((src: string, i: number) => Object.assign(document.createElement("img"), { src, alt: `Seite ${i + 1}` })),
+        );
+        $<HTMLDialogElement>("vorschau-dialog").showModal();
+        $("vorschau-dialog").scrollTop = 0;
+      }
+
+      async function belegAusstellen(zahlart: string, gesehen = false) {
         const art = zahlart === "bar" ? "Quittung" : "Rechnung";
         const kunde = kundeLesen();
         const name = kundeText(kunde);
         const bank = $<HTMLInputElement>("f-bank").checked;
-        if (!confirm(`${art} an ${name || "?"} über ${$("summe").textContent} ausstellen${bank ? "" : " (ohne Bankverbindung)"}? Ein Beleg lässt sich danach nur noch stornieren.`)) return;
-        const j = await api("beleg", {
-          zahlart,
-          bank,
-          termin: formularTermin,
-          mautic: kundeMautic,
-          ...kunde,
-          leistungsdatum: $<HTMLInputElement>("f-datum").value,
-          positionen,
-        });
+        if (!gesehen && !confirm(`${art} an ${name || "?"} über ${$("summe").textContent} ausstellen${bank ? "" : " (ohne Bankverbindung)"}? Ein Beleg lässt sich danach nur noch stornieren.`)) return;
+        const j = await api("beleg", { ...belegEingaben(zahlart), mautic: kundeMautic });
         $("formular").hidden = true;
         $("ergebnis").hidden = false;
         $("ergebnis-titel").textContent = `${j.beleg.art} ${j.beleg.nummer} über ${j.beleg.betrag}`;
@@ -1238,6 +1315,13 @@
       $("formular-zurueck").addEventListener("click", abrechnenListe);
       $("formular").addEventListener("submit", (ev) => ev.preventDefault());
       $("position-plus").addEventListener("click", () => positionPlus());
+      $("vorschau-knopf").addEventListener("click", () => mitKnopf($<HTMLButtonElement>("vorschau-knopf"), vorschauZeigen));
+      $("vorschau-ausstellen").addEventListener("click", () =>
+        mitKnopf($<HTMLButtonElement>("vorschau-ausstellen"), async () => {
+          $<HTMLDialogElement>("vorschau-dialog").close();
+          await belegAusstellen("ueberweisung", true);
+        }),
+      );
       $("ergebnis-weiter").addEventListener("click", () => ladeAbrechnen().catch(fehler));
       for (const b of document.querySelectorAll<HTMLButtonElement>("[data-zahlart]")) {
         b.addEventListener("click", () => mitKnopf(b, () => belegAusstellen(b.dataset.zahlart!)));
