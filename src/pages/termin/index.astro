@@ -426,7 +426,7 @@ const description =
     m.hidden = false;
   }
 
-  $<HTMLFormElement>("formular").addEventListener("submit", async (ev) => {
+  async function absenden(ev: SubmitEvent) {
     ev.preventDefault();
     const f = ev.currentTarget as HTMLFormElement;
     const w = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value.trim();
@@ -483,7 +483,15 @@ const description =
       knopf.disabled = false;
       knopf.textContent = "Termin verbindlich buchen";
     }
-  });
+  }
 
-  ladeTypen().then(ladeZeiten);
+  // ClientRouter: dieses Skript läuft nur einmal je Sitzung. Bei jedem Seitenwechsel auf
+  // /termin/ (auch dem zweiten) ist der DOM neu, also hier alles frisch anhängen und laden.
+  document.addEventListener("astro:page-load", () => {
+    if (!document.getElementById("buchung")) return;
+    gewaehlt = null;
+    turnstileId = undefined;
+    $<HTMLFormElement>("formular").addEventListener("submit", absenden);
+    ladeTypen().then(ladeZeiten);
+  });
 </script>
