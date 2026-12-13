@@ -108,13 +108,9 @@ const { main }: { main: NavigationLink[] } = menu;
       }
       {
         nav_button.enable && (
-          <div class="block md:hidden">
-            <a
-              class="btn btn-primary z-0 ml-auto py-[14px]"
-              href={nav_button.link}
-            >
-              {nav_button.label}
-            </a>
+          <div class="flex flex-col items-center gap-3 pb-4 md:hidden">
+            <a class="kopf-buchen" href="tel:+491791577763">Anrufen: 0179 1577763</a>
+            <a class="kopf-tel items-center" href="/termin/"><small>oder</small>Erstgespräch buchen</a>
           </div>
         )
       }
