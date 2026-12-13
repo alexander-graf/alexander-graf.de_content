@@ -105,7 +105,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto mt-8">
+    <div className="max-w-4xl">
       {/* Top Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         {/* Search Box */}

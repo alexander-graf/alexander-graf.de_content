@@ -33,7 +33,7 @@ const postsForSearch = sortedPosts.map(post => ({
     title={postIndex?.data.title || "Blog"}
     text={postIndex?.data.description}
   />
-  <section class="section">
+  <section class="section pt-0 md:pt-4">
     <div class="container">
       <BlogSearch client:load posts={postsForSearch} summaryLength={summary_length} />
     </div>
