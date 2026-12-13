@@ -6,6 +6,11 @@
       "link": "mailto:info@alexander-graf.de"
     },
     {
+      "name": "facebook",
+      "icon": "FaFacebook",
+      "link": "https://www.facebook.com/alexandergraf.itservice"
+    },
+    {
       "name": "github",
       "icon": "FaGithub",
       "link": "https://github.com/alexander-graf"
