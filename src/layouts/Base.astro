@@ -171,6 +171,18 @@ const canonical =
       }`}
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Ratatosk-Formulare (?bare=1) melden ihre Höhe; der Frame wächst mit, keine eigene Scrollleiste -->
+    <script is:inline>
+      if (!window.__rataHoehe) {
+        window.__rataHoehe = true;
+        window.addEventListener("message", function (e) {
+          if (e.origin !== "https://ratatosk.alexandergraf.de" || !e.data || typeof e.data.ratatoskHeight !== "number") return;
+          document.querySelectorAll("iframe.rata-frame").forEach(function (f) {
+            if (f.contentWindow === e.source) f.style.height = e.data.ratatoskHeight + "px";
+          });
+        });
+      }
+    </script>
   </head>
   <body>
     {/* google tag manager noscript */}

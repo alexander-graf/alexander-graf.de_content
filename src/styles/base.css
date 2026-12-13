@@ -65,3 +65,11 @@ input::placeholder,
 textarea::placeholder {
   color: #6b7a90;
 }
+
+/* eingebettete Ratatosk-Formulare: volle Breite, durchsichtig auf dunklem Grund */
+iframe.rata-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  color-scheme: dark;
+}
