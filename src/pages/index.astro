@@ -105,13 +105,13 @@ const stufen: Record<string, string> = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section dunkel-a">
     <div class="container grid items-start gap-12 lg:grid-cols-2">
       <div>
-        <p class="font-semibold text-primary">{offer.eyebrow}</p>
+        <p class="augenbraue">{offer.eyebrow}</p>
         <h2 class="mt-2 font-bold">{offer.title}</h2>
         <div class="content mt-4" set:html={markdownify(offer.content, true)} />
-        <a class="btn btn-primary mt-8" href={offer.button.link}>
+        <a class="knopf-orange mt-8" href={offer.button.link}>
           {offer.button.label}
         </a>
       </div>
@@ -140,7 +140,7 @@ const stufen: Record<string, string> = {
     </div>
   </section>
 
-  <section class="teaser">
+  <section class="teaser dunkel-a">
     <div class="container">
       <a class="teaser-kasten" href="/backup-test/">
         <div>
@@ -151,12 +151,12 @@ const stufen: Record<string, string> = {
             wissen Sie, ob Ihre Datensicherung im Ernstfall trägt.
           </p>
         </div>
-        <span class="btn btn-outline-primary">Zum Selbsttest</span>
+        <span class="knopf-rahmen">Zum Selbsttest</span>
       </a>
     </div>
   </section>
 
-  <section class="section bg-light">
+  <section class="section dunkel-b">
     <div class="container">
       {
         sections.map((section) => (
@@ -377,12 +377,71 @@ const stufen: Record<string, string> = {
     font-size: 0.9rem;
     color: #8e9bb0;
   }
+  .dunkel-a {
+    background: #0b0f1a;
+    color: #c9d3e1;
+  }
+  .dunkel-b {
+    background: #111827;
+    color: #c9d3e1;
+  }
+  .dunkel-a h2,
+  .dunkel-b h2 {
+    color: #fff;
+  }
+  .dunkel-a :global(.content),
+  .dunkel-b :global(.content),
+  .dunkel-a :global(.content p),
+  .dunkel-b :global(.content p),
+  .dunkel-a :global(.content li),
+  .dunkel-b :global(.content li) {
+    color: #c9d3e1;
+  }
+  .dunkel-a :global(.content a),
+  .dunkel-b :global(.content a) {
+    color: #f5a524;
+  }
+  .dunkel-a :global(.content strong),
+  .dunkel-b :global(.content strong) {
+    color: #fff;
+  }
+  .augenbraue {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f5a524;
+  }
+  .knopf-orange {
+    display: inline-block;
+    padding: 0.9rem 1.5rem;
+    border-radius: 10px;
+    background: #f5a524;
+    color: #0b0f1a;
+    font-weight: 800;
+    transition: box-shadow 0.2s, background 0.2s;
+  }
+  .knopf-orange:hover {
+    background: #ffc15a;
+    box-shadow: 0 0 32px rgba(245, 165, 36, 0.45);
+  }
+  .knopf-rahmen {
+    display: inline-block;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  /* Befund bleibt ein helles Blatt Papier auf dunklem Grund */
   .befund {
-    border: 1px solid #d5d8e0;
-    border-top: 6px solid #16155c;
+    border-radius: 12px;
+    border-top: 6px solid #f5a524;
     background: #fff;
     padding: clamp(1.25rem, 3vw, 2rem);
     color: #222;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(245, 165, 36, 0.08);
   }
   .befund-kopf {
     display: flex;
@@ -445,35 +504,55 @@ const stufen: Record<string, string> = {
     justify-content: space-between;
     gap: 1.5rem 3rem;
     padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid #d5d8e0;
-    border-left: 6px solid #29a3dc;
-    color: #222;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 6px solid #4ade80;
+    border-radius: 12px;
+    background: rgba(20, 27, 44, 0.85);
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
   .teaser-kasten:hover {
-    border-color: #16155c;
-    border-left-color: #29a3dc;
+    border-color: rgba(74, 222, 128, 0.5);
+    border-left-color: #4ade80;
+    box-shadow: 0 0 40px rgba(74, 222, 128, 0.12);
   }
   .teaser-zeile {
-    font-weight: 600;
-    color: #16155c;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #4ade80;
   }
   .teaser-titel {
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 700;
     line-height: 1.2;
-    color: #16155c;
+    color: #fff;
   }
   .teaser-text {
     margin-top: 0.5rem;
     max-width: 52ch;
-    color: #555;
+    color: #9fb0c8;
   }
   .abschnitt {
     display: grid;
     gap: 1rem 3rem;
     padding: 2.5rem 0;
-    border-top: 2px solid #16155c;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .abschnitt h2 {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+  .abschnitt h2::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    bottom: 0.2em;
+    width: 4px;
+    border-radius: 2px;
+    background: #f5a524;
   }
   .abschnitt + .abschnitt {
     margin-top: 1.5rem;
