@@ -3,6 +3,12 @@ name: Deploy Astro Website
 on:
   push:
     branches: [ main ]
+  # Geplante Blogbeiträge (Datum in der Zukunft) erscheinen erst mit einem
+  # Build an ihrem Tag. 05:17 UTC = 06:17 Uhr Winterzeit, 07:17 Uhr Sommerzeit.
+  # Gebaut wird nur, wenn ein Beitrag mit dem heutigen Datum existiert.
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -14,12 +20,30 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Heute ein Beitrag fällig?
+        id: faellig
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "bauen=ja" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          heute=$(TZ=Europe/Berlin date +%F)
+          if grep -lE "^date: ['\"]?${heute}" src/content/blog/*.md* 2>/dev/null; then
+            echo "bauen=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "Kein Beitrag für ${heute}, nichts zu tun."
+            echo "bauen=nein" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Sync Environment Variables
+        if: steps.faellig.outputs.bauen == 'ja'
         run: |
           cp /home/admin/gemini/projekte/alexandergraf.de/.env .env
 
       - name: Deploy with Docker Compose
+        if: steps.faellig.outputs.bauen == 'ja'
         run: |
+          # Erst bauen, dann tauschen: die Seite ist nur kurz weg.
+          docker compose build
           docker stop alexander-graf-astro alexander-graf-cms-auth || true
           docker rm alexander-graf-astro alexander-graf-cms-auth || true
-          docker compose up -d --build
+          docker compose up -d

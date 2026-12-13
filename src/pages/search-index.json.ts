@@ -7,8 +7,11 @@ import { searchExcerpt } from "@/lib/utils/textConverter";
 // nächsten Build automatisch hier; die Datei wird mit no-cache ausgeliefert
 // (siehe nginx.conf, location /), Besucher bekommen also nach jedem Deploy den
 // aktuellen Stand.
-const visible = (d: { id: string; data: { draft?: boolean } }) =>
-  Boolean(d.id.match(/^(?!-)/)) && d.data.draft !== true;
+// Gleiche Regel wie getSinglePage: keine Entwürfe, keine geplanten Beiträge.
+const visible = (d: { id: string; data: { draft?: boolean; date?: Date } }) =>
+  Boolean(d.id.match(/^(?!-)/)) &&
+  d.data.draft !== true &&
+  !(d.data.date && d.data.date.getTime() > Date.now());
 
 export const GET: APIRoute = async () => {
   const allBlog = await getCollection("blog");
