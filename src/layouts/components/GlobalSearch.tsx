@@ -196,7 +196,7 @@ export default function GlobalSearch({ posts: postsProp, pages: pagesProp }: Pro
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-2xl bg-white rounded-2xl border border-border shadow-2xl overflow-hidden max-h-[75vh] flex flex-col transition-all transform scale-100">
+          <div className="relative w-full max-w-2xl bg-[#141b2c] rounded-2xl border border-border shadow-2xl overflow-hidden max-h-[75vh] flex flex-col transition-all transform scale-100">
             {/* Header */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border bg-light/35">
               <FaMagnifyingGlass className="size-5 text-text/40 flex-shrink-0" />

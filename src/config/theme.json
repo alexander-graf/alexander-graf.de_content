@@ -2,14 +2,14 @@
   "colors": {
     "default": {
       "theme_color": {
-        "primary": "#1673b1",
-        "body": "#fff",
-        "border": "#e9e9e9",
-        "light": "#eef3f9"
+        "primary": "#4ade80",
+        "body": "#0b0f1a",
+        "border": "#243044",
+        "light": "#111827"
       },
       "text_color": {
-        "text": "#555",
-        "text-dark": "#222"
+        "text": "#c9d3e1",
+        "text-dark": "#ffffff"
       }
     }
   },

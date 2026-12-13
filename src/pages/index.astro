@@ -116,27 +116,34 @@ const stufen: Record<string, string> = {
         </a>
       </div>
 
-      <figure class="befund">
-        <div class="befund-kopf">
-          <span><strong>Alexander Graf</strong> IT-Service</span>
-          <span>IT-Kurzbefund</span>
-        </div>
-        <p class="befund-firma">Musterfirma GmbH</p>
-        <ul>
-          {
-            befund.map((b) => (
-              <li>
-                <div>
-                  <strong>{b.punkt}</strong>
-                  <p>{b.text}</p>
-                </div>
-                <span class={`ampel ampel-${b.stufe}`}>{stufen[b.stufe]}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <figcaption>Auszug aus einem Musterbefund. So sieht Ihr Ergebnis aus.</figcaption>
-      </figure>
+      <div class="ergebnis">
+        <p class="augenbraue gruen">Das bekommen Sie danach</p>
+        <p class="ergebnis-text">
+          Nach dem Check schicke ich Ihnen eine Seite wie diese. Jeder Punkt mit Ampel,
+          in normaler Sprache, damit Sie sehen, was eilt und was warten kann.
+        </p>
+        <figure class="befund">
+          <span class="befund-stempel">Beispiel</span>
+          <div class="befund-kopf">
+            <span><strong>Ihr IT-Kurzbefund</strong></span>
+            <span>Musterfirma GmbH</span>
+          </div>
+          <ul>
+            {
+              befund.map((b) => (
+                <li>
+                  <div>
+                    <strong>{b.punkt}</strong>
+                    <p>{b.text}</p>
+                  </div>
+                  <span class={`ampel ampel-${b.stufe}`}>{stufen[b.stufe]}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <figcaption>Erstellt von Alexander Graf nach dem 20-Minuten-Check.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -434,14 +441,40 @@ const stufen: Record<string, string> = {
     font-weight: 700;
     white-space: nowrap;
   }
-  /* Befund bleibt ein helles Blatt Papier auf dunklem Grund */
+  .augenbraue.gruen {
+    color: #4ade80;
+  }
+  .ergebnis-text {
+    margin: 0.5rem 0 1.5rem;
+    max-width: 48ch;
+    color: #c9d3e1;
+  }
   .befund {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 4px solid #4ade80;
     border-radius: 12px;
-    border-top: 6px solid #f5a524;
-    background: #fff;
+    background: #141b2c;
     padding: clamp(1.25rem, 3vw, 2rem);
-    color: #222;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(245, 165, 36, 0.08);
+    color: #c9d3e1;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(74, 222, 128, 0.07);
+  }
+  .befund-stempel {
+    position: absolute;
+    top: -0.85rem;
+    right: 1.25rem;
+    padding: 0.2rem 0.7rem;
+    border: 1px solid rgba(74, 222, 128, 0.5);
+    border-radius: 6px;
+    background: #0b0f1a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #4ade80;
+  }
+  .befund strong {
+    color: #fff;
   }
   .befund-kopf {
     display: flex;
@@ -449,11 +482,12 @@ const stufen: Record<string, string> = {
     flex-wrap: wrap;
     gap: 0.5rem;
     padding-bottom: 0.75rem;
-    border-bottom: 2px solid #222;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    color: #9fb0c8;
   }
   .befund-firma {
     padding: 0.75rem 0 0.25rem;
-    color: #666;
+    color: #9fb0c8;
   }
   .befund li {
     display: flex;
@@ -461,12 +495,12 @@ const stufen: Record<string, string> = {
     align-items: center;
     gap: 1.25rem;
     padding: 0.75rem 0;
-    border-bottom: 1px solid #e3e5ea;
+    border-bottom: 1px solid #243044;
   }
   .befund li p {
     font-size: 0.925rem;
     line-height: 1.45;
-    color: #555;
+    color: #9fb0c8;
   }
   .ampel {
     flex: none;
@@ -478,21 +512,21 @@ const stufen: Record<string, string> = {
     white-space: nowrap;
   }
   .ampel-ok {
-    color: #1d6442;
-    background: #e6f2ec;
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.12);
   }
   .ampel-pruefen {
-    color: #805300;
-    background: #fbf2dd;
+    color: #f5a524;
+    background: rgba(245, 165, 36, 0.12);
   }
   .ampel-kritisch {
-    color: #b3211c;
-    background: #fdeaea;
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
   }
   .befund figcaption {
     margin-top: 1rem;
     font-size: 0.9rem;
-    color: #666;
+    color: #9fb0c8;
   }
   .teaser {
     padding-bottom: clamp(3rem, 6vw, 5rem);
@@ -552,7 +586,7 @@ const stufen: Record<string, string> = {
     bottom: 0.2em;
     width: 4px;
     border-radius: 2px;
-    background: #f5a524;
+    background: #4ade80;
   }
   .abschnitt + .abschnitt {
     margin-top: 1.5rem;

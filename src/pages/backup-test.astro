@@ -113,7 +113,7 @@ const bereiche = [
     counter-increment: bereich;
     position: relative;
     padding: 1rem 0 1rem 3rem;
-    border-top: 1px solid #e3e5ea;
+    border-top: 1px solid #243044;
   }
   .bereiche li::before {
     content: counter(bereich, upper-alpha);
@@ -124,11 +124,11 @@ const bereiche = [
     font-size: 1.5rem;
     font-weight: 700;
     line-height: 1.2;
-    color: #16155c;
+    color: #fff;
   }
   .bereiche p {
     margin-top: 0.25rem;
-    color: #555;
+    color: #9fb0c8;
   }
   .ampeln {
     margin-top: 1rem;
@@ -150,26 +150,26 @@ const bereiche = [
     white-space: nowrap;
   }
   .ampel-ok {
-    color: #1d6442;
-    background: #e6f2ec;
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.12);
   }
   .ampel-pruefen {
-    color: #805300;
-    background: #fbf2dd;
+    color: #f5a524;
+    background: rgba(245, 165, 36, 0.12);
   }
   .ampel-kritisch {
-    color: #b3211c;
-    background: #fdeaea;
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
   }
   .anfordern {
-    border: 1px solid #d5d8e0;
-    border-top: 6px solid #16155c;
-    background: #fff;
+    border: 1px solid #243044;
+    border-top: 6px solid #4ade80;
+    background: #141b2c;
     padding: clamp(1.25rem, 3vw, 2rem);
   }
   .leise {
     font-size: 0.95rem;
-    color: #666;
+    color: #9fb0c8;
   }
   @media (min-width: 1024px) {
     .anfordern {

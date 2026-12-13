@@ -52,3 +52,16 @@ strong {
 code {
   @apply after:border-none;
 }
+
+/* ENTWURF nano: Formularfelder auf dunklem Grund */
+input:where(:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])),
+select,
+textarea {
+  background-color: #0b0f1a;
+  border-color: #243044;
+  color: #fff;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #6b7a90;
+}

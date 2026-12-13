@@ -112,7 +112,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
         <div className="relative flex-grow">
           <input
             type="text"
-            className="form-input w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-border focus:outline-none focus:border-primary"
+            className="form-input w-full pl-10 pr-4 py-2.5 bg-[#141b2c] rounded-xl border border-border focus:outline-none focus:border-primary"
             placeholder="Suche Beiträge..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -136,7 +136,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
           className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border transition-all font-semibold ${
             showDrawer || activeTags.size > 0
               ? 'bg-primary/10 border-primary/30 text-primary'
-              : 'bg-white border-border text-text hover:bg-light'
+              : 'bg-[#141b2c] border-border text-text hover:bg-light'
           }`}
         >
           <FaFilter className="size-4" />
@@ -160,7 +160,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
               <button
                 key={suggestion}
                 onClick={() => setQuery(suggestion)}
-                className="px-3.5 py-1.5 bg-white hover:bg-primary/10 hover:text-primary rounded-xl text-sm border border-border font-medium transition-colors cursor-pointer text-text"
+                className="px-3.5 py-1.5 bg-[#141b2c] hover:bg-primary/10 hover:text-primary rounded-xl text-sm border border-border font-medium transition-colors cursor-pointer text-text"
               >
                 {suggestion}
               </button>
@@ -171,7 +171,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
 
       {/* Categories Semi-Modal / Drawer */}
       {showDrawer && (
-        <div className="bg-white/95 backdrop-blur p-6 rounded-2xl border border-border shadow-lg mb-6 transition-all duration-300">
+        <div className="bg-[#141b2c]/95 backdrop-blur p-6 rounded-2xl border border-border shadow-lg mb-6 transition-all duration-300">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-border">
             <h4 className="h5 font-semibold text-text-dark">Kategorien filtern</h4>
             <div className="flex gap-4">
@@ -220,7 +220,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium text-text/60">Aktive Filter:</span>
             {query && (
-              <span className="flex items-center gap-1 px-3 py-1 bg-white text-sm border border-border rounded-lg text-text font-medium">
+              <span className="flex items-center gap-1 px-3 py-1 bg-[#141b2c] text-sm border border-border rounded-lg text-text font-medium">
                 Suche: "{query}"
                 <button onClick={() => setQuery('')} className="text-text/40 hover:text-text">
                   <FaXmark className="size-3" />
@@ -258,7 +258,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
 
       {/* Posts List */}
       {paginatedPosts.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-border shadow-sm">
+        <div className="text-center py-16 bg-[#141b2c] rounded-2xl border border-border shadow-sm">
           <p className="text-text/60 text-lg">Keine Beiträge gefunden.</p>
         </div>
       ) : (
@@ -266,7 +266,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
           {paginatedPosts.map((post) => (
             <div 
               key={post.id} 
-              className="bg-white p-6 md:p-8 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow"
+              className="bg-[#141b2c] p-6 md:p-8 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow"
             >
               {post.data.image && (
                 <img
@@ -324,7 +324,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
           <button
             onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
-            className="flex items-center justify-center p-2.5 rounded-xl border border-border bg-white text-text hover:bg-light disabled:opacity-40 disabled:hover:bg-white transition-all cursor-pointer"
+            className="flex items-center justify-center p-2.5 rounded-xl border border-border bg-[#141b2c] text-text hover:bg-light disabled:opacity-40 disabled:hover:bg-[#141b2c] transition-all cursor-pointer"
           >
             <FaChevronLeft className="size-4" />
           </button>
@@ -336,7 +336,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
               className={`w-10 h-10 flex items-center justify-center rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                 currentPage === page
                   ? 'bg-primary text-white shadow-sm'
-                  : 'bg-white hover:bg-light border border-border text-text'
+                  : 'bg-[#141b2c] hover:bg-light border border-border text-text'
               }`}
             >
               {page}
@@ -346,7 +346,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
           <button
             onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
             disabled={currentPage === totalPages}
-            className="flex items-center justify-center p-2.5 rounded-xl border border-border bg-white text-text hover:bg-light disabled:opacity-40 disabled:hover:bg-white transition-all cursor-pointer"
+            className="flex items-center justify-center p-2.5 rounded-xl border border-border bg-[#141b2c] text-text hover:bg-light disabled:opacity-40 disabled:hover:bg-[#141b2c] transition-all cursor-pointer"
           >
             <FaChevronRight className="size-4" />
           </button>
