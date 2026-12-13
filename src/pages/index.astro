@@ -64,7 +64,10 @@ const stufen: Record<string, string> = {
   <section class="hero">
     <div class="container relative hero-raster">
       <div>
-        <p class="hero-zeile"><span>⚡</span> IT-Service für Betriebe und Privatleute</p>
+        <p class="hero-zeile">
+          <svg class="hero-pfeil" viewBox="40 45 57 53" aria-hidden="true"><path fill="#f5a524" d="M57 46H96V97L79 63H41Z"></path><path fill="#d98a0f" d="M96 46V97L79 63Z"></path></svg>
+          IT-Service für Betriebe und Privatleute
+        </p>
         <h1 class="font-primary font-bold">{banner.title}</h1>
         <p class="hero-text">{banner.content}</p>
         <ul class="hero-haken">
@@ -123,7 +126,7 @@ const stufen: Record<string, string> = {
           in normaler Sprache, damit Sie sehen, was eilt und was warten kann.
         </p>
         <figure class="befund">
-          <span class="befund-stempel">Beispiel</span>
+          <button type="button" class="befund-stempel" data-befund-auf>Beispiel ansehen <span aria-hidden="true">⤢</span></button>
           <div class="befund-kopf">
             <span><strong>Ihr IT-Kurzbefund</strong></span>
             <span>Musterfirma GmbH</span>
@@ -141,8 +144,23 @@ const stufen: Record<string, string> = {
               ))
             }
           </ul>
-          <figcaption>Erstellt von Alexander Graf nach dem 20-Minuten-Check.</figcaption>
+          <figcaption>
+            Erstellt nach dem 20-Minuten-Check.
+            <button type="button" class="befund-link" data-befund-auf>Ganzen Musterbefund ansehen</button>
+            · <a class="befund-link" href="/befund/muster-it-kurzbefund.pdf" target="_blank" rel="noopener">als PDF</a>
+          </figcaption>
         </figure>
+        <dialog class="befund-dialog" id="befund-dialog" aria-label="Musterbefund">
+          <div class="befund-dialog-leiste">
+            <span>Musterbefund</span>
+            <a href="/befund/muster-it-kurzbefund.pdf" target="_blank" rel="noopener">Als PDF</a>
+            <button type="button" data-befund-zu aria-label="Schließen">✕</button>
+          </div>
+          <div class="befund-dialog-blatt">
+            <img src="/befund/muster-it-kurzbefund.webp" width="1241" height="1754" loading="lazy"
+              alt="Musterbefund für eine Musterfirma: acht Prüfpunkte zu Ausfallsicherheit und Zugängen, jeweils mit Ampel, dazu der dringendste Punkt und ein empfohlener nächster Schritt." />
+          </div>
+        </dialog>
       </div>
     </div>
   </section>
@@ -176,6 +194,21 @@ const stufen: Record<string, string> = {
     </div>
   </section>
 </Base>
+
+<script>
+  // Musterbefund als Fenster; ClientRouter: bei jedem Seitenaufruf neu verdrahten.
+  document.addEventListener("astro:page-load", () => {
+    const d = document.getElementById("befund-dialog") as HTMLDialogElement | null;
+    if (!d) return;
+    document.querySelectorAll("[data-befund-auf]").forEach((b) =>
+      b.addEventListener("click", () => d.showModal()),
+    );
+    d.querySelector("[data-befund-zu]")?.addEventListener("click", () => d.close());
+    d.addEventListener("click", (e) => {
+      if (e.target === d) d.close();
+    });
+  });
+</script>
 
 <style>
   /* ENTWURF nano */
@@ -213,8 +246,14 @@ const stufen: Record<string, string> = {
     text-transform: uppercase;
     color: #e6ecf5;
   }
-  .hero-zeile span {
-    color: #f5a524;
+  .hero-zeile {
+    align-items: center;
+  }
+  .hero-pfeil {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    filter: drop-shadow(0 0 6px rgba(245, 165, 36, 0.6));
   }
   .hero h1 {
     color: #fff;
@@ -472,6 +511,71 @@ const stufen: Record<string, string> = {
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: #4ade80;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .befund-stempel:hover {
+    background: rgba(74, 222, 128, 0.12);
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.35);
+  }
+  .befund-link {
+    color: #4ade80;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .befund-dialog {
+    width: min(920px, 100vw - 1rem);
+    max-width: none;
+    max-height: calc(100dvh - 1rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    background: #141b2c;
+    color: #c9d3e1;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7);
+  }
+  .befund-dialog::backdrop {
+    background: rgba(5, 8, 15, 0.8);
+    backdrop-filter: blur(4px);
+  }
+  .befund-dialog-leiste {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    background: #141b2c;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.9rem;
+  }
+  .befund-dialog-leiste span {
+    margin-right: auto;
+    color: #fff;
+    font-weight: 700;
+  }
+  .befund-dialog-leiste a {
+    white-space: nowrap;
+    color: #4ade80;
+    text-decoration: underline;
+  }
+  .befund-dialog-leiste button {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+  }
+  .befund-dialog-blatt {
+    padding: 0.75rem;
+  }
+  .befund-dialog-blatt img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
   }
   .befund strong {
     color: #fff;
