@@ -51,9 +51,9 @@ claude --version
 claude doctor
 ```
 
-Ein Hinweis zu Rechten: Vermeide `sudo npm install -g`. Wenn du dabei auf `EACCES`-Fehler stößt, ist das ein Zeichen dafür, dass npm global in ein Systemverzeichnis schreiben will, für das dein Benutzer keine Rechte hat. Die saubere Lösung ist nicht `sudo`, sondern ein Node-Versionsmanager wie [nvm](https://github.com/nvm-sh/nvm), der Node und die globalen Pakete im Home-Verzeichnis ablegt.
+Ein Hinweis zu Rechten: Vermeiden Sie `sudo npm install -g`. Wenn Sie dabei auf `EACCES`-Fehler stoßen, ist das ein Zeichen dafür, dass npm global in ein Systemverzeichnis schreiben will, für das Ihr Benutzer keine Rechte hat. Die saubere Lösung ist nicht `sudo`, sondern ein Node-Versionsmanager wie [nvm](https://github.com/nvm-sh/nvm), der Node und die globalen Pakete im Home-Verzeichnis ablegt.
 
-Wenn das durchgelaufen ist, bist du fertig — der Rest dieser Anleitung betrifft Windows.
+Wenn das durchgelaufen ist, sind Sie fertig — der Rest dieser Anleitung betrifft Windows.
 
 ## Zielbild
 
@@ -103,11 +103,11 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 Für diese Anleitung wird **Windows PowerShell** oder **PowerShell 7** empfohlen, nicht CMD und nicht „Windows PowerShell (x86)“. Die Claude-Dokumentation weist ausdrücklich darauf hin, dass unter Windows je nach Shell unterschiedliche Installationsbefehle gelten und falsche Shells typische Syntaxfehler auslösen.
 
 
-So erkennst du die richtige Shell:
+So erkennen Sie die richtige Shell:
 
-- PowerShell-Prompt beginnt typischerweise mit `PS C:\Users\DeinName>`.
-- CMD zeigt eher `C:\Users\DeinName>` ohne `PS`.[^1]
-- Wenn du versehentlich die x86-Variante gestartet hast, kann Claude Code melden, dass 32-Bit-Windows nicht unterstützt wird, obwohl dein System 64-Bit ist.
+- PowerShell-Prompt beginnt typischerweise mit `PS C:\Users\IhrName>`.
+- CMD zeigt eher `C:\Users\IhrName>` ohne `PS`.[^1]
+- Wenn Sie versehentlich die x86-Variante gestartet haben, kann Claude Code melden, dass 32-Bit-Windows nicht unterstützt wird, obwohl Ihr System 64-Bit ist.
 
 
 ### 4. Node.js bewusst vorab installieren
@@ -116,10 +116,10 @@ Für die npm-Installation von Claude Code wird Node.js benötigt. Die offizielle
 
 Vorgehen:
 
-1. Öffne die offizielle Node.js-Downloadseite: [nodejs.org](https://nodejs.org/en/download).
-2. Lade die aktuelle **LTS-Version** für Windows herunter, vorzugsweise als 64-Bit-Installer.
-3. Starte den Installer.
-4. Achte im Setup darauf, dass Node.js in den PATH aufgenommen wird; genau das verhindert später `node is not recognized` oder `npm is not recognized`. Allgemein ist `C:\Program Files\nodejs\` der relevante Standardpfad für Node und npm unter Windows.
+1. Die offizielle Node.js-Downloadseite öffnen: [nodejs.org](https://nodejs.org/en/download).
+2. Die aktuelle **LTS-Version** für Windows herunterladen, vorzugsweise als 64-Bit-Installer.
+3. Den Installer starten.
+4. Im Setup darauf achten, dass Node.js in den PATH aufgenommen wird; genau das verhindert später `node is not recognized` oder `npm is not recognized`. Allgemein ist `C:\Program Files\nodejs\` der relevante Standardpfad für Node und npm unter Windows.
 5. Installation abschließen.
 
 ### 5. Terminal komplett schließen und neu öffnen
@@ -145,11 +145,11 @@ Erwartung:
 
 Wenn `node` oder `npm` nach der Neuinstallation trotzdem nicht gefunden werden, ist fast immer der PATH unvollständig oder das Terminal wurde nicht neu gestartet. Die Claude-Dokumentation empfiehlt bei PATH-Problemen generell, die Einträge explizit zu prüfen und danach ein neues Terminal zu öffnen.
 
-#### So öffnest du die PATH-Einstellungen haarklein
+#### So öffnen Sie die PATH-Einstellungen haarklein
 
-1. Drücke `Win`.
-2. Tippe `Umgebungsvariablen`.
-3. Öffne **Systemumgebungsvariablen bearbeiten**.
+1. `Win` drücken.
+2. `Umgebungsvariablen` eintippen.
+3. **Systemumgebungsvariablen bearbeiten** öffnen.
 4. Im Fenster **Systemeigenschaften** auf **Umgebungsvariablen...** klicken.
 5. Im unteren oder oberen Bereich den Eintrag **Path** markieren.
 6. Auf **Bearbeiten...** klicken.
@@ -236,13 +236,13 @@ Die Claude-Dokumentation nennt `%USERPROFILE%\.local\bin\claude.exe` als empfohl
 
 ### 2. User-PATH per GUI setzen
 
-So setzt du den Pfad grafisch, Schritt für Schritt:
+So setzen Sie den Pfad grafisch, Schritt für Schritt:
 
 1. `Win` drücken.
 2. `Umgebungsvariablen` eintippen.
 3. **Systemumgebungsvariablen bearbeiten** öffnen.
 4. **Umgebungsvariablen...** anklicken.
-5. Im Bereich **Benutzervariablen für <DeinName>** den Eintrag **Path** auswählen.
+5. Im Bereich **Benutzervariablen für <IhrName>** den Eintrag **Path** auswählen.
 6. **Bearbeiten...** anklicken.
 7. **Neu** wählen.
 8. Diesen Eintrag hinzufügen:
@@ -330,7 +330,7 @@ Die Troubleshooting-Dokumentation warnt ausdrücklich vor mehreren Installatione
 where.exe claude
 ```
 
-Wenn du sowohl eine WinGet-, eine native oder eine npm-Installation gemischt hast, sollte nur **eine** Variante übrig bleiben. Die Doku empfiehlt bevorzugt die native Installation unter `%USERPROFILE%\.local\bin\claude.exe`; wenn du aber bewusst npm verwenden willst, dann entferne konkurrierende Installationen vor dem finalen Test.[^2]
+Wenn Sie eine WinGet-, eine native und eine npm-Installation gemischt haben, sollte nur **eine** Variante übrig bleiben. Die Doku empfiehlt bevorzugt die native Installation unter `%USERPROFILE%\.local\bin\claude.exe`; wenn Sie aber bewusst npm verwenden wollen, entfernen Sie konkurrierende Installationen vor dem finalen Test.[^2]
 
 ### Git Bash fehlt oder wird nicht gefunden
 
@@ -353,7 +353,7 @@ Diese Konfiguration wird direkt in der offiziellen Doku beschrieben.[^1][^2]
 
 ### Netzwerk-, Proxy- und TLS-Probleme
 
-Die Troubleshooting-Seite nennt als typische Ursachen für Installationsfehler blockierte Verbindungen zu `downloads.claude.ai`, Proxys, Firewalls oder TLS-Probleme. Auch wenn du npm nutzt, können Firmenumgebungen oder Security-Software Paketdownloads und Binärdownloads blockieren.[^2]
+Die Troubleshooting-Seite nennt als typische Ursachen für Installationsfehler blockierte Verbindungen zu `downloads.claude.ai`, Proxys, Firewalls oder TLS-Probleme. Auch wenn Sie npm nutzen, können Firmenumgebungen oder Security-Software Paketdownloads und Binärdownloads blockieren.[^2]
 
 Ein schneller Netzwerkcheck aus PowerShell:
 

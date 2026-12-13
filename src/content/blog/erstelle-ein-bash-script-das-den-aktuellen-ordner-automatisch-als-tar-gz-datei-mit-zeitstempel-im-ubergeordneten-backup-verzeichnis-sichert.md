@@ -1,6 +1,6 @@
 ---
 title: "Ordner per Bash-Skript automatisch als tar.gz sichern"
-description: "Erfahre, wie du ein einfaches Bash-Skript schreibst, um das aktuelle Verzeichnis als tar.gz-Archiv mit Zeitstempel in einem Backup-Ordner zu sichern."
+description: "So schreiben Sie ein einfaches Bash-Skript, um das aktuelle Verzeichnis als tar.gz-Archiv mit Zeitstempel in einem Backup-Ordner zu sichern."
 date: 2024-12-25
 tags:
   - Allgemein
@@ -9,7 +9,7 @@ tags:
 draft: false
 ---
 
-Um ein Bash-Skript zu erstellen, das den aktuellen Ordner automatisch als `.tar.gz`-Datei mit einem Zeitstempel im übergeordneten Backup-Verzeichnis sichert, kannst du das folgende Beispiel verwenden:
+Um ein Bash-Skript zu erstellen, das den aktuellen Ordner automatisch als `.tar.gz`-Datei mit einem Zeitstempel im übergeordneten Backup-Verzeichnis sichert, können Sie das folgende Beispiel verwenden:
 
 ```bash
 #!/bin/bash
@@ -44,13 +44,13 @@ echo "Backup wurde erfolgreich erstellt: $BACKUP_FILE"
 
 ## Verwendung
 
-Um das Skript auszuführen, speichere es in einer Datei (z. B. `backup.sh`) und gib ihr Ausführungsrechte:
+Um das Skript auszuführen, speichern Sie es in einer Datei (z. B. `backup.sh`) und geben ihr Ausführungsrechte:
 
 ```bash
 chmod +x backup.sh
 ```
 
-Führe dann das Skript aus:
+Führen Sie dann das Skript aus:
 
 ```bash
 ./backup.sh

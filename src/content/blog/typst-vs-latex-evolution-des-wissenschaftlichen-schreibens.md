@@ -1,6 +1,6 @@
 ---
 title: "Typst vs. LaTeX: Die Evolution des wissenschaftlichen Schreibens"
-description: "Erfahre, was Typst ist, wie es sich im Vergleich zum Klassiker LaTeX schlägt und warum es das Potenzial hat, das wissenschaftliche Arbeiten zu revolutionieren."
+description: "Was Typst ist, wie es sich im Vergleich zum Klassiker LaTeX schlägt und warum es das Potenzial hat, das wissenschaftliche Arbeiten zu revolutionieren."
 date: 2026-06-09
 tags:
   - Typst
@@ -15,7 +15,7 @@ Wer eine wissenschaftliche Arbeit, ein Buch oder ein mathematisches Dokument sch
 
 Seit Kurzem gibt es einen neuen Herausforderer, der angetreten ist, um LaTeX abzulösen: **Typst**. 
 
-In diesem Beitrag schauen wir uns an, was Typst so besonders macht, wie es zu LaTeX steht und warum du für dein nächstes Dokument vielleicht auf den neuen Herausforderer setzen solltest.
+In diesem Beitrag schauen wir uns an, was Typst so besonders macht, wie es zu LaTeX steht und warum Sie für Ihr nächstes Dokument vielleicht auf den neuen Herausforderer setzen sollten.
 
 ---
 
@@ -25,7 +25,7 @@ Um zu verstehen, warum Typst überhaupt entwickelt wurde, muss man einen Blick a
 
 1. **Kryptische Syntax:** Ein einfaches Dokument erfordert seitenweise "Präambel"-Code. Befehle wie `\begin{itemize}` und `\item` machen den Text schwer lesbar.
 2. **Endlose Installationszeiten:** Eine vollständige LaTeX-Installation (wie TeX Live oder MacTeX) ist oft **4 bis 5 Gigabyte** groß und das Herunterladen dauert Ewigkeiten.
-3. **Extrem langsamer Build-Prozess:** Wenn du dein Dokument in ein PDF konvertieren willst, rattert der TeX-Compiler im Schneckentempo. Bei großen Dokumenten wartest du gerne mal 5 bis 10 Sekunden auf das Ergebnis.
+3. **Extrem langsamer Build-Prozess:** Wenn Sie Ihr Dokument in ein PDF konvertieren wollen, rattert der TeX-Compiler im Schneckentempo. Bei großen Dokumenten warten Sie gerne mal 5 bis 10 Sekunden auf das Ergebnis.
 4. **Alptraumhafte Fehlermeldungen:** Wenn in LaTeX ein Fehler auftritt, spuckt der Compiler Fehlermeldungen aus den 1980er-Jahren aus, die selbst Profis oft ratlos zurücklassen.
 5. **Schwieriges Paket-System:** LaTeX basiert auf TeX, einer Makrosprache. Das Schreiben eigener Formatierungen oder Tabellendesigns ist extrem kompliziert.
 
@@ -39,23 +39,23 @@ Hier sind die wichtigsten Unterschiede und Stärken von Typst im Vergleich zu La
 
 ### 1. Eine Syntax, die Spaß macht
 Typst verwendet eine extrem clevere, von Markdown inspirierte Markup-Syntax. 
-* Statt `\textbf{fetter Text}` schreibst du einfach `*fetter Text*`.
-* Statt `\begin{itemize} \item Punkt \end{itemize}` schreibst du `- Punkt`.
-* Mathematische Formeln sind intuitiv: Statt `$\sum_{i=1}^n i$` schreibst du in Typst `$sum_(i=1)^n i$`.
+* Statt `\textbf{fetter Text}` schreiben Sie einfach `*fetter Text*`.
+* Statt `\begin{itemize} \item Punkt \end{itemize}` schreiben Sie `- Punkt`.
+* Mathematische Formeln sind intuitiv: Statt `$\sum_{i=1}^n i$` schreiben Sie in Typst `$sum_(i=1)^n i$`.
 
 Das Dokument bleibt dadurch auch im Quelltext extrem lesbar.
 
 ### 2. Live-Vorschau in Echtzeit (Instant Compilation)
 Dank des in Rust geschriebenen Compilers kompiliert Typst Dokumente in **Millisekunden** statt Sekunden. 
-Wenn du im Editor ein Wort tippst, wird das fertige PDF im Vorschaufenster praktisch in Echtzeit aktualisiert. Es gibt kein langes Warten mehr.
+Wenn Sie im Editor ein Wort tippen, wird das fertige PDF im Vorschaufenster praktisch in Echtzeit aktualisiert. Es gibt kein langes Warten mehr.
 
 ### 3. Keine riesige Installation
-Die Installation von Typst besteht aus einer einzigen, winzigen ausführbaren Datei (CLI-Tool), die wenige Megabyte groß ist. Alternativ gibt es eine kostenlose Web-App im Browser, bei der du überhaupt nichts installieren musst.
+Die Installation von Typst besteht aus einer einzigen, winzigen ausführbaren Datei (CLI-Tool), die wenige Megabyte groß ist. Alternativ gibt es eine kostenlose Web-App im Browser, bei der Sie überhaupt nichts installieren müssen.
 
 ### 4. Ein echtes Layout- und Programmiersystem
 Während LaTeX auf Makros basiert, ist Typst im Kern eine moderne funktionale Programmiersprache. 
-* Du willst ein Grid-Layout? Nutze die Funktion `#grid(...)`.
-* Du willst eine eigene Formatierung für Überschriften? Definiere sie mit einer simplen Funktion: `#show heading: set text(fill: blue)`.
+* Sie wollen ein Grid-Layout? Dafür gibt es die Funktion `#grid(...)`.
+* Sie wollen eine eigene Formatierung für Überschriften? Die definieren Sie mit einer simplen Funktion: `#show heading: set text(fill: blue)`.
 * Schleifen, Variablen und Bedingungen sind nativ integriert.
 
 ---
@@ -114,9 +114,9 @@ Typst nutzt moderne Algorithmen für den Zeilenumbruch, das Spaltenlayout und de
 
 ---
 
-## Fazit: Solltest du umsteigen?
+## Fazit: Sollten Sie umsteigen?
 
-* **Wann du bei LaTeX bleiben solltest:** Wenn du eine Doktorarbeit an einer Universität schreibst, die eine sehr strikte, 500 Zeilen lange LaTeX-Vorlage vorschreibt und keine Alternativen zulässt. Auch sehr spezielle wissenschaftliche Nischen-Pakete sind in LaTeX nach wie vor unschlagbar.
-* **Wann du Typst nutzen solltest:** Für Hausarbeiten, Berichte, Lebensläufe, Präsentationsfolien, Briefe und überall dort, wo du die volle Kontrolle über das Design haben und schnell zum Ziel kommen willst. 
+* **Wann Sie bei LaTeX bleiben sollten:** Wenn Sie eine Doktorarbeit an einer Universität schreiben, die eine sehr strikte, 500 Zeilen lange LaTeX-Vorlage vorschreibt und keine Alternativen zulässt. Auch sehr spezielle wissenschaftliche Nischen-Pakete sind in LaTeX nach wie vor unschlagbar.
+* **Wann Sie Typst nutzen sollten:** Für Hausarbeiten, Berichte, Lebensläufe, Präsentationsfolien, Briefe und überall dort, wo Sie die volle Kontrolle über das Design haben und schnell zum Ziel kommen wollen. 
 
-Typst ist frisch, extrem schnell und macht beim Schreiben einfach unglaublich viel Spaß. Der Einstieg ist so leicht, dass du innerhalb von 15 Minuten startklar bist. Probier es am besten direkt in der Web-App aus!
+Typst ist frisch, extrem schnell und macht beim Schreiben einfach unglaublich viel Spaß. Der Einstieg ist so leicht, dass Sie innerhalb von 15 Minuten startklar sind. Probieren Sie es am besten direkt in der Web-App aus.
