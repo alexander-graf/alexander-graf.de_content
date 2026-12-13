@@ -44,4 +44,22 @@
     text-transform: uppercase;
     color: #9fb0c8;
   }
+  /* Handy: Marke leiser, damit sie nicht mit der Überschrift konkurriert */
+  @media (max-width: 639px) {
+    .marke {
+      gap: 0.55rem;
+    }
+    .marke svg {
+      width: 32px;
+      height: 32px;
+    }
+    .marke strong {
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+    }
+    .marke small {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+    }
+  }
 </style>
