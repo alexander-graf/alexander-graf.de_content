@@ -35,7 +35,7 @@ const { main }: { main: NavigationLink[] } = menu;
     <label
       id="show-button"
       for="nav-toggle"
-      class="order-2 flex cursor-pointer items-center md:order-1 md:hidden"
+      class="order-2 flex cursor-pointer items-center lg:order-1 lg:hidden"
     >
       <svg class="h-6 fill-current" viewBox="0 0 20 20">
         <title>Menu Open</title>
@@ -45,7 +45,7 @@ const { main }: { main: NavigationLink[] } = menu;
     <label
       id="hide-button"
       for="nav-toggle"
-      class="order-2 cursor-pointer items-center md:order-1"
+      class="order-2 cursor-pointer items-center lg:order-1"
     >
       <svg class="h-6 fill-current" viewBox="0 0 20 20">
         <title>Menu Close</title>
@@ -58,7 +58,7 @@ const { main }: { main: NavigationLink[] } = menu;
 
     <ul
       id="nav-menu"
-      class="navbar-nav order-3 hidden w-full md:order-1 md:flex md:w-auto md:space-x-3"
+      class="navbar-nav order-3 hidden w-full lg:order-1 lg:flex lg:w-auto lg:flex-1 lg:justify-center lg:gap-x-6 lg:px-4 xl:gap-x-10 xl:px-6"
     >
       {
         main.map((menu) => (
@@ -76,7 +76,7 @@ const { main }: { main: NavigationLink[] } = menu;
                     <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
                   </svg>
                 </span>
-                <ul class="nav-dropdown-list hidden group-hover:block md:invisible md:absolute md:block md:opacity-0 md:group-hover:visible md:group-hover:opacity-100">
+                <ul class="nav-dropdown-list hidden group-hover:block lg:invisible lg:absolute lg:block lg:opacity-0 lg:group-hover:visible lg:group-hover:opacity-100">
                   {menu.children?.map((child) => (
                     <li class="nav-dropdown-item">
                       <a
@@ -108,7 +108,7 @@ const { main }: { main: NavigationLink[] } = menu;
       }
       {
         nav_button.enable && (
-          <div class="flex flex-col items-center gap-3 pb-4 md:hidden">
+          <div class="flex flex-col items-center gap-3 pb-4 lg:hidden">
             <a class="kopf-buchen" href="tel:+491791577763">Anrufen: 0179 1577763</a>
             <a class="kopf-tel items-center" href="/termin/"><small>oder</small>Erstgespräch buchen</a>
           </div>
@@ -117,7 +117,7 @@ const { main }: { main: NavigationLink[] } = menu;
     </ul>
     {
       nav_button.enable && (
-        <div class="order-1 ml-auto hidden items-center gap-5 md:order-2 md:ml-0 md:flex">
+        <div class="order-1 ml-auto hidden items-center gap-5 lg:order-2 lg:ml-0 lg:flex">
           <a class="kopf-tel hidden lg:flex" href="tel:+491791577763">
             <small>Soforthilfe</small>0179 1577763
           </a>

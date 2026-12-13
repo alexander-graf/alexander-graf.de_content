@@ -21,11 +21,11 @@
 }
 
 .navbar-nav {
-  @apply text-center md:text-left;
+  @apply text-center lg:text-left;
 }
 
 #nav-menu {
-  @apply w-full overflow-hidden md:max-h-full md:w-auto;
+  @apply w-full overflow-hidden lg:max-h-full lg:w-auto;
 }
 
 .nav-item select:focus {
@@ -33,7 +33,7 @@
 }
 
 .nav-link {
-  @apply py-3 px-2 font-primary text-base font-semibold transition md:py-4 lg:px-3;
+  @apply py-3 px-2 font-primary text-base font-semibold transition whitespace-nowrap lg:py-4 lg:px-0;
   color: #d6deea;
   &:hover { color: #f5a524; }
 }

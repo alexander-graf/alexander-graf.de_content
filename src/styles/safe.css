@@ -7,10 +7,10 @@
 }
 
 #nav-toggle:checked ~ #hide-button {
-  @apply block md:hidden;
+  @apply block lg:hidden;
 }
 #nav-toggle:checked ~ #nav-menu {
-  @apply block md:flex;
+  @apply block lg:flex;
 }
 
 /* form style */
