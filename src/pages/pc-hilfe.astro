@@ -10,6 +10,7 @@ const anlaesse = [
   {
     titel: "Der Rechner ist langsam geworden",
     text: "Oft liegt es an einer alten Festplatte, zu wenig Arbeitsspeicher oder an Programmen, die sich über die Jahre angesammelt haben. Das lässt sich meist beheben, ohne ein neues Gerät zu kaufen.",
+    link: { href: "/blog/laptop-langsam-was-tun/", text: "Woran es liegt und was wirklich hilft" },
   },
   {
     titel: "Er startet nicht mehr oder zeigt Fehlermeldungen",
@@ -60,7 +61,15 @@ const jsonLd = {
             anlaesse.map((a) => (
               <li>
                 <strong>{a.titel}</strong>
-                <p>{a.text}</p>
+                <p>
+                  {a.text}
+                  {a.link && (
+                    <>
+                      {" "}
+                      <a class="link" href={a.link.href}>{a.link.text}</a>
+                    </>
+                  )}
+                </p>
               </li>
             ))
           }
