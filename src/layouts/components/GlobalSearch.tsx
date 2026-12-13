@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
+import { createPortal } from 'react-dom';
 
 interface SearchItem {
   id: string;
@@ -187,11 +188,11 @@ export default function GlobalSearch({ posts: postsProp, pages: pagesProp }: Pro
       </button>
 
       {/* Search Modal */}
-      {isOpen && (
+      {isOpen && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-start justify-center pt-[10vh] px-4">
           {/* Backdrop */}
           <div 
-            className="fixed inset-0 bg-text-dark/45 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-[#05080f]/75 backdrop-blur-sm transition-opacity"
             onClick={() => setIsOpen(false)}
           />
 
@@ -306,7 +307,7 @@ export default function GlobalSearch({ posts: postsProp, pages: pagesProp }: Pro
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </>
   );
 }
