@@ -1,0 +1,176 @@
+---
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/layouts/components/SeitenKopf.astro";
+
+const title = "PC- und Laptop-Hilfe in Lauf und Nürnberg";
+const description =
+  "Rechner langsam, startet nicht, Drucker oder WLAN streikt: PC- und Laptop-Hilfe für Privatleute in Lauf a. d. Pegnitz und Umgebung, per Fernwartung oder vor Ort. Seit 2000. 0179 1577763";
+
+const anlaesse = [
+  {
+    titel: "Der Rechner ist langsam geworden",
+    text: "Oft liegt es an einer alten Festplatte, zu wenig Arbeitsspeicher oder an Programmen, die sich über die Jahre angesammelt haben. Das lässt sich meist beheben, ohne ein neues Gerät zu kaufen.",
+  },
+  {
+    titel: "Er startet nicht mehr oder zeigt Fehlermeldungen",
+    text: "Bevor etwas neu installiert wird, sehe ich nach, was dahintersteckt, und sichere zuerst Ihre Daten, wenn sie noch erreichbar sind.",
+  },
+  {
+    titel: "Drucker, WLAN oder E-Mail funktionieren nicht",
+    text: "Das sind die häufigsten Anrufe überhaupt, und fast immer per Fernwartung in kurzer Zeit erledigt.",
+  },
+  {
+    titel: "Ein neuer Rechner soll eingerichtet werden",
+    text: "Ich richte ihn ein und hole Fotos, Dokumente und E-Mails vom alten Gerät herüber, damit Sie dort weitermachen, wo Sie aufgehört haben.",
+  },
+  {
+    titel: "Windows 10 bekommt keine Updates mehr",
+    text: "Ich prüfe, ob Ihr Gerät Windows 11 verträgt, und stelle es um. Wenn nicht, besprechen wir, was sinnvoller ist: aufrüsten, ein anderes Betriebssystem oder doch ein neues Gerät.",
+  },
+  {
+    titel: "Ihre Fotos und Dokumente sind nirgends gesichert",
+    text: "Eine Datensicherung, die von selbst läuft und die Sie nicht vergessen können, ist schnell eingerichtet. Ich zeige Ihnen auch, wie Sie im Ernstfall wieder an Ihre Dateien kommen.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "PC- und Laptop-Hilfe für Privatleute",
+  serviceType: "Computerhilfe, PC-Reparatur, Laptop-Reparatur",
+  provider: { "@id": "https://alexandergraf.de/#business" },
+  areaServed: ["Lauf an der Pegnitz", "Nürnberger Land", "Nürnberg"],
+  url: "https://alexandergraf.de/pc-hilfe/",
+};
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <SeitenKopf
+    zeile="Für Privatleute in Lauf, im Nürnberger Land und in Nürnberg"
+    title="PC- und Laptop-Hilfe"
+    text="Der Rechner ist langsam, startet nicht mehr oder der Drucker streikt? Ich helfe per Fernwartung, meistens noch am selben Tag, und komme vorbei, wenn es an der Hardware liegt."
+  />
+
+  <section class="section">
+    <div class="container grid items-start gap-12 lg:grid-cols-5">
+      <div class="lg:col-span-3">
+        <h2 class="font-bold">Womit Sie mich anrufen können</h2>
+        <ul class="anlaesse">
+          {
+            anlaesse.map((a) => (
+              <li>
+                <strong>{a.titel}</strong>
+                <p>{a.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h2 class="mt-12 font-bold">Erst per Fernwartung, vor Ort nur wenn nötig</h2>
+        <div class="content mt-4">
+          <p>
+            Die meisten Probleme lassen sich lösen, ohne dass jemand kommen muss. Bei der
+            Fernwartung sehe ich Ihren Bildschirm und arbeite daran, während Sie am Telefon
+            sind. Sie starten die Verbindung selbst, sehen jeden Schritt mit und können sie
+            jederzeit beenden. Das geht schneller als ein Termin vor Ort und kostet Sie
+            keine Anfahrt.
+          </p>
+          <p>
+            Liegt es an der Hardware, also an einer defekten Festplatte, einem Netzteil oder
+            einem Gerät, das gar nicht mehr startet, komme ich vorbei. Ich fahre rund
+            50 Kilometer um Lauf a. d. Pegnitz, also ins Nürnberger Land und in den
+            Nürnberger Osten, etwa nach Röthenbach, Schwaig, Rückersdorf, Schnaittach,
+            Hersbruck oder Altdorf.
+          </p>
+        </div>
+
+        <h2 class="mt-12 font-bold">Aufrüsten statt neu kaufen</h2>
+        <div class="content mt-4">
+          <p>
+            Oft ist ein langsamer Rechner kein Fall für den Müll. Eine SSD statt der alten
+            Festplatte oder mehr Arbeitsspeicher machen aus einem zähen Gerät wieder ein
+            brauchbares, für einen Bruchteil des Preises eines neuen. Bei manchen Notebooks
+            sind Speicher und Akku allerdings fest verbaut. Dann sage ich Ihnen das, bevor
+            Sie Geld ausgeben.
+          </p>
+        </div>
+
+        <h2 class="mt-12 font-bold">Was es kostet</h2>
+        <div class="content mt-4">
+          <p>
+            Abgerechnet wird nach Aufwand und minutengenau, nicht nach angefangenen Stunden.
+            Was die Minute kostet, sage ich Ihnen am Telefon, bevor ich anfange. Ist
+            absehbar, dass es länger dauert oder Teile gekauft werden müssen, besprechen
+            wir das vorher.
+          </p>
+        </div>
+
+        <h2 class="mt-12 font-bold">Mit wem Sie es zu tun haben</h2>
+        <div class="content mt-4">
+          <p>
+            Mit mir, Alexander Graf. Ich mache das seit dem Jahr 2000, für kleine Betriebe
+            ebenso wie für Privatleute. Sie rufen nicht bei einer Hotline an und bekommen
+            keine Ticketnummer. Sie haben jedes Mal denselben Ansprechpartner, der Ihr Gerät
+            schon kennt. Mehr über mich steht unter <a href="/work/">Mein Weg</a>.
+          </p>
+          <p>
+            Handys und Tablets repariere ich nicht. Alles rund um Windows-PCs, Notebooks,
+            Drucker, WLAN und Datensicherung gehört dagegen zu meinem Alltag.
+          </p>
+        </div>
+      </div>
+
+      <aside class="anrufen order-first lg:order-none lg:col-span-2">
+        <h2 class="font-bold">So erreichen Sie mich</h2>
+        <p class="mt-3">
+          Am schnellsten per Telefon. Schildern Sie kurz, was nicht funktioniert, dann
+          sage ich Ihnen gleich, ob es sich per Fernwartung lösen lässt.
+        </p>
+        <a class="btn btn-primary mt-5 w-full" href="tel:+491791577763">Anrufen: 0179 1577763</a>
+        <p class="mt-3 leise">Mo–Fr 9–19 Uhr, Sa 9–14 Uhr. Auch per SMS.</p>
+        <p class="mt-6">
+          Lieber einen festen Termin? Fernwartung und Besuche vor Ort können Sie direkt
+          <a class="link" href="/termin/">online buchen</a>.
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .anlaesse {
+    margin-top: 1rem;
+  }
+  .anlaesse li {
+    padding: 1rem 0;
+    border-top: 1px solid #243044;
+  }
+  .anlaesse strong {
+    color: #fff;
+  }
+  .anlaesse p {
+    margin-top: 0.25rem;
+    color: #9fb0c8;
+  }
+  .anrufen {
+    border: 1px solid #243044;
+    border-top: 6px solid #4ade80;
+    background: #141b2c;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .link {
+    color: #4ade80;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .leise {
+    font-size: 0.95rem;
+    color: #9fb0c8;
+  }
+  @media (min-width: 1024px) {
+    .anrufen {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+</style>

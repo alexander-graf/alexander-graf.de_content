@@ -33,6 +33,13 @@ export interface Props {
 // destructure frontmatter
 const { title, meta_title, description, image, noindex, jsonLd } = Astro.props;
 
+// Im Browser-Tab und bei Google steht der Name hinter dem Seitentitel,
+// außer er steht schon drin (Startseite).
+const pageTitle = plainify(meta_title ? meta_title : title ? title : config.site.title).trim();
+const docTitle = pageTitle.includes("Alexander Graf")
+  ? pageTitle
+  : `${pageTitle} · Alexander Graf IT-Service`;
+
 // Jede Seite nennt ihre eigene Adresse; Fehlerseiten (noindex) nicht.
 const canonical =
   Astro.props.canonical ??
@@ -85,9 +92,7 @@ const canonical =
     />
 
     <!-- title -->
-    <title>
-      {plainify(meta_title ? meta_title : title ? title : config.site.title)}
-    </title>
+    <title>{docTitle}</title>
 
     <!-- canonical url -->
     {canonical && <link rel="canonical" href={canonical} />}
