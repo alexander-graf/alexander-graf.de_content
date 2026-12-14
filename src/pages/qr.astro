@@ -20,7 +20,7 @@ const description =
         <label for="qr-text" class="font-bold text-white">Passwort oder Text</label>
         <textarea
           id="qr-text"
-          class="qr-eingabe mt-3"
+          class="qr-eingabe ohne-kante mt-3"
           rows="4"
           maxlength="1500"
           autocomplete="off"
@@ -76,7 +76,7 @@ const description =
             <p id="gen-regel" class="gen-regel mt-2 text-sm" aria-live="polite"></p>
 
             <label for="gen-zeichen" class="mt-4 block">Erlaubte Sonderzeichen</label>
-            <input id="gen-zeichen" type="text" class="gen-feld" value="!#$%&*+-=?@_" autocomplete="off" spellcheck="false" />
+            <input id="gen-zeichen" type="text" class="gen-feld ohne-kante" value="!#$%&*+-=?@_" autocomplete="off" spellcheck="false" />
             <p id="gen-zeichen-hinweis" class="mt-1 text-sm" hidden>Leicht tippbar nimmt davon nur - . , # + (ohne Umschalttaste).</p>
             </fieldset>
 

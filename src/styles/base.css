@@ -62,10 +62,11 @@ code {
   initial-value: #a8752a;
 }
 /* :root davor, sonst gewinnt @tailwindcss/forms ([type='text'] { background: #fff }) */
-/* Suchfelder (.suchfeld) ohne Kante: leer ist dort der Normalfall, kein Hinweis zum Ausfüllen */
-:root input:where(:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not(.suchfeld)),
+/* .ohne-kante: Felder ohne orange Kante, z. B. Suchfelder (leer ist dort normal) und /qr/
+   (eigene Rahmen, eckige Bögen passen nicht); Schieberegler nie */
+:root input:where(:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="range"]):not(.ohne-kante)),
 :root select,
-:root textarea {
+:root textarea:not(.ohne-kante) {
   background-color: #16202f;
   border-color: #2e3b52;
   /* Ruhezustand: gedämpftes Orange; die Animation glimmt hell auf und schwillt hierher ab */
@@ -148,8 +149,8 @@ code {
   inherits: false;
   initial-value: 5px;
 }
-:root input:where(:not([type="checkbox"]):not([type="radio"]):not(.suchfeld)):is(:placeholder-shown, :required:invalid):not(:focus),
-:root textarea:is(:placeholder-shown, :required:invalid):not(:focus) {
+:root input:where(:not([type="checkbox"]):not([type="radio"]):not(.ohne-kante)):is(:placeholder-shown, :required:invalid):not(:focus),
+:root textarea:not(.ohne-kante):is(:placeholder-shown, :required:invalid):not(:focus) {
   --grau: #2e3b52;
   border-top-color: transparent;
   border-bottom-color: transparent;
@@ -241,9 +242,9 @@ code {
     animation: none !important;
   }
 }
-:root input:where(:not([type="checkbox"]):not([type="radio"])):hover,
+:root input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.ohne-kante)):hover,
 :root select:hover,
-:root textarea:hover {
+:root textarea:not(.ohne-kante):hover {
   border-color: #3d4d68;
   border-left-color: #f5a524;
 }
