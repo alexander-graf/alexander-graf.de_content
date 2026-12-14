@@ -1,0 +1,110 @@
+/* ENTWURF Farben: Grundtöne und Hintergrundmuster als Variablen.
+   Umschalter (nur im Dev-Server) setzt data-farbe / data-muster an <html>. */
+
+:root {
+  --grund: #0b0f1a;
+  --grund-2: #111827;
+  --karte: #141b2c;
+  --fuss: #070a12;
+  --rand: #243044;
+  --kopf: color-mix(in srgb, var(--grund) 96%, transparent);
+  --karte-glas: color-mix(in srgb, var(--karte) 85%, transparent);
+  --schein: radial-gradient(ellipse 60% 70% at 85% 40%, rgba(245, 165, 36, 0.13), transparent 70%);
+
+  --muster: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 28px 28px;
+  --muster-maske: none;
+
+  /* Tailwind-Farben aus theme.json mitziehen */
+  --color-body: var(--grund);
+  --color-light: var(--grund-2);
+  --color-border: var(--rand);
+}
+
+/* ---------- Farben ---------- */
+
+/* Schiefer: dasselbe Blaugrau, zwei Stufen heller */
+[data-farbe="schiefer"] {
+  --grund: #171d2a;
+  --grund-2: #1d2434;
+  --karte: #252e42;
+  --fuss: #10141d;
+  --rand: #343f56;
+}
+
+/* Graphit: neutrales Grau ohne Blaustich, Orange wirkt wärmer */
+[data-farbe="graphit"] {
+  --grund: #19191c;
+  --grund-2: #202024;
+  --karte: #2a2a2f;
+  --fuss: #111113;
+  --rand: #3a3a41;
+}
+
+/* Espresso: warmes Dunkelbraun, Orange als Glut */
+[data-farbe="espresso"] {
+  --grund: #1c1713;
+  --grund-2: #231d18;
+  --karte: #2e2620;
+  --fuss: #13100d;
+  --rand: #43382e;
+  --schein: radial-gradient(ellipse 60% 70% at 85% 40%, rgba(245, 165, 36, 0.18), transparent 70%);
+}
+
+/* Petrol: tiefes Blaugrün, Gegenfarbe zum Orange */
+[data-farbe="petrol"] {
+  --grund: #0e1f24;
+  --grund-2: #12272d;
+  --karte: #183239;
+  --fuss: #09161a;
+  --rand: #25454e;
+}
+
+/* Waldgrün: dunkles Tannengrün, passt zum grünen Haken */
+[data-farbe="wald"] {
+  --grund: #111b16;
+  --grund-2: #15221c;
+  --karte: #1c2c24;
+  --fuss: #0b120e;
+  --rand: #2b4136;
+}
+
+/* Dämmerung: deutlich heller, Mittelgrau mit Blauschimmer */
+[data-farbe="daemmerung"] {
+  --grund: #262c38;
+  --grund-2: #2c3340;
+  --karte: #353d4c;
+  --fuss: #1b2029;
+  --rand: #465062;
+}
+
+/* ---------- Muster (nur Kopfbereich) ---------- */
+
+[data-muster="raster"] {
+  --muster:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 56px 56px;
+  --muster-maske: radial-gradient(ellipse 65% 85% at 75% 35%, #000 15%, transparent 75%);
+}
+
+[data-muster="linien"] {
+  --muster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='240' fill='none' stroke='white' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M0 20C120 -8 360 48 480 20'/%3E%3Cpath d='M0 60C120 30 360 90 480 60'/%3E%3Cpath d='M0 100C120 78 360 122 480 100'/%3E%3Cpath d='M0 140C120 112 360 168 480 140'/%3E%3Cpath d='M0 180C120 150 360 210 480 180'/%3E%3Cpath d='M0 220C120 198 360 242 480 220'/%3E%3C/svg%3E") 0 0 / 480px 240px;
+  --muster-maske: linear-gradient(100deg, transparent 15%, #000 60%);
+}
+
+[data-muster="koernung"] {
+  --muster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px;
+  --muster-maske: none;
+}
+
+[data-muster="lichter"] {
+  --muster:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px,
+    radial-gradient(40% 55% at 8% 0%, rgba(74, 222, 128, 0.12), transparent 70%),
+    radial-gradient(45% 60% at 55% 110%, rgba(245, 165, 36, 0.12), transparent 70%),
+    radial-gradient(30% 45% at 100% 10%, rgba(120, 140, 255, 0.08), transparent 70%);
+  --muster-maske: none;
+}
+
+[data-muster="ohne"] {
+  --muster: none;
+}

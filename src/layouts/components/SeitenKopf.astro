@@ -23,12 +23,20 @@ const { title, zeile, text } = Astro.props;
   .kopf {
     position: relative;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse 50% 80% at 90% 30%, rgba(245, 165, 36, 0.12), transparent 70%),
-      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 28px 28px,
-      #0b0f1a;
+    isolation: isolate;
+    background: var(--schein), var(--grund);
     color: #c9d3e1;
     padding: clamp(2.75rem, 5vw, 4.5rem) 0;
+  }
+  .kopf::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--muster);
+    -webkit-mask-image: var(--muster-maske);
+    mask-image: var(--muster-maske);
+    pointer-events: none;
   }
   h1 {
     color: #fff;

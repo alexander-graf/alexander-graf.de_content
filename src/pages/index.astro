@@ -1,5 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
+import FarbUmschalter from "@/components/FarbUmschalter.astro";
 import { markdownify } from "@/lib/utils/textConverter";
 import { getEntry } from "astro:content";
 import type { CollectionEntry } from "astro:content";
@@ -194,6 +195,7 @@ const stufen: Record<string, string> = {
       }
     </div>
   </section>
+  {import.meta.env.DEV && <FarbUmschalter />}
 </Base>
 
 <script>
@@ -216,12 +218,20 @@ const stufen: Record<string, string> = {
   .hero {
     position: relative;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse 60% 70% at 85% 40%, rgba(245, 165, 36, 0.13), transparent 70%),
-      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 28px 28px,
-      #0b0f1a;
+    isolation: isolate;
+    background: var(--schein), var(--grund);
     color: #c9d3e1;
     padding: clamp(3rem, 5vw, 4.5rem) 0 clamp(3.5rem, 8vw, 7rem);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--muster);
+    -webkit-mask-image: var(--muster-maske);
+    mask-image: var(--muster-maske);
+    pointer-events: none;
   }
   .hero-raster {
     display: grid;
@@ -364,7 +374,7 @@ const stufen: Record<string, string> = {
     position: relative;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 14px;
-    background: rgba(20, 27, 44, 0.85);
+    background: var(--karte-glas);
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
     color: #c9d3e1;
   }
@@ -375,7 +385,7 @@ const stufen: Record<string, string> = {
     padding: 0.3rem 0.8rem;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 8px;
-    background: #141b2c;
+    background: var(--karte);
     font-size: 0.8rem;
     color: #e6ecf5;
   }
@@ -448,11 +458,11 @@ const stufen: Record<string, string> = {
     color: #8e9bb0;
   }
   .dunkel-a {
-    background: #0b0f1a;
+    background: var(--grund);
     color: #c9d3e1;
   }
   .dunkel-b {
-    background: #111827;
+    background: var(--grund-2);
     color: #c9d3e1;
   }
   .dunkel-a h2,
@@ -517,7 +527,7 @@ const stufen: Record<string, string> = {
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-top: 4px solid #4ade80;
     border-radius: 12px;
-    background: #141b2c;
+    background: var(--karte);
     padding: clamp(1.25rem, 3vw, 2rem);
     color: #c9d3e1;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(74, 222, 128, 0.07);
@@ -529,7 +539,7 @@ const stufen: Record<string, string> = {
     padding: 0.2rem 0.7rem;
     border: 1px solid rgba(74, 222, 128, 0.5);
     border-radius: 6px;
-    background: #0b0f1a;
+    background: var(--grund);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -540,7 +550,7 @@ const stufen: Record<string, string> = {
   }
   .befund-stempel:hover {
     /* deckend, sonst scheint der grüne Balken durch */
-    background: linear-gradient(rgba(74, 222, 128, 0.14), rgba(74, 222, 128, 0.14)), #0b0f1a;
+    background: linear-gradient(rgba(74, 222, 128, 0.14), rgba(74, 222, 128, 0.14)), var(--grund);
     box-shadow: 0 0 20px rgba(74, 222, 128, 0.35);
   }
   .befund-link {
@@ -556,7 +566,7 @@ const stufen: Record<string, string> = {
     padding: 0;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 14px;
-    background: #141b2c;
+    background: var(--karte);
     color: #c9d3e1;
     box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7);
   }
@@ -571,7 +581,7 @@ const stufen: Record<string, string> = {
     align-items: center;
     gap: 1rem;
     padding: 0.7rem 1rem;
-    background: #141b2c;
+    background: var(--karte);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 0.9rem;
   }
@@ -670,7 +680,7 @@ const stufen: Record<string, string> = {
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-left: 6px solid #4ade80;
     border-radius: 12px;
-    background: rgba(20, 27, 44, 0.85);
+    background: var(--karte-glas);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .teaser-kasten:hover {

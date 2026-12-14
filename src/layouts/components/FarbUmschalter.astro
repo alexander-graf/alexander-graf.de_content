@@ -1,0 +1,149 @@
+---
+// ENTWURF: Umschalter für Grundfarbe und Hintergrundmuster. Nur im Dev-Server eingebunden.
+const farben = [
+  ["nacht", "Nacht (jetzt)", "#0b0f1a"],
+  ["schiefer", "Schiefer", "#171d2a"],
+  ["daemmerung", "Dämmerung", "#262c38"],
+  ["graphit", "Graphit", "#19191c"],
+  ["espresso", "Espresso", "#1c1713"],
+  ["petrol", "Petrol", "#0e1f24"],
+  ["wald", "Wald", "#111b16"],
+];
+const muster = [
+  ["punkte", "Punkte (jetzt)"],
+  ["raster", "Raster, ausgeblendet"],
+  ["linien", "Wellenlinien"],
+  ["koernung", "Körnung"],
+  ["lichter", "Lichter + Körnung"],
+  ["ohne", "ohne"],
+];
+---
+
+<aside class="fu" data-fu>
+  <button type="button" class="fu-griff" data-fu-griff>🎨 Farben</button>
+  <div class="fu-feld">
+    <p>Grundfarbe</p>
+    <div class="fu-farben">
+      {farben.map(([id, name, hex]) => (
+        <button type="button" data-farbe-wahl={id} title={name}>
+          <i style={`background:${hex}`} />
+          {name}
+        </button>
+      ))}
+    </div>
+    <p>Muster im Kopf</p>
+    <div class="fu-muster">
+      {muster.map(([id, name]) => (
+        <button type="button" data-muster-wahl={id}>{name}</button>
+      ))}
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    function setze(art, wert) {
+      var h = document.documentElement;
+      if (wert && !(art === "farbe" && wert === "nacht") && !(art === "muster" && wert === "punkte")) h.dataset[art] = wert;
+      else delete h.dataset[art];
+      localStorage.setItem("entwurf-" + art, wert);
+      markiere();
+    }
+    function markiere() {
+      var f = localStorage.getItem("entwurf-farbe") || "nacht";
+      var m = localStorage.getItem("entwurf-muster") || "punkte";
+      document.querySelectorAll("[data-farbe-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.farbeWahl === f); });
+      document.querySelectorAll("[data-muster-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.musterWahl === m); });
+    }
+    function verdrahten() {
+      var fu = document.querySelector("[data-fu]");
+      if (!fu || fu.dataset.bereit) return;
+      fu.dataset.bereit = "1";
+      fu.querySelector("[data-fu-griff]").addEventListener("click", function () { fu.classList.toggle("offen"); });
+      fu.querySelectorAll("[data-farbe-wahl]").forEach(function (b) { b.addEventListener("click", function () { setze("farbe", b.dataset.farbeWahl); }); });
+      fu.querySelectorAll("[data-muster-wahl]").forEach(function (b) { b.addEventListener("click", function () { setze("muster", b.dataset.musterWahl); }); });
+      markiere();
+    }
+    document.addEventListener("astro:page-load", verdrahten);
+    verdrahten();
+  })();
+</script>
+
+<style>
+  .fu {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 300;
+    font-size: 0.85rem;
+    color: #e6ecf5;
+  }
+  .fu-griff {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .fu-feld {
+    display: none;
+    width: min(320px, calc(100vw - 2rem));
+    margin-bottom: 0.5rem;
+    padding: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    background: rgba(10, 10, 12, 0.88);
+    backdrop-filter: blur(12px);
+  }
+  .fu.offen .fu-feld {
+    display: block;
+  }
+  .fu {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .fu p {
+    margin: 0.25rem 0 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9fb0c8;
+  }
+  .fu p + div {
+    margin-bottom: 0.6rem;
+  }
+  .fu-farben,
+  .fu-muster {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+  }
+  .fu button[data-farbe-wahl],
+  .fu button[data-muster-wahl] {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    text-align: left;
+    color: #e6ecf5;
+    cursor: pointer;
+  }
+  .fu button.an {
+    border-color: #f5a524;
+    background: rgba(245, 165, 36, 0.12);
+  }
+  .fu i {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+  }
+</style>

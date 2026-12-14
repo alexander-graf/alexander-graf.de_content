@@ -201,6 +201,22 @@ const canonical =
         });
       }
     </script>
+    {import.meta.env.DEV && (
+      <script is:inline>
+        (function () {
+          function anwenden() {
+            var h = document.documentElement, q = new URLSearchParams(location.search);
+            ["farbe", "muster"].forEach(function (a) {
+              if (q.get(a)) localStorage.setItem("entwurf-" + a, q.get(a));
+              var w = localStorage.getItem("entwurf-" + a);
+              if (w && w !== "nacht" && w !== "punkte") h.dataset[a] = w; else delete h.dataset[a];
+            });
+          }
+          anwenden();
+          document.addEventListener("astro:after-swap", anwenden);
+        })();
+      </script>
+    )}
   </head>
   <body>
     {/* google tag manager noscript */}
