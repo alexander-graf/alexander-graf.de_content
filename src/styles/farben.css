@@ -13,6 +13,7 @@
 
   --muster: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 28px 28px;
   --muster-maske: none;
+  --korn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px;
 
   /* Tailwind-Farben aus theme.json mitziehen */
   --color-body: var(--grund);
@@ -98,11 +99,93 @@
 
 [data-muster="lichter"] {
   --muster:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px,
+    var(--korn),
     radial-gradient(40% 55% at 8% 0%, rgba(74, 222, 128, 0.12), transparent 70%),
     radial-gradient(45% 60% at 55% 110%, rgba(245, 165, 36, 0.12), transparent 70%),
     radial-gradient(30% 45% at 100% 10%, rgba(120, 140, 255, 0.08), transparent 70%);
   --muster-maske: none;
+}
+
+/* Varianten von „Lichter“ */
+
+/* warm: nur Orange und Glut, kein Blau */
+[data-muster="lichter-warm"] {
+  --muster:
+    var(--korn),
+    radial-gradient(45% 60% at 10% 0%, rgba(245, 165, 36, 0.14), transparent 70%),
+    radial-gradient(40% 55% at 70% 105%, rgba(239, 98, 52, 0.12), transparent 70%),
+    radial-gradient(30% 40% at 100% 20%, rgba(255, 200, 120, 0.07), transparent 70%);
+}
+
+/* kühl: Grün und Türkis, Orange bleibt den Knöpfen vorbehalten */
+[data-muster="lichter-kuehl"] {
+  --muster:
+    var(--korn),
+    radial-gradient(45% 60% at 5% 0%, rgba(74, 222, 128, 0.13), transparent 70%),
+    radial-gradient(40% 55% at 60% 110%, rgba(45, 212, 191, 0.10), transparent 70%),
+    radial-gradient(35% 50% at 100% 0%, rgba(96, 165, 250, 0.10), transparent 70%);
+  --schein: radial-gradient(transparent, transparent);
+}
+
+/* Spot: ein großer Lichtkegel von oben rechts, wie Bühnenlicht */
+[data-muster="lichter-spot"] {
+  --muster:
+    var(--korn),
+    radial-gradient(60% 90% at 80% -20%, rgba(255, 220, 160, 0.14), transparent 65%),
+    radial-gradient(30% 40% at 0% 100%, rgba(74, 222, 128, 0.07), transparent 70%);
+  --schein: radial-gradient(transparent, transparent);
+}
+
+/* Horizont: Licht steigt vom unteren Rand auf */
+[data-muster="lichter-horizont"] {
+  --muster:
+    var(--korn),
+    radial-gradient(80% 45% at 50% 115%, rgba(245, 165, 36, 0.16), transparent 70%),
+    radial-gradient(40% 35% at 15% 110%, rgba(74, 222, 128, 0.10), transparent 70%),
+    radial-gradient(35% 30% at 90% 105%, rgba(120, 140, 255, 0.09), transparent 70%);
+  --schein: radial-gradient(transparent, transparent);
+}
+
+/* kräftig: dieselben Lichter, größer und satter */
+[data-muster="lichter-stark"] {
+  --muster:
+    var(--korn),
+    radial-gradient(55% 70% at 8% 0%, rgba(74, 222, 128, 0.20), transparent 70%),
+    radial-gradient(60% 70% at 55% 115%, rgba(245, 165, 36, 0.20), transparent 70%),
+    radial-gradient(40% 55% at 100% 10%, rgba(120, 140, 255, 0.14), transparent 70%);
+}
+
+/* bewegt: wie „Lichter“, die Flecken treiben langsam (aus bei reduzierter Bewegung) */
+[data-muster="lichter-bewegt"] {
+  --muster:
+    radial-gradient(40% 55% at 8% 0%, rgba(74, 222, 128, 0.13), transparent 70%),
+    radial-gradient(45% 60% at 55% 110%, rgba(245, 165, 36, 0.13), transparent 70%),
+    radial-gradient(30% 45% at 100% 10%, rgba(120, 140, 255, 0.09), transparent 70%);
+}
+[data-muster="lichter-bewegt"] .hero::before,
+[data-muster="lichter-bewegt"] .kopf::before {
+  inset: -15%;
+  animation: lichter-treiben 24s ease-in-out infinite alternate;
+}
+[data-muster="lichter-bewegt"] .hero::after,
+[data-muster="lichter-bewegt"] .kopf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--korn);
+  pointer-events: none;
+}
+@keyframes lichter-treiben {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6%, 4%) scale(1.08); }
+  100% { transform: translate(-5%, -3%) scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-muster="lichter-bewegt"] .hero::before,
+  [data-muster="lichter-bewegt"] .kopf::before {
+    animation: none;
+  }
 }
 
 [data-muster="ohne"] {
