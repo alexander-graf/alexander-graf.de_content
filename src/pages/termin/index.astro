@@ -54,35 +54,35 @@ const description =
           <div class="felder mt-6">
             <label>
               <span>Name *</span>
-              <input name="name" required maxlength="100" autocomplete="name" />
+              <input name="name" placeholder=" " required maxlength="100" autocomplete="name" />
             </label>
             <label>
               <span>Firma <em>(optional)</em></span>
-              <input name="firma" maxlength="120" autocomplete="organization" />
+              <input name="firma" placeholder=" " maxlength="120" autocomplete="organization" />
             </label>
             <label>
               <span>Telefon *</span>
-              <input name="telefon" type="tel" required maxlength="40" autocomplete="tel" />
+              <input name="telefon" placeholder=" " type="tel" required maxlength="40" autocomplete="tel" />
               <small id="telefon-hinweis">Unter dieser Nummer rufe ich Sie an.</small>
             </label>
             <label>
               <span>E-Mail *</span>
-              <input name="email" type="email" required maxlength="200" autocomplete="email" />
+              <input name="email" placeholder=" " type="email" required maxlength="200" autocomplete="email" />
               <small>Dorthin kommt die Bestätigung mit dem Termin für Ihren Kalender.</small>
             </label>
             <fieldset id="adresse" class="breit felder" hidden>
               <legend class="breit"><strong>Wohin soll ich kommen?</strong></legend>
               <label class="breit">
                 <span>Straße und Hausnummer *</span>
-                <input name="strasse" maxlength="120" autocomplete="street-address" />
+                <input name="strasse" placeholder=" " maxlength="120" autocomplete="street-address" />
               </label>
               <label>
                 <span>PLZ *</span>
-                <input name="plz" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code" />
+                <input name="plz" placeholder=" " maxlength="5" inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code" />
               </label>
               <label>
                 <span>Ort *</span>
-                <input name="ort" maxlength="80" autocomplete="address-level2" />
+                <input name="ort" placeholder=" " maxlength="80" autocomplete="address-level2" />
               </label>
             </fieldset>
             <label class="breit">
@@ -215,7 +215,6 @@ const description =
   .felder input:not([type="checkbox"]),
   .felder textarea {
     width: 100%;
-    border: 1px solid #243044;
     border-radius: 6px;
     padding: 0.6rem 0.75rem;
   }

@@ -54,12 +54,215 @@ code {
 }
 
 /* ENTWURF nano: Formularfelder auf dunklem Grund */
-input:where(:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])),
-select,
-textarea {
-  background-color: #0b0f1a;
-  border-color: #243044;
+/* Farbe der linken Kante als eigene Größe: das Glimmen animiert --kante, und die
+   gemalte Kante im Schwapp-Zustand nimmt dieselbe Farbe, so passen beide nahtlos */
+@property --kante {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #a8752a;
+}
+/* :root davor, sonst gewinnt @tailwindcss/forms ([type='text'] { background: #fff }) */
+:root input:where(:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])),
+:root select,
+:root textarea {
+  background-color: #16202f;
+  border-color: #2e3b52;
+  /* Ruhezustand: gedämpftes Orange; die Animation glimmt hell auf und schwillt hierher ab */
+  border-left: 2px solid var(--kante);
   color: #fff;
+  /* Feld erscheint ohne Kante, dann Tropfen + Glow (läuft auch nach hidden neu) */
+  animation: kante-glimmt 1.55s linear 0.4s backwards;
+}
+/* Einblendung: die Kante beginnt als Punkt mittig links, füllt sich gleichmäßig
+   nach oben und unten, glimmt auf und fließt um die Ecken (Endstellung = Start der
+   Welle). Bei ausgefüllten Feldern (echter Rahmen) wirkt nur --kante + Glow. */
+@property --fuell {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+/* Zeitplan: Formular 0,4 s leer, dann (1,55 s) wie Flüssigkeit in einer gebogenen
+   Röhre: 0–0,5 s füllen (beschleunigt), ohne Halt weiter um die Ecken bis 1,15 s
+   (Anfangstempo passt zum Endtempo beim Füllen), 1,15–1,55 s Glow; danach
+   Schwappen ab derselben Stellung */
+@keyframes kante-glimmt {
+  0% {
+    --kante: #d4952f;
+    --fuell: 0;
+    --winkel: 0deg;
+    --schwapp: -25px;
+    box-shadow:
+      -5px 0 10px -4px rgba(245, 165, 36, 0),
+      inset 6px 0 10px -6px rgba(245, 165, 36, 0);
+    animation-timing-function: cubic-bezier(0.3, 0, 1, 1); /* läuft an, Schwung bleibt */
+  }
+  32.3% {
+    --fuell: 1;
+    --winkel: 0deg;
+    --schwapp: -25px;
+    animation-timing-function: cubic-bezier(0, 0, 0.4, 1); /* mit Schwung um die Ecken */
+  }
+  74.2% {
+    --kante: #c58a30;
+    --winkel: 130deg;
+    --schwapp: 5px;
+    box-shadow:
+      -5px 0 10px -4px rgba(245, 165, 36, 0),
+      inset 6px 0 10px -6px rgba(245, 165, 36, 0);
+    animation-timing-function: ease-out;
+  }
+  87% {
+    --kante: #f5a524;
+    box-shadow:
+      -5px 0 10px -4px rgba(245, 165, 36, 0.9),
+      inset 6px 0 10px -6px rgba(245, 165, 36, 0.45);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    --kante: #a8752a;
+    --fuell: 1;
+    --winkel: 130deg;
+    --schwapp: 5px;
+    box-shadow:
+      -5px 0 10px -4px rgba(245, 165, 36, 0),
+      inset 6px 0 10px -6px rgba(245, 165, 36, 0);
+  }
+}
+/* Danach "schwappt" die Kante, solange ein Feld leer (oder ein Pflichtfeld ungültig)
+   ist: Die linke Kante bleibt ganz orange, samt Ecken und einem kurzen Stück um die
+   Ecke. Nur die weich auslaufende Spitze oben und unten rollt wie eine Welle am
+   Strand vor (schnell) und zurück (langsam), immer zusammenhängend.
+   Leer wird über :placeholder-shown erkannt; Felder ohne Platzhalter bekommen
+   placeholder=" ". Der Rahmen oben/unten/links ist dabei durchsichtig und wird als
+   Hintergrund gemalt (Ecken als Bögen für border-radius 6px), sonst deckt er das
+   Orange zu. glimmt bleibt an erster Stelle, damit der Wechsel die erste Animation
+   nicht neu startet. */
+@property --winkel {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 130deg;
+}
+@property --schwapp {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 5px;
+}
+:root input:where(:not([type="checkbox"]):not([type="radio"])):is(:placeholder-shown, :required:invalid):not(:focus),
+:root textarea:is(:placeholder-shown, :required:invalid):not(:focus) {
+  --grau: #2e3b52;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-radius: 6px;
+  background-image:
+    /* Eckbögen: Feldfarbe innen (Ellipse 4x5 bzw. 5x5 px) über voller Scheibe r 6px,
+       so entsteht ein Rahmenbogen links 2px, oben/unten/rechts 1px breit.
+       Links orange, rechts grau. */
+    /* links: Orange wandert per Winkel (--winkel) über den Bogen, Rest grau */
+    radial-gradient(ellipse 4px 5px at 6px 6px, #16202f 92%, transparent 100%),
+    conic-gradient(from 270deg at 6px 6px, var(--kante) calc(var(--winkel) - 25deg), transparent var(--winkel)),
+    radial-gradient(circle 6px at 6px 6px, var(--grau) 93%, transparent 100%),
+    radial-gradient(ellipse 4px 5px at 6px 0, #16202f 92%, transparent 100%),
+    conic-gradient(from 180deg at 6px 0, transparent calc(90deg - var(--winkel)), var(--kante) calc(115deg - var(--winkel))),
+    radial-gradient(circle 6px at 6px 0, var(--grau) 93%, transparent 100%),
+    radial-gradient(circle 5px at 0 6px, #16202f 92%, transparent 100%),
+    radial-gradient(circle 6px at 0 6px, var(--grau) 93%, transparent 100%),
+    radial-gradient(circle 5px at 0 0, #16202f 92%, transparent 100%),
+    radial-gradient(circle 6px at 0 0, var(--grau) 93%, transparent 100%),
+    /* um die Ecke rollende Welle, weich auslaufend */
+    linear-gradient(to right, var(--kante) 30%, transparent),
+    linear-gradient(to right, var(--kante) 30%, transparent),
+    /* linke Kante, darunter graue Grundlinie (sichtbar, solange der Tropfen sich ausbreitet) */
+    linear-gradient(var(--kante), var(--kante)),
+    linear-gradient(var(--grau), var(--grau)),
+    /* graue Linien oben und unten */
+    linear-gradient(var(--grau), var(--grau)),
+    linear-gradient(var(--grau), var(--grau));
+  background-position:
+    left top,
+    left top,
+    left top,
+    left bottom,
+    left bottom,
+    left bottom,
+    right top,
+    right top,
+    right bottom,
+    right bottom,
+    6px top,
+    6px bottom,
+    left center,
+    left center,
+    left top,
+    left bottom;
+  background-size:
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    6px 6px,
+    max(0px, var(--schwapp)) 1px,
+    max(0px, var(--schwapp)) 1px,
+    2px calc((100% - 12px) * var(--fuell)),
+    1px calc(100% - 12px),
+    100% 1px,
+    100% 1px;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  animation:
+    kante-glimmt 1.55s linear 0.4s backwards,
+    kante-schwappt 2.1s cubic-bezier(0.37, 0, 0.63, 1) 1.95s infinite alternate;
+}
+/* Schwappen als gleichmäßiges Pendel zwischen zwei Umkehrpunkten:
+   --winkel: wie weit das Orange über den Eckbogen reicht (ab ~115deg ganz),
+   --schwapp: Länge des Stücks in der Waagerechten; läuft gleichzeitig mit und ist
+   erst sichtbar (> 0), wenn der Bogen voll ist (40deg/-25px ... 115deg/0 ... 130deg/5px).
+   Start = vorderer Umkehrpunkt = Endstellung der Einblendung. */
+@keyframes kante-schwappt {
+  from {
+    --winkel: 130deg;
+    --schwapp: 5px;
+  }
+  to {
+    --winkel: 40deg;
+    --schwapp: -25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root input,
+  :root textarea,
+  :root select {
+    animation: none !important;
+  }
+}
+:root input:where(:not([type="checkbox"]):not([type="radio"])):hover,
+:root select:hover,
+:root textarea:hover {
+  border-color: #3d4d68;
+  border-left-color: #f5a524;
+}
+:root input:where(:not([type="checkbox"]):not([type="radio"])):focus,
+:root select:focus,
+:root textarea:focus {
+  background-color: #1a2536;
+  border-color: #4ade80;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18);
+}
+:root input[type="checkbox"],
+:root input[type="radio"] {
+  background-color: #131a2a;
+  border-color: #4b5a72;
+  color: #4ade80;
+}
+:root input[type="checkbox"]:focus,
+:root input[type="radio"]:focus {
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
 }
 input::placeholder,
 textarea::placeholder {
