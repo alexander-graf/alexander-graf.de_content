@@ -206,6 +206,8 @@ const canonical =
         (function () {
           function anwenden() {
             var h = document.documentElement, q = new URLSearchParams(location.search);
+            // Nebel: zufälliger Startpunkt je Seitenaufruf (auch nach ClientRouter-Wechsel), damit er nie gleich beginnt
+            for (var i = 1; i <= 4; i++) h.style.setProperty("--zufall-" + i, -(Math.random() * 150).toFixed(1) + "s");
             ["farbe", "muster", "bewegt"].forEach(function (a) {
               if (q.get(a)) localStorage.setItem("entwurf-" + a, q.get(a));
               var w = localStorage.getItem("entwurf-" + a);

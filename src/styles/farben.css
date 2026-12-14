@@ -321,14 +321,16 @@
 [data-bewegt="an"][data-muster="nebel"] .hero::before,
 [data-bewegt="an"][data-muster="nebel"] .kopf::before {
   animation:
-    nebel-links 80s linear infinite,
-    maske-links 210s linear infinite;
+    nebel-links 45s linear infinite,
+    maske-links 150s linear infinite;
+  animation-delay: var(--zufall-1, 0s), var(--zufall-2, 0s);
 }
 [data-bewegt="an"][data-muster="nebel"] .hero::after,
 [data-bewegt="an"][data-muster="nebel"] .kopf::after {
   animation:
-    nebel-rechts 80s linear infinite,
-    maske-rechts 210s linear infinite;
+    nebel-rechts 45s linear infinite,
+    maske-rechts 150s linear infinite;
+  animation-delay: var(--zufall-3, 0s), var(--zufall-4, 0s);
 }
 @keyframes nebel-links {
   from { background-position: 0 0, 300px 0; }
@@ -338,14 +340,15 @@
   from { background-position: 600px 250px, 900px 350px; }
   to { background-position: 1800px 250px, 2500px 350px; }
 }
-/* Maske zieht langsamer als der Nebel: was sie freigibt, wandert, deshalb lösen sich Stücke auf und entstehen neu */
+/* Maske zieht in dieselbe Richtung, aber langsamer als der Nebel: die Schwaden ziehen sichtbar vorbei
+   und lösen sich dabei auf bzw. entstehen neu, wo die Maske auf- oder zugeht */
 @keyframes maske-links {
   from { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
-  to { -webkit-mask-position: 0 0, 1800px 0; mask-position: 0 0, 1800px 0; }
+  to { -webkit-mask-position: 0 0, -1800px 0; mask-position: 0 0, -1800px 0; }
 }
 @keyframes maske-rechts {
   from { -webkit-mask-position: 0 0, 900px 300px; mask-position: 0 0, 900px 300px; }
-  to { -webkit-mask-position: 0 0, -900px 300px; mask-position: 0 0, -900px 300px; }
+  to { -webkit-mask-position: 0 0, 2700px 300px; mask-position: 0 0, 2700px 300px; }
 }
 @keyframes licht-x-1 { from { --d1x: -8%; } to { --d1x: 18%; } }
 @keyframes licht-x-2 { from { --d2x: 15%; } to { --d2x: -25%; } }
