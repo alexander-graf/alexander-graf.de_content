@@ -97,59 +97,125 @@
   --muster-maske: none;
 }
 
-[data-muster="lichter"] {
-  --muster:
-    radial-gradient(40% 55% at 8% 0%, rgba(74, 222, 128, 0.12), transparent 70%),
-    radial-gradient(45% 60% at 55% 110%, rgba(245, 165, 36, 0.12), transparent 70%),
-    radial-gradient(30% 45% at 100% 10%, rgba(120, 140, 255, 0.08), transparent 70%);
-  --muster-maske: none;
+/* Lichter: drei weiche Lichtflecken, je Variante Größe, Ort und Farbe.
+   --dNx/--dNy sind Versatz für die Bewegung (registriert, damit sie animierbar sind). */
+@property --d1x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --d1y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --d2x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --d2y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --d3x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --d3y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+/* :root erhöht die Spezifität: die Seiten-Styles (.hero[data-astro-cid]::before) würden sonst gewinnen */
+:root[data-muster^="lichter"] .hero::before,
+:root[data-muster^="lichter"] .kopf::before {
+  background:
+    radial-gradient(var(--l1g) at calc(var(--l1x) + var(--d1x)) calc(var(--l1y) + var(--d1y)), var(--l1c), transparent 70%),
+    radial-gradient(var(--l2g) at calc(var(--l2x) + var(--d2x)) calc(var(--l2y) + var(--d2y)), var(--l2c), transparent 70%),
+    radial-gradient(var(--l3g) at calc(var(--l3x) + var(--d3x)) calc(var(--l3y) + var(--d3y)), var(--l3c), transparent 70%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
-/* Varianten von „Lichter“ */
+[data-muster="lichter"] {
+  --l1g: 40% 55%;
+  --l1x: 8%;
+  --l1y: 0%;
+  --l1c: rgba(74, 222, 128, 0.12);
+  --l2g: 45% 60%;
+  --l2x: 55%;
+  --l2y: 110%;
+  --l2c: rgba(245, 165, 36, 0.12);
+  --l3g: 30% 45%;
+  --l3x: 100%;
+  --l3y: 10%;
+  --l3c: rgba(120, 140, 255, 0.08);
+}
 
 /* warm: nur Orange und Glut, kein Blau */
 [data-muster="lichter-warm"] {
-  --muster:
-    radial-gradient(45% 60% at 10% 0%, rgba(245, 165, 36, 0.14), transparent 70%),
-    radial-gradient(40% 55% at 70% 105%, rgba(239, 98, 52, 0.12), transparent 70%),
-    radial-gradient(30% 40% at 100% 20%, rgba(255, 200, 120, 0.07), transparent 70%);
+  --l1g: 45% 60%;
+  --l1x: 10%;
+  --l1y: 0%;
+  --l1c: rgba(245, 165, 36, 0.14);
+  --l2g: 40% 55%;
+  --l2x: 70%;
+  --l2y: 105%;
+  --l2c: rgba(239, 98, 52, 0.12);
+  --l3g: 30% 40%;
+  --l3x: 100%;
+  --l3y: 20%;
+  --l3c: rgba(255, 200, 120, 0.07);
 }
 
 /* kühl: Grün und Türkis, Orange bleibt den Knöpfen vorbehalten */
 [data-muster="lichter-kuehl"] {
-  --muster:
-    radial-gradient(45% 60% at 5% 0%, rgba(74, 222, 128, 0.13), transparent 70%),
-    radial-gradient(40% 55% at 60% 110%, rgba(45, 212, 191, 0.10), transparent 70%),
-    radial-gradient(35% 50% at 100% 0%, rgba(96, 165, 250, 0.10), transparent 70%);
+  --l1g: 45% 60%;
+  --l1x: 5%;
+  --l1y: 0%;
+  --l1c: rgba(74, 222, 128, 0.13);
+  --l2g: 40% 55%;
+  --l2x: 60%;
+  --l2y: 110%;
+  --l2c: rgba(45, 212, 191, 0.10);
+  --l3g: 35% 50%;
+  --l3x: 100%;
+  --l3y: 0%;
+  --l3c: rgba(96, 165, 250, 0.10);
   --schein: radial-gradient(transparent, transparent);
 }
 
 /* Spot: ein großer Lichtkegel von oben rechts, wie Bühnenlicht */
 [data-muster="lichter-spot"] {
-  --muster:
-    radial-gradient(60% 90% at 80% -20%, rgba(255, 220, 160, 0.14), transparent 65%),
-    radial-gradient(30% 40% at 0% 100%, rgba(74, 222, 128, 0.07), transparent 70%);
+  --l1g: 60% 90%;
+  --l1x: 80%;
+  --l1y: -20%;
+  --l1c: rgba(255, 220, 160, 0.14);
+  --l2g: 30% 40%;
+  --l2x: 0%;
+  --l2y: 100%;
+  --l2c: rgba(74, 222, 128, 0.07);
+  --l3g: 1% 1%;
+  --l3x: 0%;
+  --l3y: 0%;
+  --l3c: transparent;
   --schein: radial-gradient(transparent, transparent);
 }
 
 /* Horizont: Licht steigt vom unteren Rand auf */
 [data-muster="lichter-horizont"] {
-  --muster:
-    radial-gradient(80% 45% at 50% 115%, rgba(245, 165, 36, 0.16), transparent 70%),
-    radial-gradient(40% 35% at 15% 110%, rgba(74, 222, 128, 0.10), transparent 70%),
-    radial-gradient(35% 30% at 90% 105%, rgba(120, 140, 255, 0.09), transparent 70%);
+  --l1g: 80% 45%;
+  --l1x: 50%;
+  --l1y: 115%;
+  --l1c: rgba(245, 165, 36, 0.16);
+  --l2g: 40% 35%;
+  --l2x: 15%;
+  --l2y: 110%;
+  --l2c: rgba(74, 222, 128, 0.10);
+  --l3g: 35% 30%;
+  --l3x: 90%;
+  --l3y: 105%;
+  --l3c: rgba(120, 140, 255, 0.09);
   --schein: radial-gradient(transparent, transparent);
 }
 
 /* kräftig: dieselben Lichter, größer und satter */
 [data-muster="lichter-stark"] {
-  --muster:
-    radial-gradient(55% 70% at 8% 0%, rgba(74, 222, 128, 0.20), transparent 70%),
-    radial-gradient(60% 70% at 55% 115%, rgba(245, 165, 36, 0.20), transparent 70%),
-    radial-gradient(40% 55% at 100% 10%, rgba(120, 140, 255, 0.14), transparent 70%);
+  --l1g: 55% 70%;
+  --l1x: 8%;
+  --l1y: 0%;
+  --l1c: rgba(74, 222, 128, 0.20);
+  --l2g: 60% 70%;
+  --l2x: 55%;
+  --l2y: 115%;
+  --l2c: rgba(245, 165, 36, 0.20);
+  --l3g: 40% 55%;
+  --l3x: 100%;
+  --l3y: 10%;
+  --l3c: rgba(120, 140, 255, 0.14);
 }
 
-/* Körnung bei allen Lichtern als eigene Ebene darüber, damit sie stillsteht, wenn die Lichter treiben */
+/* Körnung bei allen Lichtern als eigene Ebene darüber; sie steht still, wenn die Lichter treiben */
 [data-muster^="lichter"] .hero::after,
 [data-muster^="lichter"] .kopf::after {
   content: "";
@@ -160,16 +226,28 @@
   pointer-events: none;
 }
 
-/* Bewegung: Lichter treiben langsam (Schalter, gilt für jede Lichter-Variante) */
+/* Bewegung: jedes Licht treibt für sich, mit eigenem Takt, damit kein Muster erkennbar wird */
 [data-bewegt="an"][data-muster^="lichter"] .hero::before,
 [data-bewegt="an"][data-muster^="lichter"] .kopf::before {
-  inset: -15%;
-  animation: lichter-treiben 24s ease-in-out infinite alternate;
+  animation:
+    licht-1 19s ease-in-out infinite alternate,
+    licht-2 26s ease-in-out infinite alternate,
+    licht-3 33s ease-in-out infinite alternate;
 }
-@keyframes lichter-treiben {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(6%, 4%) scale(1.08); }
-  100% { transform: translate(-5%, -3%) scale(1.02); }
+@keyframes licht-1 {
+  0% { --d1x: 0%; --d1y: 0%; }
+  50% { --d1x: 28%; --d1y: 22%; }
+  100% { --d1x: 12%; --d1y: 45%; }
+}
+@keyframes licht-2 {
+  0% { --d2x: 0%; --d2y: 0%; }
+  50% { --d2x: -30%; --d2y: -25%; }
+  100% { --d2x: 22%; --d2y: -40%; }
+}
+@keyframes licht-3 {
+  0% { --d3x: 0%; --d3y: 0%; }
+  50% { --d3x: -35%; --d3y: 30%; }
+  100% { --d3x: -15%; --d3y: 55%; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-bewegt="an"] .hero::before,
