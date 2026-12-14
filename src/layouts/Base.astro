@@ -28,10 +28,14 @@ export interface Props {
   noindex?: boolean;
   canonical?: string;
   jsonLd?: Record<string, unknown>;
+  // Seiten mit vertraulichen Eingaben (z. B. /qr/): kein Cookie-Hinweis samt
+  // Matomo, kein ClientRouter (sonst bleiben Skripte der Vorseite geladen),
+  // und eine CSP, die Verbindungen zu fremden Servern sperrt.
+  ohneTracking?: boolean;
 }
 
 // destructure frontmatter
-const { title, meta_title, description, image, noindex, jsonLd } = Astro.props;
+const { title, meta_title, description, image, noindex, jsonLd, ohneTracking } = Astro.props;
 
 // Im Browser-Tab und bei Google steht der Name hinter dem Seitentitel,
 // außer er steht schon drin (Startseite).
@@ -118,7 +122,16 @@ const canonical =
       )
     }
 
-    <ClientRouter />
+    {
+      ohneTracking ? (
+        <meta
+          http-equiv="Content-Security-Policy"
+          content="connect-src 'self'; form-action 'none'; frame-src 'none'; object-src 'none'"
+        />
+      ) : (
+        <ClientRouter />
+      )
+    }
 
     <!-- author from config.json -->
     <meta name="author" content={config.metadata.meta_author} />
@@ -203,6 +216,8 @@ const canonical =
       <slot />
     </main>
     <Footer />
-    <CookieNotice />
+    {!ohneTracking && <CookieNotice />}
+    {/* ohne Cookie-Dialog führt der Fuß-Link „Cookie-Einstellungen“ ins Leere */}
+    {ohneTracking && <style is:inline set:html={`li:has(> a[href="#cookie-einstellungen"]){display:none}`} />}
   </body>
 </html>

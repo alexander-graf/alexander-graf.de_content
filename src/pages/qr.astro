@@ -1,0 +1,806 @@
+---
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/layouts/components/SeitenKopf.astro";
+
+const title = "Text als QR-Code: Passwort vom PC aufs Handy";
+const description =
+  "Passwort oder Text eingeben, QR-Code mit dem Handy abfotografieren, fertig. Der Code entsteht nur in Ihrem Browser: nichts wird gesendet, nichts gespeichert.";
+---
+
+<Base title={title} description={description} ohneTracking>
+  <SeitenKopf
+    zeile="Vom PC aufs Handy, ohne Umweg"
+    title="Text als QR-Code"
+    text="Sie haben am Rechner ein langes Passwort erzeugt und brauchen es auf dem Handy? Hier eingeben, Code mit der Handykamera erfassen, fertig. Abtippen entfällt."
+  />
+
+  <section class="section qr-abschnitt">
+    <div class="container qr-raster">
+      <div class="b-eingabe">
+        <label for="qr-text" class="font-bold text-white">Passwort oder Text</label>
+        <textarea
+          id="qr-text"
+          class="qr-eingabe mt-3"
+          rows="4"
+          maxlength="1500"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-1p-ignore
+          data-lpignore="true"
+          placeholder="Hier einfügen oder tippen"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+          <label class="flex cursor-pointer items-center gap-2">
+            <input id="qr-verbergen" type="checkbox" />
+            Eingabe verbergen
+          </label>
+          <span id="qr-laenge" class="qr-zaehler" aria-live="polite">0 Zeichen</span>
+          <button id="qr-leeren" type="button" class="btn btn-outline-primary btn-sm">
+            Leeren
+          </button>
+        </div>
+      </div>
+
+      <div class="b-gen">
+        <details class="gen">
+          <summary>Noch kein Passwort? Hier eins erzeugen</summary>
+          <div class="gen-inhalt">
+            <p class="gen-gruppe mt-0!">Art</p>
+            <div class="gen-optionen">
+              <label><input type="checkbox" id="gen-aussprechbar" /> Aussprechbar (Silben wie „Bakofu-Ritema-482“)</label>
+              <label><input type="checkbox" id="gen-tippbar" /> Leicht tippbar (erst Buchstaben, dann Zahlen; am Handy kaum umschalten)</label>
+              <label><input type="checkbox" id="gen-satz" /> Verrückter Satz (wie „meinFrecherHamsterfrisst30kgNudelnamTag!“, leicht zu merken)</label>
+            </div>
+            <p id="gen-satz-hinweis" class="mt-2 text-sm" hidden>
+              Beim Satz gilt die Länge ungefähr, die Zeichenauswahl gar nicht. Tauschen Sie gern ein Wort gegen ein eigenes aus: Das macht ihn noch schwerer zu erraten und leichter zu merken.
+            </p>
+
+            <div class="gen-gruppe flex items-baseline justify-between">
+              <label for="gen-laenge">Länge</label>
+              <output id="gen-laenge-wert" for="gen-laenge">20</output>
+            </div>
+            <input id="gen-laenge" type="range" min="8" max="64" value="20" class="w-full" />
+
+            <fieldset id="gen-frei" class="gen-frei">
+            <p class="gen-gruppe">Zeichen</p>
+            <div class="gen-optionen">
+              <label><input type="checkbox" id="gen-gross" checked /> Großbuchstaben A–Z</label>
+              <label><input type="checkbox" id="gen-klein" checked /> Kleinbuchstaben a–z</label>
+              <label><input type="checkbox" id="gen-ziffern" checked /> Ziffern 0–9</label>
+              <label><input type="checkbox" id="gen-sonder" checked /> Sonderzeichen</label>
+              <label><input type="checkbox" id="gen-aehnlich" checked /> Ähnliche Zeichen weglassen (0 O o, 1 l I)</label>
+              <label><input type="checkbox" id="gen-tastatur" /> Ohne y und z (auf englischer Tastatur vertauscht)</label>
+            </div>
+            <p id="gen-regel" class="gen-regel mt-2 text-sm" aria-live="polite"></p>
+
+            <label for="gen-zeichen" class="mt-4 block">Erlaubte Sonderzeichen</label>
+            <input id="gen-zeichen" type="text" class="gen-feld" value="!#$%&*+-=?@_" autocomplete="off" spellcheck="false" />
+            <p id="gen-zeichen-hinweis" class="mt-1 text-sm" hidden>Leicht tippbar nimmt davon nur - . , # + (ohne Umschalttaste).</p>
+            </fieldset>
+
+            <p class="gen-gruppe">Ergebnis</p>
+            <code id="gen-vorschau" class="gen-vorschau"></code>
+
+            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button id="gen-kopieren" type="button" class="btn btn-primary btn-sm">Kopieren</button>
+              <button id="gen-neu" type="button" class="gen-neu" title="Neues Passwort mit denselben Einstellungen">↻ neu</button>
+            </div>
+            <p class="mt-3 text-sm">
+              Jede Änderung an den Einstellungen erzeugt sofort ein neues
+              Passwort mit dem Zufallsgenerator Ihres Browsers und setzt es oben
+              ins Feld, der QR-Code folgt sofort. Auch hier wird nichts gesendet. „Kopieren“ legt es in die
+              Zwischenablage, zum Einfügen am Rechner.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="b-text">
+        <h2 class="zwischen">Was mit Ihrer Eingabe passiert: nichts</h2>
+        <div class="content">
+          <ul>
+            <li>
+              Der QR-Code wird in Ihrem Browser berechnet. Der Text verlässt
+              Ihren Rechner nicht, er wird weder gesendet noch gespeichert.
+            </li>
+            <li>
+              Auf dieser Seite laufen keine Statistik- oder Werbeskripte, und
+              der Browser ist angewiesen, keine Verbindung zu fremden Servern
+              aufzubauen.
+            </li>
+            <li>
+              Beim Verlassen der Seite wird das Feld geleert. Schließen Sie den
+              Tab trotzdem, sobald das Handy den Code hat.
+            </li>
+          </ul>
+          <p>
+            Zum Nachprüfen: Seite laden, dann WLAN oder Netzwerkkabel trennen.
+            Der Code entsteht weiterhin, weil er kein Internet braucht.
+          </p>
+          </div>
+        <h2 class="zwischen">Auf dem Handy</h2>
+        <div class="content">
+          <p>
+            Kamera-App öffnen und auf den Code richten. Android und iPhone
+            zeigen den Text an und bieten „Kopieren“ an. Danach in das
+            Passwortfeld einfügen und den Text aus der Zwischenablage nicht
+            länger als nötig liegen lassen.
+          </p>
+        </div>
+      </div>
+
+      <div class="b-qr qr-karte">
+        <div id="qr-bild" class="qr-bild" aria-live="polite">
+          <p class="qr-leer">Hier erscheint der Code, sobald Sie etwas eingeben.</p>
+        </div>
+        <p id="qr-hinweis" class="mt-4 text-sm"></p>
+        <div id="ampel" class="ampel" hidden>
+          <div class="lampen" aria-hidden="true">
+            <span class="lampe rot"></span><span class="lampe gelb"></span><span class="lampe gruen"></span>
+          </div>
+          <p id="ampel-text" class="ampel-text" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Werkzeug näher an den Kopf: auf 1080p sonst erst nach Scrollen sichtbar */
+  .qr-abschnitt {
+    padding-top: 2.5rem;
+  }
+  .qr-raster {
+    display: grid;
+    gap: 2rem;
+    grid-template-areas: "eingabe" "qr" "gen" "text";
+  }
+  .b-eingabe { grid-area: eingabe; }
+  .b-gen { grid-area: gen; }
+  .b-text { grid-area: text; }
+  .b-qr { grid-area: qr; }
+  @media (min-width: 1024px) {
+    .qr-raster {
+      column-gap: 2.5rem;
+      row-gap: 1.5rem;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "eingabe qr" "gen qr" "text qr";
+      grid-template-rows: auto auto 1fr;
+    }
+    /* QR bleibt beim Scrollen durch den Generator im Blick */
+    .b-qr {
+      align-self: start;
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+  .qr-zaehler {
+    min-width: 6.5em;
+    font-variant-numeric: tabular-nums;
+  }
+  .gen-gruppe {
+    margin: 1.25rem 0 0.4rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8a97ab;
+  }
+  .gen-optionen label:has(input:disabled) {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .gen-feld:disabled {
+    opacity: 0.45;
+  }
+  .ampel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 22rem;
+    margin: 1.25rem auto 0;
+    text-align: left;
+  }
+  .lampen {
+    display: flex;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+  .lampe {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: #243044;
+  }
+  .ampel[data-stufe="rot"] .rot { background: #f87171; box-shadow: 0 0 10px rgba(248, 113, 113, 0.7); }
+  .ampel[data-stufe="gelb"] .gelb { background: #f5a524; box-shadow: 0 0 10px rgba(245, 165, 36, 0.7); }
+  .ampel[data-stufe="gruen"] .gruen { background: #4ade80; box-shadow: 0 0 10px rgba(74, 222, 128, 0.7); }
+  .ampel-text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .ampel-text strong {
+    color: #fff;
+  }
+  .gen-frei {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .gen-frei:disabled {
+    opacity: 0.45;
+  }
+  .gen-regel {
+    color: #f5a524;
+    min-height: 1.25rem;
+  }
+  .gen-vorschau {
+    display: block;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.75rem;
+    background: #0b0f1a;
+    border: 1px solid #243044;
+    border-radius: 0.5rem;
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1rem;
+    word-break: break-all;
+  }
+  .gen-vorschau.verborgen {
+    -webkit-text-security: disc;
+  }
+  #gen-kopieren:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .qr-eingabe {
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    resize: vertical;
+    background-color: #0b0f1a;
+    border: 1px solid #243044;
+    border-radius: 0.5rem;
+    color: #fff;
+    padding: 0.75rem 1rem;
+  }
+  .qr-eingabe:focus {
+    border-color: #4ade80;
+    outline: none;
+    box-shadow: 0 0 0 1px #4ade80;
+  }
+  section :global(input[type="checkbox"]),
+  section :global(input[type="range"]) {
+    accent-color: #4ade80;
+    color: #4ade80;
+  }
+  .gen {
+    border: 1px solid #243044;
+    border-radius: 0.5rem;
+    background: #111827;
+    font-size: 0.95rem;
+  }
+  .gen summary {
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    color: #c9d3e1;
+  }
+  .gen summary:hover {
+    color: #fff;
+  }
+  .gen[open] summary {
+    border-bottom: 1px solid #243044;
+  }
+  .gen-inhalt {
+    padding: 1rem;
+  }
+  .gen-inhalt output {
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .gen-inhalt input[type="range"] {
+    accent-color: #4ade80;
+  }
+  .gen-optionen {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .gen-optionen label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .gen-neu {
+    color: #c9d3e1;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .gen-neu:hover {
+    color: #fff;
+  }
+  .gen-feld {
+    width: 100%;
+    margin-top: 0.4rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background-color: #0b0f1a;
+    border: 1px solid #243044;
+    border-radius: 0.5rem;
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+  }
+  .zwischen {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 2rem 0 0.5rem;
+  }
+  .qr-eingabe.verborgen {
+    -webkit-text-security: disc;
+  }
+  .qr-karte {
+    background: #141b2c;
+    border: 1px solid #243044;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .qr-bild {
+    margin: 0 auto;
+    max-width: 22rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-radius: 0.5rem;
+  }
+  .qr-bild :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .qr-leer {
+    color: #475569;
+    padding: 2rem;
+    margin: 0;
+  }
+</style>
+
+<script>
+  import qrcode from "qrcode-generator";
+
+  // Text als UTF-8 kodieren, damit Umlaute und Sonderzeichen ankommen.
+  qrcode.stringToBytes = (s: string) => Array.from(new TextEncoder().encode(s));
+
+  const feld = document.getElementById("qr-text") as HTMLTextAreaElement;
+  const bild = document.getElementById("qr-bild") as HTMLDivElement;
+  const hinweis = document.getElementById("qr-hinweis") as HTMLParagraphElement;
+  const laenge = document.getElementById("qr-laenge") as HTMLSpanElement;
+  const verbergen = document.getElementById("qr-verbergen") as HTMLInputElement;
+  const vorschau = document.getElementById("gen-vorschau") as HTMLElement;
+  const ampel = document.getElementById("ampel") as HTMLElement;
+  const ampelText = document.getElementById("ampel-text") as HTMLElement;
+  // Vom Generator erzeugt: Stärke ist genau bekannt. Sonst schätzen.
+  let erzeugt = { pw: "", bits: 0 };
+
+  // Grobe Schätzung für selbst eingegebene Passwörter: Zeichenvorrat hoch
+  // Länge, Wiederholungen und Folgen (aaa, 123, abc) zählen kaum, bekannte
+  // Allerweltswörter halbieren das Ergebnis. Bewusst eher streng.
+  function schaetze(t: string): number {
+    const z = [...t];
+    let vorrat = 0;
+    if (/[a-zäöüß]/.test(t)) vorrat += 26;
+    if (/[A-ZÄÖÜ]/.test(t)) vorrat += 26;
+    if (/[0-9]/.test(t)) vorrat += 10;
+    if (/[^a-zA-Z0-9äöüßÄÖÜ]/.test(t)) vorrat += 33;
+    let laenge = 0;
+    for (let i = 0; i < z.length; i++) {
+      const d = i > 0 ? (z[i].codePointAt(0)! - z[i - 1].codePointAt(0)!) : 99;
+      laenge += Math.abs(d) <= 1 ? 0.25 : 1;
+    }
+    let bits = laenge * Math.log2(Math.max(vorrat, 2));
+    if (/pass|wort|word|qwer|asdf|yxcv|hallo|admin|login|sommer|winter|fr[uü]h|herbst|schatz|liebe|sonne|mausi|test|1234|abcd|geheim|welcome|lauf/i.test(t)) {
+      bits /= 2;
+    }
+    return bits;
+  }
+
+  function ampelZeigen(text: string) {
+    // Mehrzeilige oder sehr lange Texte sind kein Passwort: keine Ampel.
+    if (!text || text.includes("\n") || text.length > 128) {
+      ampel.hidden = true;
+      return;
+    }
+    const bits = Math.round(text === erzeugt.pw ? erzeugt.bits : schaetze(text));
+    const art = text === erzeugt.pw ? "" : "geschätzt ";
+    let stufe: string, satz: string;
+    if (bits >= 75) {
+      stufe = "gruen";
+      satz = "<strong>Stark.</strong> Schwer zu knacken, gut für E-Mail, Online-Konten und WLAN.";
+    } else if (bits >= 50) {
+      stufe = "gelb";
+      satz = "<strong>Mittel.</strong> Für das Benutzerkonto am eigenen Rechner noch in Ordnung, für Online-Konten zu schwach.";
+    } else {
+      stufe = "rot";
+      satz = "<strong>Schwach.</strong> Schnell zu erraten. Bitte länger machen.";
+    }
+    ampel.dataset.stufe = stufe;
+    ampelText.innerHTML = `${satz} <span class="whitespace-nowrap">(${art}etwa ${bits} Bit)</span>`;
+    ampel.hidden = false;
+  }
+  const kopieren = document.getElementById("gen-kopieren") as HTMLButtonElement;
+  const leer = bild.innerHTML;
+
+  function zeichne() {
+    const text = feld.value;
+    const n = [...text].length;
+    laenge.textContent = n === 1 ? "1 Zeichen" : `${n} Zeichen`;
+    vorschau.textContent = text;
+    kopieren.disabled = !text;
+    ampelZeigen(text);
+    if (!text) {
+      bild.innerHTML = leer;
+      hinweis.textContent = "";
+      return;
+    }
+    // Hohe Fehlerkorrektur macht den Code robuster, aber dichter:
+    // bei kurzen Texten M, bei langen L.
+    const stufe = text.length > 300 ? "L" : "M";
+    try {
+      const qr = qrcode(0, stufe);
+      qr.addData(text);
+      qr.make();
+      bild.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
+      hinweis.textContent =
+        text.length > 300
+          ? "Langer Text: Handy ruhig halten und etwas näher herangehen."
+          : "";
+    } catch {
+      bild.innerHTML = leer;
+      hinweis.textContent = "Der Text ist zu lang für einen QR-Code. Bitte kürzen.";
+    }
+  }
+
+  feld.addEventListener("input", () => {
+    zeichne();
+  });
+  const verbergenAnwenden = () => {
+    feld.classList.toggle("verborgen", verbergen.checked);
+    vorschau.classList.toggle("verborgen", verbergen.checked);
+  };
+  verbergen.addEventListener("change", verbergenAnwenden);
+  verbergenAnwenden(); // der Browser stellt das Häkchen beim Neuladen wieder her
+  document.getElementById("qr-leeren")!.addEventListener("click", () => {
+    feld.value = "";
+    zeichne();
+    feld.focus();
+  });
+  // Beim Verlassen leeren, damit der Text nicht im Verlauf-Cache (bfcache)
+  // oder in der Formular-Wiederherstellung des Browsers bleibt.
+  window.addEventListener("pagehide", () => {
+    feld.value = "";
+    zeichne();
+  });
+  zeichne();
+
+  // Passwortgenerator: crypto.getRandomValues mit Verwerfen, damit jedes
+  // Zeichen gleich wahrscheinlich ist (kein Modulo-Übergewicht).
+  const g = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const laengeRegler = g("gen-laenge");
+  const laengeWert = document.getElementById("gen-laenge-wert") as HTMLOutputElement;
+
+  function zufall(n: number): number {
+    const grenze = Math.floor(0x100000000 / n) * n;
+    const puffer = new Uint32Array(1);
+    do crypto.getRandomValues(puffer);
+    while (puffer[0] >= grenze);
+    return puffer[0] % n;
+  }
+
+  // Zeichen weglassen, die der Nutzer ausgeschlossen hat.
+  function filter(z: string, ohneYZ = g("gen-tastatur").checked): string {
+    let r = z;
+    if (g("gen-aehnlich").checked) r = r.replace(/[0Oo1lI|]/g, "");
+    if (ohneYZ) r = r.replace(/[yzYZ]/g, "");
+    return r;
+  }
+  const eigeneSonder = () =>
+    [...new Set(g("gen-zeichen").value.replace(/\s/g, ""))].join("");
+
+  // Freie Mischung: jede gewählte Zeichenart mindestens einmal, dann mischen.
+  function gemischt(n: number): { pw: string; bits: number } | string {
+    const liste: string[] = [];
+    if (g("gen-gross").checked) liste.push(filter("ABCDEFGHIJKLMNOPQRSTUVWXYZ"));
+    if (g("gen-klein").checked) liste.push(filter("abcdefghijklmnopqrstuvwxyz"));
+    if (g("gen-ziffern").checked) liste.push(filter("0123456789"));
+    if (g("gen-sonder").checked) liste.push(filter(eigeneSonder()));
+    const gruppen = liste.filter((x) => x.length > 0);
+    if (gruppen.length === 0) return "Bitte mindestens eine Zeichenart wählen.";
+    const alle = [...new Set(gruppen.join(""))];
+    const zeichen = gruppen.map((grp) => grp[zufall(grp.length)]);
+    while (zeichen.length < n) zeichen.push(alle[zufall(alle.length)]);
+    for (let i = zeichen.length - 1; i > 0; i--) {
+      const j = zufall(i + 1);
+      [zeichen[i], zeichen[j]] = [zeichen[j], zeichen[i]];
+    }
+    return { pw: zeichen.join(""), bits: n * Math.log2(alle.length) };
+  }
+
+  // Aussprechbar und/oder leicht tippbar: Buchstaben vorn, Zahlen hinten.
+  // Aussprechbar: Silben aus Mitlaut + Selbstlaut, Wörter zu je sechs
+  // Buchstaben, getrennt durch ein Sonderzeichen.
+  // Leicht tippbar: Buchstaben am Stück, höchstens ein Großbuchstabe (vorn),
+  // nur Sonderzeichen ohne Umschalttaste, kein y/z. Am Handy muss man so
+  // nur einmal auf die Zahlentastatur wechseln.
+  function strukturiert(n: number, aussprechbar: boolean, tippbar: boolean) {
+    const gross = g("gen-gross").checked;
+    const klein = g("gen-klein").checked;
+    if (!gross && !klein) return "Für diese Art bitte Groß- oder Kleinbuchstaben wählen.";
+    let bits = 0;
+    const nimm = (z: string) => {
+      bits += Math.log2(z.length);
+      return z[zufall(z.length)];
+    };
+    const ohneYZ = tippbar || g("gen-tastatur").checked;
+    const buchst = filter("abcdefghijklmnopqrstuvwxyz", ohneYZ);
+    const mitlaute = filter("bdfghjklmnprstvwz", ohneYZ);
+    const selbstlaute = filter("aeiou", ohneYZ);
+    let sonder = g("gen-sonder").checked ? filter(eigeneSonder(), ohneYZ) : "";
+    if (tippbar && g("gen-sonder").checked) {
+      sonder = [...sonder].filter((c) => "-.,#+".includes(c)).join("") || "-";
+    }
+    const ziffern = g("gen-ziffern").checked ? filter("0123456789") : "";
+    const zAnzahl = ziffern ? (n >= 14 ? 3 : 2) : 0;
+    const trenner = tippbar && sonder ? nimm(sonder) : "";
+    const neuerTrenner = () => (sonder ? trenner || nimm(sonder) : "");
+
+    // Ende: Trenner + Zahlenblock (oder nur ein Sonderzeichen, wenn keine Zahlen)
+    let ende = "";
+    if (zAnzahl) {
+      ende = neuerTrenner();
+      for (let i = 0; i < zAnzahl; i++) ende += nimm(ziffern);
+    } else if (sonder && !aussprechbar) {
+      ende = neuerTrenner();
+    }
+    const budget = Math.max(4, n - ende.length);
+
+    let text = "";
+    let imWort = 0;
+    while (text.length < budget) {
+      if (aussprechbar && imWort === 6 && budget - text.length > 1 && sonder) {
+        text += neuerTrenner();
+        imWort = 0;
+        continue;
+      }
+      if (aussprechbar && imWort === 6 && budget - text.length === 1) {
+        // Ein einzelner Platz bleibt: Wort mit einem Mitlaut abschließen.
+        text += nimm(mitlaute);
+        continue;
+      }
+      // Ohne Sonderzeichen beginnt das nächste Wort direkt (Großbuchstabe markiert es).
+      if (imWort === 6) imWort = 0;
+      let z = aussprechbar ? nimm(imWort % 2 === 0 ? mitlaute : selbstlaute) : nimm(buchst);
+      const wortAnfang = imWort === 0;
+      if (!klein || (gross && (tippbar ? text.length === 0 : wortAnfang))) z = z.toUpperCase();
+      text += z;
+      imWort++;
+    }
+    return { pw: text + ende, bits };
+  }
+
+  // Verrückter Satz nach dem Muster
+  // mein + Eigenschaft + Wer + tut + Zahl + Maß + Was + Wann + Wo + Satzzeichen.
+  // Kleine Listen, keine Umlaute (Tastaturen im Ausland, manche Systeme).
+  // Stärke = Summe der log2(Listenlänge), also ehrlich gerechnet unter der
+  // Annahme, dass ein Angreifer Muster und Listen kennt.
+  const W = (s: string) => s.trim().split(/\s+/);
+  const SATZ = {
+    mein: W("mein dein unser euer sein ihr"),
+    wie: W(`Dicker Kleiner Frecher Wilder Lustiger Schlauer Alter Junger Gruener Blauer
+      Roter Gelber Verrueckter Fauler Fleissiger Mutiger Schneller Langsamer Lauter Leiser
+      Hungriger Durstiger Grimmiger Eitler Neugieriger Singender Tanzender Schlafender
+      Kichernder Brummiger Flauschiger Gestreifter Gepunkteter Beruehmter Geheimer
+      Sportlicher Schicker Nasser Zerstreuter Verliebter Beleidigter Gemuetlicher Kluger
+      Starker Zotteliger Quirliger Verschlafener Eleganter Reicher Sparsamer Heimlicher
+      Karierter Winziger Riesiger Frischer Wackerer Edler Moderner Wuetender Stolzer
+      Netter Braver Kesser Feiner`),
+    wer: W(`Hamster Opa Nachbar Igel Pinguin Dackel Papagei Elefant Kater Hausmeister
+      Kapitaen Zauberer Pirat Ritter Roboter Dinosaurier Biber Fuchs Wal Frosch Gorilla
+      Koala Esel Hahn Storch Specht Maulwurf Tiger Affe Hase Drache Postbote Schneemann
+      Gartenzwerg Onkel Chef Nachtwaechter Astronaut Cowboy Kobold Wikinger Clown Koch
+      Friseur Zahnarzt Lehrer Schornsteinfeger Kanarienvogel Goldfisch Wellensittich Mops
+      Pudel Lama Yeti Vampir Elch Uhu Otter Kakadu Hummer Sheriff Butler Bademeister Jongleur`),
+    tut: W(`frisst isst sammelt kauft verkauft versteckt bestellt schmuggelt zaehlt buegelt
+      waescht malt stapelt sortiert verschenkt klaut tauscht verputzt futtert knabbert
+      schleppt traegt wirft jongliert vergraebt verpackt versteigert bewacht poliert kocht
+      backt braucht liebt erntet pflueckt spendet bunkert lagert rollt schiebt verliert
+      findet mischt schuettelt faltet testet probiert bemalt verteilt versenkt rettet
+      zaehmt bestaunt`),
+    mass: W("kg Liter Kisten Eimer Tonnen Saecke Dosen Glaeser Kartons Tueten Schubkarren Paletten Koerbe Pakete Gramm Badewannen"),
+    was: W(`Futter Nudeln Socken Senf Konfetti Kartoffeln Knoepfe Bananen Kekse Pudding Sand
+      Schrauben Murmeln Rosinen Spaghetti Kaffee Zwiebeln Popcorn Lakritz Brezeln Gurken
+      Ketchup Marmelade Schokolade Erbsen Linsen Sauerkraut Kaese Quark Honig Eiswuerfel
+      Luftballons Legosteine Tannenzapfen Kastanien Nuesse Muscheln Batterien Briefmarken
+      Radiergummis Bleistifte Pinsel Zahnstocher Teebeutel Haferflocken Rosenkohl Spinat
+      Mehl Zucker Salz Pfeffer Kakao Limonade Joghurt Fischstaebchen Pommes Radieschen
+      Paprika Nougat Oliven Datteln Tomaten Mandeln Kekskruemel`),
+    wann: W(`amTag proWoche imJahr jedenMontag jedenDienstag jedenMittwoch jedenDonnerstag
+      jedenFreitag jedenSamstag jedenSonntag nachts morgens abends mittags zuOstern
+      anWeihnachten imUrlaub imSommer imWinter imHerbst amWochenende jedeStunde proMinute
+      heimlich nachMitternacht beiVollmond imSchlaf zuSilvester amGeburtstag bisMontag
+      sofort taeglich`),
+    wo: W(`imKeller aufDemDach imGarten inDerGarage aufMallorca inParis imBuero imWald
+      amStrand imZug imAufzug unterDemBett imZoo imBadezimmer aufDemBalkon imBaumhaus
+      inDerBadewanne amBahnhof aufDerAlm imSupermarkt imKino imSchwimmbad aufDemSpielplatz
+      imStall amNordpol inRom inLauf aufDemMond imTreppenhaus imWohnwagen aufDerWiese
+      imIglu`),
+    ende: W("! ? . !!"),
+  };
+
+  // Kern ist immer „Wer tut Was“ + Satzzeichen. Je nach gewünschter Länge
+  // kommen dazu, in dieser Reihenfolge: Zahl + Maß, „mein“, Wann, Wo,
+  // Eigenschaft. Es wird mehrmals gewürfelt und der längste Satz genommen,
+  // der noch passt. Die Bits zählen nur die tatsächlich benutzten Teile.
+  function satzEinmal(n: number) {
+    const teile: Record<string, { text: string; bits: number }> = {};
+    const nimm = (liste: string[]) => ({
+      text: liste[zufall(liste.length)],
+      bits: Math.log2(liste.length),
+    });
+    for (const k of ["mein", "wie", "wer", "tut", "mass", "was", "wann", "wo", "ende"] as const) {
+      teile[k] = nimm(SATZ[k]);
+    }
+    teile.zahl = { text: String(2 + zufall(998)), bits: Math.log2(998) };
+    const zusatz = [["zahl", "mass"], ["mein"], ["wann"], ["wo"], ["wie"]];
+    const reihenfolge = ["mein", "wie", "wer", "tut", "zahl", "mass", "was", "wann", "wo", "ende"];
+    const bauen = (dabei: Set<string>) => {
+      const k = reihenfolge.filter((x) => dabei.has(x));
+      return {
+        pw: k.map((x) => teile[x].text).join(""),
+        bits: k.reduce((summe, x) => summe + teile[x].bits, 0),
+      };
+    };
+    const dabei = new Set(["wer", "tut", "was", "ende"]);
+    let erg = bauen(dabei);
+    for (const gruppe of zusatz) {
+      const probe = new Set([...dabei, ...gruppe]);
+      const p = bauen(probe);
+      if (p.pw.length > n) break;
+      gruppe.forEach((x) => dabei.add(x));
+      erg = p;
+    }
+    return erg;
+  }
+
+  function satz(n: number): { pw: string; bits: number } {
+    let bestes = satzEinmal(n);
+    for (let i = 0; i < 24; i++) {
+      const p = satzEinmal(n);
+      const gut = (x: { pw: string }) => (x.pw.length <= n ? x.pw.length : -x.pw.length);
+      if (gut(p) > gut(bestes)) bestes = p;
+    }
+    return bestes;
+  }
+
+  function erzeuge() {
+    const n = Number(laengeRegler.value);
+    const aussprechbar = g("gen-aussprechbar").checked;
+    const tippbar = g("gen-tippbar").checked;
+    const erg = g("gen-satz").checked
+      ? satz(n)
+      : aussprechbar || tippbar
+        ? strukturiert(n, aussprechbar, tippbar) : gemischt(n);
+    if (typeof erg === "string") {
+      sage(erg);
+      return;
+    }
+    erzeugt = erg;
+    feld.value = erg.pw;
+    zeichne();
+  }
+
+  const laengeAnzeigen = () => (laengeWert.textContent = laengeRegler.value);
+  laengeRegler.addEventListener("input", laengeAnzeigen);
+
+  // Was „leicht tippbar“ erzwingt, auch so anzeigen: y/z fest aus,
+  // Hinweis zu den Sonderzeichen. Ohne Sonderzeichen ist das Feld aus.
+  const tastatur = g("gen-tastatur");
+  let tastaturVorher = tastatur.checked;
+  function abhaengigkeiten() {
+    const tippbar = g("gen-tippbar").checked;
+    if (tippbar && !tastatur.disabled) {
+      tastaturVorher = tastatur.checked;
+      tastatur.checked = true;
+      tastatur.disabled = true;
+    } else if (!tippbar && tastatur.disabled) {
+      tastatur.disabled = false;
+      tastatur.checked = tastaturVorher;
+    }
+    const satzAn = g("gen-satz").checked;
+    (document.getElementById("gen-frei") as HTMLFieldSetElement).disabled = satzAn;
+    (document.getElementById("gen-satz-hinweis") as HTMLElement).hidden = !satzAn;
+    const sonderAn = g("gen-sonder").checked;
+    g("gen-zeichen").disabled = !sonderAn;
+    (document.getElementById("gen-zeichen-hinweis") as HTMLElement).hidden = !(tippbar && sonderAn);
+  }
+  laengeAnzeigen(); // auch der Regler wird beim Neuladen wiederhergestellt
+  abhaengigkeiten();
+  // Live: jede Änderung an den Einstellungen würfelt neu.
+  let zuletzt = "";
+  const merke = () => (zuletzt = feld.value);
+  const neu = () => {
+    abhaengigkeiten();
+    erzeuge();
+    merke();
+  };
+  // Nie in einen Zustand geraten, in dem nichts erzeugt werden kann:
+  // Aussprechbar/tippbar brauchen Buchstaben, die freie Mischung irgendeine
+  // Zeichenart. Das letzte nötige Häkchen bleibt stehen, beim Einschalten
+  // einer Art ohne Buchstaben kommen Kleinbuchstaben dazu.
+  const regel = document.getElementById("gen-regel") as HTMLElement;
+  let regelTimer: number | undefined;
+  function sage(text: string) {
+    regel.textContent = text;
+    clearTimeout(regelTimer);
+    regelTimer = window.setTimeout(() => (regel.textContent = ""), 4000);
+  }
+  function korrigiere(ziel: EventTarget | null) {
+    // Satz schließt die beiden anderen Arten aus und umgekehrt.
+    const satzBox = g("gen-satz");
+    if (ziel === satzBox && satzBox.checked) {
+      g("gen-aussprechbar").checked = false;
+      g("gen-tippbar").checked = false;
+    } else if ((ziel === g("gen-aussprechbar") || ziel === g("gen-tippbar")) && (ziel as HTMLInputElement).checked) {
+      satzBox.checked = false;
+    }
+    if (satzBox.checked) return;
+    const art = g("gen-aussprechbar").checked || g("gen-tippbar").checked;
+    const gross = g("gen-gross"), klein = g("gen-klein");
+    const zeichenarten = [gross, klein, g("gen-ziffern"), g("gen-sonder")];
+    const istZeichenart = zeichenarten.includes(ziel as HTMLInputElement);
+    if (art && !gross.checked && !klein.checked) {
+      if (ziel === gross || ziel === klein) {
+        (ziel as HTMLInputElement).checked = true;
+        sage("Aussprechbar und leicht tippbar brauchen Buchstaben, darum bleibt dieses Häkchen.");
+      } else {
+        klein.checked = true;
+        sage("Kleinbuchstaben wurden dazugenommen, ohne Buchstaben geht diese Art nicht.");
+      }
+    } else if (!art && zeichenarten.every((x) => !x.checked)) {
+      (istZeichenart ? (ziel as HTMLInputElement) : klein).checked = true;
+      sage("Mindestens eine Zeichenart muss gewählt bleiben.");
+    }
+  }
+  document.querySelectorAll(".gen-inhalt input").forEach((el) =>
+    el.addEventListener("input", (e) => {
+      korrigiere(e.target);
+      neu();
+    }),
+  );
+  document.getElementById("gen-neu")!.addEventListener("click", neu);
+  // Beim Aufklappen sofort eins zeigen, aber keinen eigenen Text überschreiben.
+  const box = document.querySelector("details.gen") as HTMLDetailsElement;
+  box.addEventListener("toggle", () => {
+    if (box.open && (feld.value === "" || feld.value === zuletzt)) neu();
+  });
+
+  let kopierTimer: number | undefined;
+  kopieren.addEventListener("click", async () => {
+    if (!feld.value) return;
+    try {
+      await navigator.clipboard.writeText(feld.value);
+      kopieren.textContent = "Kopiert ✓";
+    } catch {
+      feld.select();
+      kopieren.textContent = "Bitte Strg+C";
+    }
+    clearTimeout(kopierTimer);
+    kopierTimer = window.setTimeout(() => (kopieren.textContent = "Kopieren"), 2000);
+  });
+</script>
