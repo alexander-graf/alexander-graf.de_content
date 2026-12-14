@@ -249,11 +249,13 @@
   50% { --d3x: -35%; --d3y: 30%; }
   100% { --d3x: -15%; --d3y: 55%; }
 }
-/* Nebel: zwei Schwaden-Schichten aus Rauschen (breit gezogen), darunter warme Lichter.
-   Bewegt ziehen die Schichten gegenläufig, dadurch formen sich die Schwaden ständig um. */
+/* Nebel, Pilotensicht: links zieht der Nebel nach links weg, rechts nach rechts, die Mitte bleibt offener.
+   Eine langsam wandernde Wolkenmaske lässt einzelne Schwaden zufällig vergehen und neu entstehen.
+   Bewegung nur waagerecht (kein Eindruck von Steig- oder Sinkflug). */
 [data-muster="nebel"] {
-  --nebel-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.006' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.3 0 0 0 -0.135'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
-  --nebel-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0014 0.005' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.24 0 0 0 -0.105'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
+  --nebel-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.006' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.42 0 0 0 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
+  --nebel-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0014 0.005' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.34 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
+  --nebel-maske: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='600'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.0045' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 3.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
   --l1g: 45% 60%;
   --l1x: 10%;
   --l1y: 0%;
@@ -267,40 +269,93 @@
   --l3y: 20%;
   --l3c: rgba(255, 200, 120, 0.07);
 }
-:root[data-muster="nebel"] .hero::before,
-:root[data-muster="nebel"] .kopf::before {
+/* Grund: Körnung und warme Lichter liegen im Kopf selbst, der Nebel in ::before (links) und ::after (rechts) */
+:root[data-muster="nebel"] .hero,
+:root[data-muster="nebel"] .kopf {
   background:
-    var(--nebel-a) 0 0 / 1200px 500px,
-    var(--nebel-b) 0 0 / 1600px 700px,
-    radial-gradient(var(--l1g) at calc(var(--l1x) + var(--d1x)) calc(var(--l1y) + var(--d1y)), var(--l1c), transparent 70%),
-    radial-gradient(var(--l2g) at calc(var(--l2x) + var(--d2x)) calc(var(--l2y) + var(--d2y)), var(--l2c), transparent 70%),
-    radial-gradient(var(--l3g) at calc(var(--l3x) + var(--d3x)) calc(var(--l3y) + var(--d3y)), var(--l3c), transparent 70%);
-  -webkit-mask-image: none;
-  mask-image: none;
+    var(--korn),
+    radial-gradient(var(--l1g) at calc(var(--l1x) + var(--d1x)) var(--l1y), var(--l1c), transparent 70%),
+    radial-gradient(var(--l2g) at calc(var(--l2x) + var(--d2x)) var(--l2y), var(--l2c), transparent 70%),
+    radial-gradient(var(--l3g) at calc(var(--l3x) + var(--d3x)) var(--l3y), var(--l3c), transparent 70%),
+    var(--grund);
 }
+:root[data-muster="nebel"] .hero::before,
+:root[data-muster="nebel"] .kopf::before,
 :root[data-muster="nebel"] .hero::after,
 :root[data-muster="nebel"] .kopf::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--korn);
   pointer-events: none;
+  background:
+    var(--nebel-a) 0 0 / 1200px 500px,
+    var(--nebel-b) 300px 0 / 1600px 700px;
+  -webkit-mask-image: var(--seite), var(--nebel-maske);
+  mask-image: var(--seite), var(--nebel-maske);
+  -webkit-mask-size: 100% 100%, 1800px 600px;
+  mask-size: 100% 100%, 1800px 600px;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+:root[data-muster="nebel"] .hero::before,
+:root[data-muster="nebel"] .kopf::before {
+  --seite: linear-gradient(90deg, #000 0%, #000 30%, transparent 62%);
+  -webkit-mask-position: 0 0, 0 0;
+  mask-position: 0 0, 0 0;
+}
+:root[data-muster="nebel"] .hero::after,
+:root[data-muster="nebel"] .kopf::after {
+  --seite: linear-gradient(270deg, #000 0%, #000 30%, transparent 62%);
+  background-position: 600px 250px, 900px 350px;
+  -webkit-mask-position: 0 0, 900px 300px;
+  mask-position: 0 0, 900px 300px;
+}
+[data-bewegt="an"][data-muster="nebel"] .hero,
+[data-bewegt="an"][data-muster="nebel"] .kopf {
+  animation:
+    licht-x-1 23s ease-in-out infinite alternate,
+    licht-x-2 31s ease-in-out infinite alternate,
+    licht-x-3 37s ease-in-out infinite alternate;
 }
 [data-bewegt="an"][data-muster="nebel"] .hero::before,
 [data-bewegt="an"][data-muster="nebel"] .kopf::before {
   animation:
-    nebel-ziehen 60s linear infinite,
-    licht-1 19s ease-in-out infinite alternate,
-    licht-2 26s ease-in-out infinite alternate,
-    licht-3 33s ease-in-out infinite alternate;
+    nebel-links 80s linear infinite,
+    maske-links 210s linear infinite;
 }
-@keyframes nebel-ziehen {
-  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
-  to { background-position: 1200px 500px, -1600px 0, 0 0, 0 0, 0 0; }
+[data-bewegt="an"][data-muster="nebel"] .hero::after,
+[data-bewegt="an"][data-muster="nebel"] .kopf::after {
+  animation:
+    nebel-rechts 80s linear infinite,
+    maske-rechts 210s linear infinite;
 }
+@keyframes nebel-links {
+  from { background-position: 0 0, 300px 0; }
+  to { background-position: -1200px 0, -1300px 0; }
+}
+@keyframes nebel-rechts {
+  from { background-position: 600px 250px, 900px 350px; }
+  to { background-position: 1800px 250px, 2500px 350px; }
+}
+/* Maske zieht langsamer als der Nebel: was sie freigibt, wandert, deshalb lösen sich Stücke auf und entstehen neu */
+@keyframes maske-links {
+  from { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
+  to { -webkit-mask-position: 0 0, 1800px 0; mask-position: 0 0, 1800px 0; }
+}
+@keyframes maske-rechts {
+  from { -webkit-mask-position: 0 0, 900px 300px; mask-position: 0 0, 900px 300px; }
+  to { -webkit-mask-position: 0 0, -900px 300px; mask-position: 0 0, -900px 300px; }
+}
+@keyframes licht-x-1 { from { --d1x: -8%; } to { --d1x: 18%; } }
+@keyframes licht-x-2 { from { --d2x: 15%; } to { --d2x: -25%; } }
+@keyframes licht-x-3 { from { --d3x: 0%; } to { --d3x: -30%; } }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-bewegt="an"] .hero,
+  [data-bewegt="an"] .kopf,
+  [data-bewegt="an"] .hero::after,
+  [data-bewegt="an"] .kopf::after,
   [data-bewegt="an"] .hero::before,
   [data-bewegt="an"] .kopf::before {
     animation: none;
