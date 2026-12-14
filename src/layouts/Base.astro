@@ -206,10 +206,10 @@ const canonical =
         (function () {
           function anwenden() {
             var h = document.documentElement, q = new URLSearchParams(location.search);
-            ["farbe", "muster"].forEach(function (a) {
+            ["farbe", "muster", "bewegt"].forEach(function (a) {
               if (q.get(a)) localStorage.setItem("entwurf-" + a, q.get(a));
               var w = localStorage.getItem("entwurf-" + a);
-              if (w && w !== "nacht" && w !== "punkte") h.dataset[a] = w; else delete h.dataset[a];
+              if (w && w !== "nacht" && w !== "punkte" && w !== "aus") h.dataset[a] = w; else delete h.dataset[a];
             });
           }
           anwenden();

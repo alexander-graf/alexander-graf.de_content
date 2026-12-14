@@ -99,7 +99,6 @@
 
 [data-muster="lichter"] {
   --muster:
-    var(--korn),
     radial-gradient(40% 55% at 8% 0%, rgba(74, 222, 128, 0.12), transparent 70%),
     radial-gradient(45% 60% at 55% 110%, rgba(245, 165, 36, 0.12), transparent 70%),
     radial-gradient(30% 45% at 100% 10%, rgba(120, 140, 255, 0.08), transparent 70%);
@@ -111,7 +110,6 @@
 /* warm: nur Orange und Glut, kein Blau */
 [data-muster="lichter-warm"] {
   --muster:
-    var(--korn),
     radial-gradient(45% 60% at 10% 0%, rgba(245, 165, 36, 0.14), transparent 70%),
     radial-gradient(40% 55% at 70% 105%, rgba(239, 98, 52, 0.12), transparent 70%),
     radial-gradient(30% 40% at 100% 20%, rgba(255, 200, 120, 0.07), transparent 70%);
@@ -120,7 +118,6 @@
 /* kühl: Grün und Türkis, Orange bleibt den Knöpfen vorbehalten */
 [data-muster="lichter-kuehl"] {
   --muster:
-    var(--korn),
     radial-gradient(45% 60% at 5% 0%, rgba(74, 222, 128, 0.13), transparent 70%),
     radial-gradient(40% 55% at 60% 110%, rgba(45, 212, 191, 0.10), transparent 70%),
     radial-gradient(35% 50% at 100% 0%, rgba(96, 165, 250, 0.10), transparent 70%);
@@ -130,7 +127,6 @@
 /* Spot: ein großer Lichtkegel von oben rechts, wie Bühnenlicht */
 [data-muster="lichter-spot"] {
   --muster:
-    var(--korn),
     radial-gradient(60% 90% at 80% -20%, rgba(255, 220, 160, 0.14), transparent 65%),
     radial-gradient(30% 40% at 0% 100%, rgba(74, 222, 128, 0.07), transparent 70%);
   --schein: radial-gradient(transparent, transparent);
@@ -139,7 +135,6 @@
 /* Horizont: Licht steigt vom unteren Rand auf */
 [data-muster="lichter-horizont"] {
   --muster:
-    var(--korn),
     radial-gradient(80% 45% at 50% 115%, rgba(245, 165, 36, 0.16), transparent 70%),
     radial-gradient(40% 35% at 15% 110%, rgba(74, 222, 128, 0.10), transparent 70%),
     radial-gradient(35% 30% at 90% 105%, rgba(120, 140, 255, 0.09), transparent 70%);
@@ -149,26 +144,14 @@
 /* kräftig: dieselben Lichter, größer und satter */
 [data-muster="lichter-stark"] {
   --muster:
-    var(--korn),
     radial-gradient(55% 70% at 8% 0%, rgba(74, 222, 128, 0.20), transparent 70%),
     radial-gradient(60% 70% at 55% 115%, rgba(245, 165, 36, 0.20), transparent 70%),
     radial-gradient(40% 55% at 100% 10%, rgba(120, 140, 255, 0.14), transparent 70%);
 }
 
-/* bewegt: wie „Lichter“, die Flecken treiben langsam (aus bei reduzierter Bewegung) */
-[data-muster="lichter-bewegt"] {
-  --muster:
-    radial-gradient(40% 55% at 8% 0%, rgba(74, 222, 128, 0.13), transparent 70%),
-    radial-gradient(45% 60% at 55% 110%, rgba(245, 165, 36, 0.13), transparent 70%),
-    radial-gradient(30% 45% at 100% 10%, rgba(120, 140, 255, 0.09), transparent 70%);
-}
-[data-muster="lichter-bewegt"] .hero::before,
-[data-muster="lichter-bewegt"] .kopf::before {
-  inset: -15%;
-  animation: lichter-treiben 24s ease-in-out infinite alternate;
-}
-[data-muster="lichter-bewegt"] .hero::after,
-[data-muster="lichter-bewegt"] .kopf::after {
+/* Körnung bei allen Lichtern als eigene Ebene darüber, damit sie stillsteht, wenn die Lichter treiben */
+[data-muster^="lichter"] .hero::after,
+[data-muster^="lichter"] .kopf::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -176,14 +159,21 @@
   background: var(--korn);
   pointer-events: none;
 }
+
+/* Bewegung: Lichter treiben langsam (Schalter, gilt für jede Lichter-Variante) */
+[data-bewegt="an"][data-muster^="lichter"] .hero::before,
+[data-bewegt="an"][data-muster^="lichter"] .kopf::before {
+  inset: -15%;
+  animation: lichter-treiben 24s ease-in-out infinite alternate;
+}
 @keyframes lichter-treiben {
   0% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(6%, 4%) scale(1.08); }
   100% { transform: translate(-5%, -3%) scale(1.02); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-muster="lichter-bewegt"] .hero::before,
-  [data-muster="lichter-bewegt"] .kopf::before {
+  [data-bewegt="an"] .hero::before,
+  [data-bewegt="an"] .kopf::before {
     animation: none;
   }
 }

@@ -20,7 +20,6 @@ const muster = [
   ["lichter-spot", "Lichtkegel"],
   ["lichter-horizont", "Horizont"],
   ["lichter-stark", "Lichter kräftig"],
-  ["lichter-bewegt", "Lichter bewegt"],
   ["ohne", "ohne"],
 ];
 ---
@@ -43,6 +42,11 @@ const muster = [
         <button type="button" data-muster-wahl={id}>{name}</button>
       ))}
     </div>
+    <p>Lichter</p>
+    <div class="fu-muster">
+      <button type="button" data-bewegt-wahl="aus">stehen</button>
+      <button type="button" data-bewegt-wahl="an">treiben langsam</button>
+    </div>
   </div>
 </aside>
 
@@ -50,7 +54,7 @@ const muster = [
   (function () {
     function setze(art, wert) {
       var h = document.documentElement;
-      if (wert && !(art === "farbe" && wert === "nacht") && !(art === "muster" && wert === "punkte")) h.dataset[art] = wert;
+      if (wert && !(art === "farbe" && wert === "nacht") && !(art === "muster" && wert === "punkte") && !(art === "bewegt" && wert === "aus")) h.dataset[art] = wert;
       else delete h.dataset[art];
       localStorage.setItem("entwurf-" + art, wert);
       markiere();
@@ -58,6 +62,8 @@ const muster = [
     function markiere() {
       var f = localStorage.getItem("entwurf-farbe") || "nacht";
       var m = localStorage.getItem("entwurf-muster") || "punkte";
+      var bw = localStorage.getItem("entwurf-bewegt") || "aus";
+      document.querySelectorAll("[data-bewegt-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.bewegtWahl === bw); });
       document.querySelectorAll("[data-farbe-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.farbeWahl === f); });
       document.querySelectorAll("[data-muster-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.musterWahl === m); });
     }
@@ -68,6 +74,7 @@ const muster = [
       fu.querySelector("[data-fu-griff]").addEventListener("click", function () { fu.classList.toggle("offen"); });
       fu.querySelectorAll("[data-farbe-wahl]").forEach(function (b) { b.addEventListener("click", function () { setze("farbe", b.dataset.farbeWahl); }); });
       fu.querySelectorAll("[data-muster-wahl]").forEach(function (b) { b.addEventListener("click", function () { setze("muster", b.dataset.musterWahl); }); });
+      fu.querySelectorAll("[data-bewegt-wahl]").forEach(function (b) { b.addEventListener("click", function () { setze("bewegt", b.dataset.bewegtWahl); }); });
       markiere();
     }
     document.addEventListener("astro:page-load", verdrahten);
@@ -130,7 +137,8 @@ const muster = [
     gap: 0.35rem;
   }
   .fu button[data-farbe-wahl],
-  .fu button[data-muster-wahl] {
+  .fu button[data-muster-wahl],
+  .fu button[data-bewegt-wahl] {
     display: flex;
     align-items: center;
     gap: 0.45rem;
