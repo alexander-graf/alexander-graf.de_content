@@ -53,7 +53,7 @@ const canonical =
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang="de" data-muster="nebel" data-bewegt="an">
   <head>
     <!-- google tag manager -->
     {
@@ -203,17 +203,27 @@ const canonical =
         });
       }
     </script>
+    <!-- Nebel im Kopf: jede Schicht startet an einem zufälligen Punkt, auch nach Seitenwechsel per ClientRouter -->
+    <script is:inline>
+      (function () {
+        function zufall() {
+          for (var i = 1; i <= 4; i++) document.documentElement.style.setProperty("--zufall-" + i, -(Math.random() * 150).toFixed(1) + "s");
+        }
+        zufall();
+        document.addEventListener("astro:after-swap", zufall);
+      })();
+    </script>
     {import.meta.env.DEV && (
       <script is:inline>
         (function () {
+          // Farbumschalter (nur Dev): gespeicherte Wahl überstimmt den Standard aus dem <html>-Tag
           function anwenden() {
             var h = document.documentElement, q = new URLSearchParams(location.search);
-            // Nebel: zufälliger Startpunkt je Seitenaufruf (auch nach ClientRouter-Wechsel), damit er nie gleich beginnt
-            for (var i = 1; i <= 4; i++) h.style.setProperty("--zufall-" + i, -(Math.random() * 150).toFixed(1) + "s");
             ["farbe", "muster", "bewegt"].forEach(function (a) {
               if (q.get(a)) localStorage.setItem("entwurf-" + a, q.get(a));
               var w = localStorage.getItem("entwurf-" + a);
-              if (w && w !== "nacht" && w !== "punkte" && w !== "aus") h.dataset[a] = w; else delete h.dataset[a];
+              if (!w) return;
+              if (a === "farbe" && w === "nacht") delete h.dataset[a]; else h.dataset[a] = w;
             });
           }
           anwenden();

@@ -1,7 +1,7 @@
 ---
 // ENTWURF: Umschalter für Grundfarbe und Hintergrundmuster. Nur im Dev-Server eingebunden.
 const farben = [
-  ["nacht", "Nacht (jetzt)", "#0b0f1a"],
+  ["nacht", "Nacht (Standard)", "#0b0f1a"],
   ["schiefer", "Schiefer", "#171d2a"],
   ["daemmerung", "Dämmerung", "#262c38"],
   ["graphit", "Graphit", "#19191c"],
@@ -10,11 +10,11 @@ const farben = [
   ["wald", "Wald", "#111b16"],
 ];
 const muster = [
-  ["punkte", "Punkte (jetzt)"],
+  ["punkte", "Punkte (alt)"],
   ["raster", "Raster, ausgeblendet"],
   ["linien", "Wellenlinien"],
   ["koernung", "Körnung"],
-  ["nebel", "Nebel"],
+  ["nebel", "Nebel (Standard)"],
   ["lichter", "Lichter + Körnung"],
   ["lichter-warm", "Lichter warm"],
   ["lichter-kuehl", "Lichter kühl"],
@@ -55,15 +55,14 @@ const muster = [
   (function () {
     function setze(art, wert) {
       var h = document.documentElement;
-      if (wert && !(art === "farbe" && wert === "nacht") && !(art === "muster" && wert === "punkte") && !(art === "bewegt" && wert === "aus")) h.dataset[art] = wert;
-      else delete h.dataset[art];
+      if (art === "farbe" && wert === "nacht") delete h.dataset[art]; else h.dataset[art] = wert;
       localStorage.setItem("entwurf-" + art, wert);
       markiere();
     }
     function markiere() {
       var f = localStorage.getItem("entwurf-farbe") || "nacht";
-      var m = localStorage.getItem("entwurf-muster") || "punkte";
-      var bw = localStorage.getItem("entwurf-bewegt") || "aus";
+      var m = localStorage.getItem("entwurf-muster") || "nebel";
+      var bw = localStorage.getItem("entwurf-bewegt") || "an";
       document.querySelectorAll("[data-bewegt-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.bewegtWahl === bw); });
       document.querySelectorAll("[data-farbe-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.farbeWahl === f); });
       document.querySelectorAll("[data-muster-wahl]").forEach(function (b) { b.classList.toggle("an", b.dataset.musterWahl === m); });
