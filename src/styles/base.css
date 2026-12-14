@@ -62,7 +62,8 @@ code {
   initial-value: #a8752a;
 }
 /* :root davor, sonst gewinnt @tailwindcss/forms ([type='text'] { background: #fff }) */
-:root input:where(:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])),
+/* Suchfelder (.suchfeld) ohne Kante: leer ist dort der Normalfall, kein Hinweis zum Ausfüllen */
+:root input:where(:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not(.suchfeld)),
 :root select,
 :root textarea {
   background-color: #16202f;
@@ -147,7 +148,7 @@ code {
   inherits: false;
   initial-value: 5px;
 }
-:root input:where(:not([type="checkbox"]):not([type="radio"])):is(:placeholder-shown, :required:invalid):not(:focus),
+:root input:where(:not([type="checkbox"]):not([type="radio"]):not(.suchfeld)):is(:placeholder-shown, :required:invalid):not(:focus),
 :root textarea:is(:placeholder-shown, :required:invalid):not(:focus) {
   --grau: #2e3b52;
   border-top-color: transparent;

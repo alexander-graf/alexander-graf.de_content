@@ -204,7 +204,7 @@ export default function GlobalSearch({ posts: postsProp, pages: pagesProp }: Pro
               <input
                 type="text"
                 ref={inputRef}
-                className="w-full bg-transparent border-0 outline-none text-text-dark placeholder-text/40 text-lg focus:ring-0 focus:outline-none"
+                className="suchfeld w-full bg-transparent border-0 outline-none text-text-dark placeholder-text/40 text-lg focus:ring-0 focus:outline-none"
                 placeholder="Beiträge und Seiten durchsuchen..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
