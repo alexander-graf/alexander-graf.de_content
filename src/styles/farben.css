@@ -356,13 +356,14 @@
 @keyframes licht-x-2 { from { --d2x: 15%; } to { --d2x: -25%; } }
 @keyframes licht-x-3 { from { --d3x: 0%; } to { --d3x: -30%; } }
 
+/* Spezifität höher als die Bewegungsregeln ([data-bewegt][data-muster] .hero::before), sonst läuft es trotzdem */
 @media (prefers-reduced-motion: reduce) {
-  [data-bewegt="an"] .hero,
-  [data-bewegt="an"] .kopf,
-  [data-bewegt="an"] .hero::after,
-  [data-bewegt="an"] .kopf::after,
-  [data-bewegt="an"] .hero::before,
-  [data-bewegt="an"] .kopf::before {
+  :root[data-bewegt][data-muster] .hero,
+  :root[data-bewegt][data-muster] .kopf,
+  :root[data-bewegt][data-muster] .hero::after,
+  :root[data-bewegt][data-muster] .kopf::after,
+  :root[data-bewegt][data-muster] .hero::before,
+  :root[data-bewegt][data-muster] .kopf::before {
     animation: none;
   }
 }
