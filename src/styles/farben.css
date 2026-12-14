@@ -249,6 +249,57 @@
   50% { --d3x: -35%; --d3y: 30%; }
   100% { --d3x: -15%; --d3y: 55%; }
 }
+/* Nebel: zwei Schwaden-Schichten aus Rauschen (breit gezogen), darunter warme Lichter.
+   Bewegt ziehen die Schichten gegenläufig, dadurch formen sich die Schwaden ständig um. */
+[data-muster="nebel"] {
+  --nebel-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.006' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.3 0 0 0 -0.135'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
+  --nebel-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0014 0.005' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.24 0 0 0 -0.105'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
+  --l1g: 45% 60%;
+  --l1x: 10%;
+  --l1y: 0%;
+  --l1c: rgba(245, 165, 36, 0.13);
+  --l2g: 40% 55%;
+  --l2x: 70%;
+  --l2y: 105%;
+  --l2c: rgba(239, 98, 52, 0.11);
+  --l3g: 30% 40%;
+  --l3x: 100%;
+  --l3y: 20%;
+  --l3c: rgba(255, 200, 120, 0.07);
+}
+:root[data-muster="nebel"] .hero::before,
+:root[data-muster="nebel"] .kopf::before {
+  background:
+    var(--nebel-a) 0 0 / 1200px 500px,
+    var(--nebel-b) 0 0 / 1600px 700px,
+    radial-gradient(var(--l1g) at calc(var(--l1x) + var(--d1x)) calc(var(--l1y) + var(--d1y)), var(--l1c), transparent 70%),
+    radial-gradient(var(--l2g) at calc(var(--l2x) + var(--d2x)) calc(var(--l2y) + var(--d2y)), var(--l2c), transparent 70%),
+    radial-gradient(var(--l3g) at calc(var(--l3x) + var(--d3x)) calc(var(--l3y) + var(--d3y)), var(--l3c), transparent 70%);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:root[data-muster="nebel"] .hero::after,
+:root[data-muster="nebel"] .kopf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--korn);
+  pointer-events: none;
+}
+[data-bewegt="an"][data-muster="nebel"] .hero::before,
+[data-bewegt="an"][data-muster="nebel"] .kopf::before {
+  animation:
+    nebel-ziehen 150s linear infinite,
+    licht-1 19s ease-in-out infinite alternate,
+    licht-2 26s ease-in-out infinite alternate,
+    licht-3 33s ease-in-out infinite alternate;
+}
+@keyframes nebel-ziehen {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 1200px 0, -1600px 0, 0 0, 0 0, 0 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-bewegt="an"] .hero::before,
   [data-bewegt="an"] .kopf::before {
