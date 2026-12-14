@@ -290,14 +290,14 @@
 [data-bewegt="an"][data-muster="nebel"] .hero::before,
 [data-bewegt="an"][data-muster="nebel"] .kopf::before {
   animation:
-    nebel-ziehen 150s linear infinite,
+    nebel-ziehen 60s linear infinite,
     licht-1 19s ease-in-out infinite alternate,
     licht-2 26s ease-in-out infinite alternate,
     licht-3 33s ease-in-out infinite alternate;
 }
 @keyframes nebel-ziehen {
   from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
-  to { background-position: 1200px 0, -1600px 0, 0 0, 0 0, 0 0; }
+  to { background-position: 1200px 500px, -1600px 0, 0 0, 0 0, 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
