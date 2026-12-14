@@ -112,7 +112,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
         <div className="relative flex-grow">
           <input
             type="text"
-            className="ohne-kante form-input w-full pl-10 pr-4 py-2.5 bg-[#141b2c] rounded-xl border border-border focus:outline-none focus:border-primary"
+            className="ohne-kante w-full pl-10 pr-4 py-3 bg-[#141b2c] rounded-xl border border-border border-l-2 border-l-[#f5a524] focus:outline-none focus:border-primary focus:ring-transparent"
             placeholder="Suche Beiträge..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
