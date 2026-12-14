@@ -17,5 +17,3 @@
   @import "./buttons.css";
 }
 
-/* ENTWURF: Farbvarianten, ohne Layer, damit sie die Theme-Variablen überstimmen */
-@import "./farben.css";

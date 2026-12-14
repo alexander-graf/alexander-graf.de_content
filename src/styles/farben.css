@@ -341,14 +341,16 @@
   to { background-position: 1800px 250px, 2500px 350px; }
 }
 /* Maske zieht in dieselbe Richtung, aber langsamer als der Nebel: die Schwaden ziehen sichtbar vorbei
-   und lösen sich dabei auf bzw. entstehen neu, wo die Maske auf- oder zugeht */
+   und lösen sich dabei auf bzw. entstehen neu, wo die Maske auf- oder zugeht. Die Maske wandert dabei
+   auch senkrecht (links ab-, rechts aufwärts), so wachsen und schwinden Schwaden auch nach oben und unten;
+   der Nebel selbst zieht weiter nur waagerecht. */
 @keyframes maske-links {
   from { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
-  to { -webkit-mask-position: 0 0, -1800px 0; mask-position: 0 0, -1800px 0; }
+  to { -webkit-mask-position: 0 0, -1800px 1200px; mask-position: 0 0, -1800px 1200px; }
 }
 @keyframes maske-rechts {
   from { -webkit-mask-position: 0 0, 900px 300px; mask-position: 0 0, 900px 300px; }
-  to { -webkit-mask-position: 0 0, 2700px 300px; mask-position: 0 0, 2700px 300px; }
+  to { -webkit-mask-position: 0 0, 2700px -900px; mask-position: 0 0, 2700px -900px; }
 }
 @keyframes licht-x-1 { from { --d1x: -8%; } to { --d1x: 18%; } }
 @keyframes licht-x-2 { from { --d2x: 15%; } to { --d2x: -25%; } }
