@@ -181,7 +181,7 @@ export default function GlobalSearch({ posts: postsProp, pages: pagesProp }: Pro
       {/* Search Toggle Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="nav-link flex items-center justify-center text-text/70 hover:text-primary transition-colors cursor-pointer bg-transparent border-0 p-2 lg:px-0"
+        className="nav-link flex items-center justify-center text-text/70 hover:text-[#f5a524] transition-colors cursor-pointer bg-transparent border-0 p-2 lg:px-0"
         aria-label="Suche öffnen"
       >
         <FaMagnifyingGlass className="size-5" />
