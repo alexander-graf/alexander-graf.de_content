@@ -12,6 +12,7 @@ const description =
     zeile="Vom PC aufs Handy, ohne Umweg"
     title="Text als QR-Code"
     text="Sie haben am Rechner ein langes Passwort erzeugt und brauchen es auf dem Handy? Hier eingeben, Code mit der Handykamera erfassen, fertig. Abtippen entfällt."
+    kompakt
   />
 
   <section class="section qr-abschnitt">
@@ -20,8 +21,8 @@ const description =
         <label for="qr-text" class="font-bold text-white">Passwort oder Text</label>
         <textarea
           id="qr-text"
-          class="qr-eingabe ohne-kante mt-3"
-          rows="4"
+          class="qr-eingabe ohne-kante mt-2"
+          rows="2"
           maxlength="1500"
           autocomplete="off"
           autocorrect="off"
@@ -31,7 +32,7 @@ const description =
           data-lpignore="true"
           placeholder="Hier einfügen oder tippen"></textarea>
 
-        <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+        <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <label class="flex cursor-pointer items-center gap-2">
             <input id="qr-verbergen" type="checkbox" />
             Eingabe verbergen
@@ -47,7 +48,18 @@ const description =
         <details class="gen">
           <summary>Noch kein Passwort? Hier eins erzeugen</summary>
           <div class="gen-inhalt">
-            <p class="gen-gruppe mt-0!">Art</p>
+            <div class="gen-laenge">
+              <label for="gen-laenge">Länge</label>
+              <input id="gen-laenge" type="range" min="8" max="64" value="20" />
+              <output id="gen-laenge-wert" for="gen-laenge">20</output>
+            </div>
+            <div class="gen-ergebnis">
+              <code id="gen-vorschau" class="gen-vorschau" aria-label="Ergebnis"></code>
+              <button id="gen-kopieren" type="button" class="btn btn-primary btn-sm">Kopieren</button>
+              <button id="gen-neu" type="button" class="gen-neu" title="Neues Passwort mit denselben Einstellungen" aria-label="Neues Passwort">↻</button>
+            </div>
+
+            <p class="gen-gruppe">Art</p>
             <div class="gen-optionen">
               <label><input type="checkbox" id="gen-aussprechbar" /> Aussprechbar (Silben wie „Bakofu-Ritema-482“)</label>
               <label><input type="checkbox" id="gen-tippbar" /> Leicht tippbar (erst Buchstaben, dann Zahlen; am Handy kaum umschalten)</label>
@@ -57,15 +69,9 @@ const description =
               Beim Satz gilt die Länge ungefähr, die Zeichenauswahl gar nicht. Tauschen Sie gern ein Wort gegen ein eigenes aus: Das macht ihn noch schwerer zu erraten und leichter zu merken.
             </p>
 
-            <div class="gen-gruppe flex items-baseline justify-between">
-              <label for="gen-laenge">Länge</label>
-              <output id="gen-laenge-wert" for="gen-laenge">20</output>
-            </div>
-            <input id="gen-laenge" type="range" min="8" max="64" value="20" class="w-full" />
-
             <fieldset id="gen-frei" class="gen-frei">
             <p class="gen-gruppe">Zeichen</p>
-            <div class="gen-optionen">
+            <div class="gen-optionen gen-zwei">
               <label><input type="checkbox" id="gen-gross" checked /> Großbuchstaben A–Z</label>
               <label><input type="checkbox" id="gen-klein" checked /> Kleinbuchstaben a–z</label>
               <label><input type="checkbox" id="gen-ziffern" checked /> Ziffern 0–9</label>
@@ -75,19 +81,12 @@ const description =
             </div>
             <p id="gen-regel" class="gen-regel mt-2 text-sm" aria-live="polite"></p>
 
-            <label for="gen-zeichen" class="mt-4 block">Erlaubte Sonderzeichen</label>
+            <label for="gen-zeichen" class="mt-3 block">Erlaubte Sonderzeichen</label>
             <input id="gen-zeichen" type="text" class="gen-feld ohne-kante" value="!#$%&*+-=?@_" autocomplete="off" spellcheck="false" />
             <p id="gen-zeichen-hinweis" class="mt-1 text-sm" hidden>Leicht tippbar nimmt davon nur - . , # + (ohne Umschalttaste).</p>
             </fieldset>
 
-            <p class="gen-gruppe">Ergebnis</p>
-            <code id="gen-vorschau" class="gen-vorschau"></code>
-
-            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <button id="gen-kopieren" type="button" class="btn btn-primary btn-sm">Kopieren</button>
-              <button id="gen-neu" type="button" class="gen-neu" title="Neues Passwort mit denselben Einstellungen">↻ neu</button>
-            </div>
-            <p class="mt-3 text-sm">
+            <p class="mt-4 text-sm">
               Jede Änderung an den Einstellungen erzeugt sofort ein neues
               Passwort mit dem Zufallsgenerator Ihres Browsers und setzt es oben
               ins Feld, der QR-Code folgt sofort. Auch hier wird nichts gesendet. „Kopieren“ legt es in die
@@ -150,11 +149,11 @@ const description =
 <style>
   /* Werkzeug näher an den Kopf: auf 1080p sonst erst nach Scrollen sichtbar */
   .qr-abschnitt {
-    padding-top: 2.5rem;
+    padding-top: 1.5rem;
   }
   .qr-raster {
     display: grid;
-    gap: 2rem;
+    gap: 1.5rem;
     grid-template-areas: "eingabe" "qr" "gen" "text";
   }
   .b-eingabe { grid-area: eingabe; }
@@ -164,7 +163,7 @@ const description =
   @media (min-width: 1024px) {
     .qr-raster {
       column-gap: 2.5rem;
-      row-gap: 1.5rem;
+      row-gap: 1rem;
       grid-template-columns: 1fr 1fr;
       grid-template-areas: "eingabe qr" "gen qr" "text qr";
       grid-template-rows: auto auto 1fr;
@@ -173,7 +172,7 @@ const description =
     .b-qr {
       align-self: start;
       position: sticky;
-      top: 6.5rem;
+      top: 5.5rem;
     }
   }
   .qr-zaehler {
@@ -181,7 +180,7 @@ const description =
     font-variant-numeric: tabular-nums;
   }
   .gen-gruppe {
-    margin: 1.25rem 0 0.4rem;
+    margin: 1rem 0 0.35rem;
     font-size: 0.8rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -237,10 +236,36 @@ const description =
     color: #f5a524;
     min-height: 1.25rem;
   }
+  .gen-laenge {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .gen-laenge input {
+    flex: 1;
+    min-width: 0;
+  }
+  .gen-laenge output {
+    min-width: 2ch;
+    text-align: right;
+  }
+  .gen-ergebnis {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .gen-ergebnis .btn {
+    flex-shrink: 0;
+    align-self: center;
+  }
   .gen-vorschau {
-    display: block;
-    min-height: 2.75rem;
-    padding: 0.6rem 0.75rem;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.75rem;
     background: #0b0f1a;
     border: 1px solid #243044;
     border-radius: 0.5rem;
@@ -311,6 +336,12 @@ const description =
     display: grid;
     gap: 0.4rem;
   }
+  @media (min-width: 1280px) {
+    .gen-zwei {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1rem;
+    }
+  }
   .gen-optionen label {
     display: flex;
     align-items: center;
@@ -318,13 +349,19 @@ const description =
     cursor: pointer;
   }
   .gen-neu {
+    flex-shrink: 0;
+    align-self: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid #243044;
+    border-radius: 0.5rem;
     color: #c9d3e1;
-    font-size: 0.9rem;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    font-size: 1.25rem;
+    line-height: 1;
   }
   .gen-neu:hover {
     color: #fff;
+    border-color: #4ade80;
   }
   .gen-feld {
     width: 100%;
@@ -350,12 +387,13 @@ const description =
     background: #141b2c;
     border: 1px solid #243044;
     border-radius: 0.75rem;
-    padding: 1.5rem;
+    padding: 1.25rem;
     text-align: center;
   }
   .qr-bild {
     margin: 0 auto;
-    max-width: 22rem;
+    /* auf niedrigen Laptop-Schirmen kleiner, damit die Ampel mit drauf passt */
+    max-width: min(22rem, calc(100vh - 16rem));
     aspect-ratio: 1;
     display: grid;
     place-items: center;

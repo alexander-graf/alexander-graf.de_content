@@ -4,11 +4,13 @@ interface Props {
   title: string;
   zeile?: string;
   text?: string;
+  /** Flacher Kopf für Werkzeugseiten: das Werkzeug soll auf Laptops ohne Scrollen sichtbar sein. */
+  kompakt?: boolean;
 }
-const { title, zeile, text } = Astro.props;
+const { title, zeile, text, kompakt = false } = Astro.props;
 ---
 
-<section class="kopf">
+<section class:list={["kopf", { kompakt }]}>
   <div class="container relative">
     <h1 class="font-bold">
       {zeile && <span>{zeile}</span>}
@@ -54,6 +56,20 @@ const { title, zeile, text } = Astro.props;
     font-size: 0.85rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+  }
+  .kompakt {
+    padding: clamp(1.5rem, 2.5vw, 2.25rem) 0;
+  }
+  .kompakt h1 {
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  }
+  .kompakt h1 span {
+    margin-bottom: 0.5rem;
+  }
+  .kompakt p {
+    margin-top: 0.6rem;
+    max-width: 70ch;
+    font-size: 1.05rem;
   }
   p {
     margin-top: 1rem;
