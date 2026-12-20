@@ -1,0 +1,186 @@
+---
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/layouts/components/SeitenKopf.astro";
+
+const title = "Passwort-App für Android: neues Passwort mit einem Tipp";
+const description =
+  "Kleine Android-App: ein Tipp aufs Symbol, und ein neues Passwort liegt in der Zwischenablage, mit QR-Code dazu. Ohne Internet-Berechtigung, ohne Werbung, kostenlos.";
+
+const app = {
+  datei: "/apps/passwort-qr-1.0.apk",
+  version: "1.0",
+  groesse: "45 KB",
+  android: "Android 8 oder neuer",
+  sha256: "333e8646a909a144cdc441652b0ec67de0296be29fc3e56ec6791dc485ba4f11",
+  zertifikat: "a287026fa954c726ccf35a8249a62e6bc9de5be8762ba60bebe3a575eb153241",
+  aussteller: "CN=Alexander Graf, O=Graf IT-Service, C=DE",
+};
+
+// In Achtergruppen, damit man beim Vergleichen nicht verrutscht.
+const gruppiert = (h: string) => h.match(/.{1,8}/g)!.join(" ");
+---
+
+<Base title={title} description={description}>
+  <SeitenKopf
+    zeile="Der Passwortgenerator von /qr/ als App"
+    title="Passwort-App für Android"
+    text="Ein Tipp auf das Symbol, und ein neues Passwort liegt in der Zwischenablage. Den QR-Code dazu zeigt die App gleich darunter, falls es auf ein zweites Gerät soll."
+  />
+
+  <section class="section">
+    <div class="container grid items-start gap-12 lg:grid-cols-5">
+      <div class="lg:col-span-3">
+        <h2 class="font-bold">Was die App macht</h2>
+        <div class="content mt-4">
+          <ul>
+            <li>
+              Beim Öffnen erzeugt sie sofort ein neues Passwort und kopiert es in die
+              Zwischenablage. Android markiert es dort als vertraulich, es erscheint also
+              nicht in der Vorschau der Tastatur.
+            </li>
+            <li>
+              Länge, Art und Zeichen stellen Sie über das Zahnrad ein, genau wie auf
+              <a href="/qr/">alexandergraf.de/qr</a>: zufällig, aussprechbar, leicht tippbar
+              oder ein verrückter Satz.
+            </li>
+            <li>
+              Den QR-Code können Sie teilen oder ausdrucken, etwa für das WLAN-Passwort, das
+              neben dem Router hängen soll.
+            </li>
+          </ul>
+        </div>
+
+        <h2 class="mt-12 font-bold">Was sie nicht macht</h2>
+        <div class="content mt-4">
+          <ul>
+            <li>
+              Sie hat keine Berechtigung für das Internet. Ein Passwort kann das Gerät auf
+              diesem Weg gar nicht verlassen.
+            </li>
+            <li>
+              Sie speichert keine Passwörter, nur Ihre Einstellungen. Ein Bildschirmfoto der
+              App ist gesperrt, und in der Übersicht der zuletzt benutzten Apps erscheint
+              nur eine leere Fläche.
+            </li>
+            <li>Keine Werbung, kein Konto, keine Statistik. Sie kostet nichts.</li>
+          </ul>
+        </div>
+
+        <h2 class="mt-12 font-bold">So installieren Sie die App</h2>
+        <div class="content mt-4">
+          <p>
+            Die App steht nicht im Play Store. Android fragt deshalb einmal nach, ob Sie
+            Apps aus dieser Quelle zulassen wollen. Die Schritte heißen je nach Hersteller
+            etwas anders, der Ablauf ist überall gleich:
+          </p>
+          <ol>
+            <li>
+              Diese Seite auf dem Handy öffnen und auf „App herunterladen“ tippen. Fragt der
+              Browser, ob Sie die Datei wirklich laden wollen, bestätigen Sie mit
+              „Herunterladen“.
+            </li>
+            <li>
+              Die heruntergeladene Datei antippen. Android meldet, dass der Browser keine
+              Apps installieren darf, und bietet „Einstellungen“ an.
+            </li>
+            <li>
+              Dort den Schalter „Aus dieser Quelle zulassen“ (oder „Unbekannte Apps
+              installieren“) einschalten und zurückgehen.
+            </li>
+            <li>
+              Auf „Installieren“ tippen. Zeigt Google Play Protect einen Hinweis, dass die
+              App unbekannt ist, wählen Sie „Weitere Details“ und „Trotzdem installieren“.
+            </li>
+            <li>
+              Danach den Schalter aus Schritt 3 wieder ausschalten. Er wird nur für die
+              Installation gebraucht.
+            </li>
+          </ol>
+          <p>
+            Die App heißt auf dem Startbildschirm „Passwort“. Eine neuere Version von dieser
+            Seite installiert sich über die alte, Ihre Einstellungen bleiben erhalten.
+          </p>
+        </div>
+
+        <h2 class="mt-12 font-bold">Echtheit prüfen</h2>
+        <div class="content mt-4">
+          <p>
+            Wer sichergehen will, dass die Datei unterwegs nicht verändert wurde, vergleicht
+            ihre Prüfsumme mit der hier angegebenen. Unter Windows geht das in der
+            Eingabeaufforderung mit
+            <code>certutil -hashfile passwort-qr-1.0.apk SHA256</code>, unter Linux und macOS
+            mit <code>sha256sum passwort-qr-1.0.apk</code>.
+          </p>
+          <p>
+            Jede Version ist mit demselben Schlüssel signiert. Android installiert ein Update
+            nur, wenn die Signatur zur bereits installierten App passt. Eine fremde Datei
+            unter gleichem Namen würde also abgewiesen. Den Fingerabdruck des Zertifikats
+            zeigt zum Beispiel <code>apksigner verify --print-certs</code> aus dem Android
+            SDK an.
+          </p>
+        </div>
+      </div>
+
+      <aside class="download order-first lg:order-none lg:col-span-2">
+        <h2 class="font-bold">Herunterladen</h2>
+        <p class="mt-3">
+          Version {app.version} · {app.groesse} · {app.android}
+        </p>
+        <a class="btn btn-primary mt-5 w-full" href={app.datei} download>App herunterladen</a>
+
+        <dl class="pruef mt-6">
+          <dt>SHA-256 der Datei</dt>
+          <dd><code>{gruppiert(app.sha256)}</code></dd>
+          <dt>Zertifikat (SHA-256)</dt>
+          <dd><code>{gruppiert(app.zertifikat)}</code></dd>
+          <dt>Ausgestellt auf</dt>
+          <dd>{app.aussteller}</dd>
+        </dl>
+
+        <p class="mt-6 leise">
+          Kein Android? Den Generator gibt es auch im Browser unter
+          <a class="link" href="/qr/">Text als QR-Code</a>.
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .download {
+    border: 1px solid #243044;
+    border-top: 6px solid #4ade80;
+    background: #141b2c;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .pruef dt {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #9fb0c8;
+  }
+  .pruef dd {
+    margin-top: 0.25rem;
+    color: #fff;
+    overflow-wrap: anywhere;
+  }
+  .pruef code {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    word-spacing: 0.15em;
+  }
+  .link {
+    color: #4ade80;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .leise {
+    font-size: 0.95rem;
+    color: #9fb0c8;
+  }
+  @media (min-width: 1024px) {
+    .download {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+</style>
