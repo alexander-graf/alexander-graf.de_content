@@ -1,0 +1,83 @@
+---
+// Startseite des Werkzeugs check.ps1 (public/). Bewusst nirgends verlinkt, noindex, nicht in der Sitemap.
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/layouts/components/SeitenKopf.astro";
+
+const befehl = "irm https://alexandergraf.de/check.ps1 | iex";
+---
+
+<Base
+  title="Schnellanalyse für Windows"
+  description="Zeigt den Zustand eines Windows-Rechners und speichert auf Wunsch einen Kurzbefund."
+  noindex
+  ohneTracking
+>
+  <SeitenKopf
+    kompakt
+    title="Schnellanalyse für Windows"
+    text="Ein Fenster zeigt den Zustand des Rechners. Auf Knopfdruck entsteht daraus ein Kurzbefund auf dem Desktop."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="befehl">
+        <code id="befehl">{befehl}</code>
+        <button id="kopieren" class="btn btn-primary" type="button">Kopieren</button>
+      </div>
+
+      <div class="content mt-8 max-w-[70ch]">
+        <ol>
+          <li>Rechtsklick auf das Startsymbol, dann „Terminal“ oder „Windows PowerShell“ wählen.</li>
+          <li>Den Befehl mit Strg+V einfügen und mit der Eingabetaste starten.</li>
+          <li>Die Frage nach Administratorrechten mit „Ja“ beantworten. Ohne diese Rechte entfallen einige Prüfungen.</li>
+        </ol>
+
+        <h2>Was dabei passiert</h2>
+        <ul>
+          <li>Das Werkzeug liest nur. Es repariert nichts und installiert nichts.</li>
+          <li>
+            Es schickt keine Daten an alexandergraf.de. Ins Netz gehen nur das Laden des Skripts
+            und die Update-Abfragen an Microsoft.
+          </li>
+          <li>Der Kurzbefund wird erst auf Knopfdruck gespeichert und bleibt auf dem Rechner.</li>
+          <li>Der Quelltext ist offen: <a href="/check.ps1">check.ps1 ansehen</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const text = document.getElementById("befehl")!;
+  const knopf = document.getElementById("kopieren")!;
+  let timer: number | undefined;
+  knopf.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text.textContent!.trim());
+      knopf.textContent = "Kopiert ✓";
+    } catch {
+      getSelection()?.selectAllChildren(text);
+      knopf.textContent = "Bitte Strg+C";
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (knopf.textContent = "Kopieren"), 2000);
+  });
+</script>
+
+<style>
+  .befehl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid var(--rand);
+    background: var(--karte);
+    padding: clamp(1rem, 3vw, 1.75rem);
+  }
+  .befehl code {
+    color: #fff;
+    font-size: clamp(1rem, 2.4vw, 1.5rem);
+    overflow-wrap: anywhere;
+  }
+</style>

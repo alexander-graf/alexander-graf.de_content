@@ -77,10 +77,10 @@ export default defineConfig({
   fonts: fontsConfig,
   integrations: [
     react(),
-    // /zeichnung ist ein Werkzeug, /sion-datenschutz gehoert zu einer App —
+    // /zeichnung und /check sind Werkzeuge, /sion-datenschutz gehoert zu einer App —
     // beides keine Inhaltsseiten, nicht in die Sitemap.
     sitemap({
-      filter: (page) => !/\/(zeichnung|sion-datenschutz|termin\/absagen|portal)\//.test(page),
+      filter: (page) => !/\/(zeichnung|check|sion-datenschutz|termin\/absagen|portal)\//.test(page),
     }),
     AutoImport({
       imports: [
