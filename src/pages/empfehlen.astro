@@ -1,0 +1,239 @@
+---
+import Base from "@/layouts/Base.astro";
+import SeitenKopf from "@/layouts/components/SeitenKopf.astro";
+import qrcode from "qrcode-generator";
+
+const title = "Weiterempfehlen";
+const description =
+  "Zufrieden mit Alexander Graf IT-Service? Hier geben Sie Telefonnummer und Adresse mit einem Klick weiter: per WhatsApp, E-Mail, SMS, Facebook, Link oder QR-Code.";
+
+const adresse = "https://alexandergraf.de/";
+const betreff = "Empfehlung: Alexander Graf IT-Service";
+const text = `Falls mal der Computer streikt: Alexander Graf IT-Service in Lauf kann ich empfehlen. Hilfe per Fernwartung oder vor Ort, für Betriebe und Privatleute.
+
+Telefon: 0179 1577763
+${adresse}`;
+
+// Die Links stehen fertig im HTML und funktionieren damit auch ohne JavaScript;
+// das Skript unten passt sie an, wenn der Text geändert wird.
+const t = encodeURIComponent(text);
+// CRLF ist in mailto: vorgeschrieben, sonst schluckt Outlook die Umbrüche.
+const mailText = encodeURIComponent(text.replace(/\n/g, "\r\n"));
+
+const qr = qrcode(0, "M");
+qr.addData(adresse);
+qr.make();
+const qrSvg = qr.createSvgTag({ cellSize: 8, margin: 16, scalable: true });
+---
+
+<Base title={title} description={description}>
+  <SeitenKopf
+    zeile="Weiterempfehlen"
+    title="Zufrieden? Empfehlen Sie mich weiter."
+    text="Kennen Sie jemanden, bei dem der Rechner streikt oder um dessen Datensicherung sich niemand kümmert? Meine Nummer ist hier in wenigen Sekunden weitergegeben."
+  />
+
+  <section class="section">
+    <div class="container grid items-start gap-12 lg:grid-cols-5">
+      <div class="lg:col-span-3" id="empfehlen" data-betreff={betreff}>
+        <h2 class="font-bold"><label for="empfehlen-text">Ihre Nachricht</label></h2>
+        <p class="leise mt-2">Der Text ist nur ein Vorschlag. Ändern Sie ihn, wie Sie möchten.</p>
+        <textarea id="empfehlen-text" class="feld ohne-kante" rows="7" autocomplete="off">{text}</textarea>
+
+        <div class="wege">
+          <button type="button" class="weg haupt" data-weg="teilen" hidden>Teilen …</button>
+          <a class="weg" data-weg="whatsapp" href={`https://wa.me/?text=${t}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="weg" data-weg="mail" href={`mailto:?subject=${encodeURIComponent(betreff)}&body=${mailText}`}>E-Mail</a>
+          <a class="weg nur-handy" data-weg="sms" href={`sms:?&body=${t}`}>SMS</a>
+          <button type="button" class="weg" data-weg="text">Text kopieren</button>
+          <button type="button" class="weg" data-weg="link" data-adresse={adresse}>Nur Link kopieren</button>
+          <a class="weg" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(adresse)}`} target="_blank" rel="noopener noreferrer">Facebook</a>
+        </div>
+        <p class="meldung" role="status" id="empfehlen-meldung"></p>
+        <p class="leise">
+          Sie verschicken die Nachricht selbst, aus Ihrem eigenen Programm. Diese Seite
+          speichert weder den Text noch, an wen er geht. Facebook übernimmt nur den Link,
+          nicht den Text.
+        </p>
+      </div>
+
+      <aside class="qr lg:col-span-2">
+        <h2 class="font-bold">Steht jemand neben Ihnen?</h2>
+        <p class="mt-3">
+          Dann reicht dieser Code: Handykamera darauf halten, und meine Seite mit der
+          Telefonnummer öffnet sich.
+        </p>
+        <div class="qr-bild" role="img" aria-label="QR-Code zu alexandergraf.de" set:html={qrSvg} />
+        <p class="qr-nummer">0179 1577763<br /><span>alexandergraf.de</span></p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // ClientRouter: bei jedem Seitenaufruf neu verdrahten.
+  document.addEventListener("astro:page-load", () => {
+    const wurzel = document.getElementById("empfehlen");
+    if (!wurzel) return;
+    const feld = document.getElementById("empfehlen-text") as HTMLTextAreaElement;
+    const meldung = document.getElementById("empfehlen-meldung")!;
+    const weg = <T extends HTMLElement>(name: string) =>
+      wurzel.querySelector<T>(`[data-weg="${name}"]`)!;
+
+    const linksSetzen = () => {
+      const t = encodeURIComponent(feld.value);
+      const mail = encodeURIComponent(feld.value.replace(/\r?\n/g, "\r\n"));
+      weg<HTMLAnchorElement>("whatsapp").href = `https://wa.me/?text=${t}`;
+      weg<HTMLAnchorElement>("sms").href = `sms:?&body=${t}`;
+      weg<HTMLAnchorElement>("mail").href =
+        `mailto:?subject=${encodeURIComponent(wurzel.dataset.betreff!)}&body=${mail}`;
+    };
+    feld.addEventListener("input", linksSetzen);
+    linksSetzen(); // der Browser stellt geänderten Text beim Neuladen wieder her
+
+    let uhr: number | undefined;
+    const melden = (s: string) => {
+      meldung.textContent = s;
+      clearTimeout(uhr);
+      uhr = window.setTimeout(() => (meldung.textContent = ""), 5000);
+    };
+    const kopieren = async (s: string, ok: string) => {
+      try {
+        await navigator.clipboard.writeText(s);
+        melden(ok);
+      } catch {
+        melden("Kopieren hat nicht geklappt. Bitte den Text von Hand markieren.");
+      }
+    };
+    weg("text").addEventListener("click", () =>
+      kopieren(feld.value, "Text kopiert. Sie können ihn jetzt überall einfügen."),
+    );
+    const link = weg("link");
+    link.addEventListener("click", () =>
+      kopieren(link.dataset.adresse!, "Link kopiert. Sie können ihn jetzt überall einfügen."),
+    );
+
+    // Teilen-Menü des Geräts: bietet alle installierten Apps an (Signal, Telegram, …).
+    if (typeof navigator.share === "function") {
+      const teilen = weg("teilen");
+      teilen.hidden = false;
+      teilen.addEventListener("click", async () => {
+        try {
+          await navigator.share({ title: wurzel.dataset.betreff, text: feld.value });
+        } catch (e) {
+          if ((e as Error).name !== "AbortError")
+            melden("Das Teilen-Menü ließ sich nicht öffnen. Bitte einen anderen Weg nehmen.");
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .feld {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid #2e3b52;
+    border-radius: 10px;
+    background-color: #16202f; /* .ohne-kante nimmt auch den dunklen Grund weg */
+    color: #fff;
+    line-height: 1.5;
+  }
+  .wege {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .weg {
+    padding: 0.75rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .weg:hover {
+    border-color: #f5a524;
+  }
+  .weg:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
+  }
+  .weg[hidden] {
+    display: none;
+  }
+  .haupt {
+    border-color: #f5a524;
+    background: #f5a524;
+    color: #0b0f1a;
+  }
+  .haupt:hover {
+    background: #ffc15a;
+  }
+  /* SMS nur auf Geräten mit Touch-Bedienung */
+  .nur-handy {
+    display: none;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .nur-handy {
+      display: block;
+    }
+  }
+  @media (max-width: 639px) {
+    .wege {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .haupt {
+      grid-column: 1 / -1;
+    }
+    .weg {
+      padding-inline: 0.5rem;
+    }
+  }
+  .meldung {
+    min-height: 1.6em;
+    margin: 0.75rem 0;
+    color: #4ade80;
+    font-weight: 600;
+  }
+  .leise {
+    font-size: 0.95rem;
+    color: #9fb0c8;
+  }
+  .qr {
+    border: 1px solid #243044;
+    border-top: 6px solid #4ade80;
+    background: #141b2c;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .qr-bild {
+    max-width: 15rem;
+    margin: 1.5rem auto 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .qr-bild :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .qr-nummer {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .qr-nummer span {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #9fb0c8;
+  }
+</style>

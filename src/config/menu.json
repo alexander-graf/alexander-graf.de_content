@@ -36,6 +36,10 @@
         {
           "text": "Kontakt",
           "url": "/kontakt/"
+        },
+        {
+          "text": "Weiterempfehlen",
+          "url": "/empfehlen/"
         }
       ]
     },
