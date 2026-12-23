@@ -1,4 +1,5 @@
 ---
+import Nebel from "@/components/Nebel.astro";
 import Base from "@/layouts/Base.astro";
 import FarbUmschalter from "@/components/FarbUmschalter.astro";
 import { markdownify } from "@/lib/utils/textConverter";
@@ -64,6 +65,7 @@ const stufen: Record<string, string> = {
 
 <Base jsonLd={jsonLd}>
   <section class="hero">
+    <Nebel />
     <div class="container relative hero-raster">
       <div>
         <p class="hero-zeile">

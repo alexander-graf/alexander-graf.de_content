@@ -1,4 +1,5 @@
 ---
+import Nebel from "@/components/Nebel.astro";
 // Dunkler Seitenkopf (Entwurf nano): Punkteraster und orangener Schimmer wie auf der Startseite.
 interface Props {
   title: string;
@@ -11,6 +12,7 @@ const { title, zeile, text, kompakt = false } = Astro.props;
 ---
 
 <section class:list={["kopf", { kompakt }]}>
+  <Nebel />
   <div class="container relative">
     <h1 class="font-bold">
       {zeile && <span>{zeile}</span>}

@@ -253,9 +253,6 @@
    Eine langsam wandernde Wolkenmaske lässt einzelne Schwaden zufällig vergehen und neu entstehen.
    Bewegung nur waagerecht (kein Eindruck von Steig- oder Sinkflug). */
 [data-muster="nebel"] {
-  --nebel-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.006' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.42 0 0 0 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
-  --nebel-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0014 0.005' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0.34 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
-  --nebel-maske: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='600'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.0045' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 3.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
   --l1g: 45% 60%;
   --l1x: 10%;
   --l1y: 0%;
@@ -269,134 +266,186 @@
   --l3y: 20%;
   --l3c: rgba(255, 200, 120, 0.07);
 }
-/* Grund: Körnung und warme Lichter liegen im Kopf selbst, der Nebel in ::before (links) und ::after (rechts) */
+/* Grund: Körnung und warme Lichter, stehend. Mehr gibt es auf Handys und Tablets nicht (Alex, 24.12.2026). */
 :root[data-muster="nebel"] .hero,
 :root[data-muster="nebel"] .kopf {
   background:
     var(--korn),
-    radial-gradient(var(--l1g) at calc(var(--l1x) + var(--d1x)) var(--l1y), var(--l1c), transparent 70%),
-    radial-gradient(var(--l2g) at calc(var(--l2x) + var(--d2x)) var(--l2y), var(--l2c), transparent 70%),
-    radial-gradient(var(--l3g) at calc(var(--l3x) + var(--d3x)) var(--l3y), var(--l3c), transparent 70%),
+    radial-gradient(var(--l1g) at var(--l1x) var(--l1y), var(--l1c), transparent 70%),
+    radial-gradient(var(--l2g) at var(--l2x) var(--l2y), var(--l2c), transparent 70%),
+    radial-gradient(var(--l3g) at var(--l3x) var(--l3y), var(--l3c), transparent 70%),
     var(--grund);
 }
 :root[data-muster="nebel"] .hero::before,
-:root[data-muster="nebel"] .kopf::before,
-:root[data-muster="nebel"] .hero::after,
-:root[data-muster="nebel"] .kopf::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    var(--nebel-a) 0 0 / 1200px 500px,
-    var(--nebel-b) 300px 0 / 1600px 700px;
-  -webkit-mask-image: var(--seite), var(--nebel-maske);
-  mask-image: var(--seite), var(--nebel-maske);
-  -webkit-mask-size: 100% 100%, 1800px 600px;
-  mask-size: 100% 100%, 1800px 600px;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-:root[data-muster="nebel"] .hero::before,
 :root[data-muster="nebel"] .kopf::before {
-  --seite: linear-gradient(90deg, #000 0%, #000 30%, transparent 62%);
-  -webkit-mask-position: 0 0, 0 0;
-  mask-position: 0 0, 0 0;
+  content: none;
 }
-:root[data-muster="nebel"] .hero::after,
-:root[data-muster="nebel"] .kopf::after {
-  --seite: linear-gradient(270deg, #000 0%, #000 30%, transparent 62%);
-  background-position: 600px 250px, 900px 350px;
-  -webkit-mask-position: 0 0, 900px 300px;
-  mask-position: 0 0, 900px 300px;
+.nebel {
+  display: none;
 }
-[data-bewegt="an"][data-muster="nebel"] .hero,
-[data-bewegt="an"][data-muster="nebel"] .kopf {
-  animation:
-    licht-x-1 23s ease-in-out infinite alternate,
-    licht-x-2 31s ease-in-out infinite alternate,
-    licht-x-3 37s ease-in-out infinite alternate;
-}
-[data-bewegt="an"][data-muster="nebel"] .hero::before,
-[data-bewegt="an"][data-muster="nebel"] .kopf::before {
-  animation:
-    nebel-links 45s linear infinite,
-    maske-links 150s linear infinite;
-  animation-delay: var(--zufall-1, 0s), var(--zufall-2, 0s);
-}
-[data-bewegt="an"][data-muster="nebel"] .hero::after,
-[data-bewegt="an"][data-muster="nebel"] .kopf::after {
-  animation:
-    nebel-rechts 45s linear infinite,
-    maske-rechts 150s linear infinite;
-  animation-delay: var(--zufall-3, 0s), var(--zufall-4, 0s);
-}
-@keyframes nebel-links {
-  from { background-position: 0 0, 300px 0; }
-  to { background-position: -1200px 0, -1300px 0; }
-}
-@keyframes nebel-rechts {
-  from { background-position: 600px 250px, 900px 350px; }
-  to { background-position: 1800px 250px, 2500px 350px; }
-}
-/* Maske zieht in dieselbe Richtung, aber langsamer als der Nebel: die Schwaden ziehen sichtbar vorbei
-   und lösen sich dabei auf bzw. entstehen neu, wo die Maske auf- oder zugeht. Die Maske wandert dabei
-   auch senkrecht (links ab-, rechts aufwärts), so wachsen und schwinden Schwaden auch nach oben und unten;
-   der Nebel selbst zieht weiter nur waagerecht. */
-@keyframes maske-links {
-  from { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
-  to { -webkit-mask-position: 0 0, -1800px 1200px; mask-position: 0 0, -1800px 1200px; }
-}
-@keyframes maske-rechts {
-  from { -webkit-mask-position: 0 0, 900px 300px; mask-position: 0 0, 900px 300px; }
-  to { -webkit-mask-position: 0 0, 2700px -900px; mask-position: 0 0, 2700px -900px; }
-}
-@keyframes licht-x-1 { from { --d1x: -8%; } to { --d1x: 18%; } }
-@keyframes licht-x-2 { from { --d2x: 15%; } to { --d2x: -25%; } }
-@keyframes licht-x-3 { from { --d3x: 0%; } to { --d3x: -30%; } }
 
-/* Handy/Tablet: background-position, mask-position und Verläufe zu animieren heißt, den Kopf in jedem
-   Bild neu zu malen; das Scrollen ruckelte dadurch (gemessen 9 statt 60 Bilder/s). Hier wird jede
-   Nebelschicht einmal gemalt und nur noch per transform/opacity bewegt, das erledigt die Grafikeinheit.
-   Alle Kacheln sind 1200px breit, damit die Schleife nahtlos ist. */
-@media (hover: none) and (pointer: coarse) {
-  :root[data-bewegt="an"][data-muster="nebel"] .hero,
-  :root[data-bewegt="an"][data-muster="nebel"] .kopf {
+/* Desktop: Schichten aus Nebel.astro. Bewegt wird ausschließlich per transform: jede Schicht wird einmal
+   gemalt, danach schiebt sie die Grafikeinheit, auch um Bruchteile von Pixeln. background-position und
+   mask-position dagegen malen in jedem Bild neu und springen in ganzen Pixeln, das ruckelt. */
+@media (min-width: 640px) and (not ((hover: none) and (pointer: coarse))) {
+  :root[data-muster="nebel"] .hero,
+  :root[data-muster="nebel"] .kopf {
+    background: var(--grund);
+  }
+  :root[data-muster="nebel"] .nebel {
+    display: block;
+  }
+  .nebel,
+  .nebel div {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .nebel {
+    z-index: -1;
+    overflow: hidden;
+  }
+  .nebel-korn {
+    background: var(--korn);
+  }
+
+  /* Lichter: Kasten = doppelter Radius um den Mittelpunkt; Wege in Prozent der eigenen Breite */
+  .nebel .nebel-licht {
+    inset: auto;
+    translate: -50% -50%;
+    will-change: transform;
+    background: radial-gradient(closest-side, var(--farbe), transparent 70%);
+  }
+  .nebel .licht-1 {
+    --farbe: var(--l1c);
+    left: var(--l1x);
+    top: var(--l1y);
+    width: 90%;
+    height: 120%;
+    animation: licht-x-1 23s ease-in-out infinite alternate;
+  }
+  .nebel .licht-2 {
+    --farbe: var(--l2c);
+    left: var(--l2x);
+    top: var(--l2y);
+    width: 80%;
+    height: 110%;
+    animation: licht-x-2 31s ease-in-out infinite alternate;
+  }
+  .nebel .licht-3 {
+    --farbe: var(--l3c);
+    left: var(--l3x);
+    top: var(--l3y);
+    width: 60%;
+    height: 80%;
+    animation: licht-x-3 37s ease-in-out infinite alternate;
+  }
+
+  /* Seite (steht, blendet zur Mitte aus) > Maske (wandert langsam) > Gegen (hebt die Wanderung wieder auf,
+     damit der Nebel nicht mitgezogen wird) > zwei Nebelschichten. Überstand = Kachelgröße, daher nahtlos. */
+  .nebel-seite {
+    -webkit-mask-image: linear-gradient(var(--richtung), #000 30%, transparent 62%);
+    mask-image: linear-gradient(var(--richtung), #000 30%, transparent 62%);
+  }
+  .nebel-maske,
+  .nebel-gegen,
+  .nebel-a,
+  .nebel-b {
+    will-change: transform;
+  }
+  .nebel .nebel-maske {
+    inset: auto;
+    width: calc(100% + 1800px);
+    height: calc(100% + 1200px);
+    -webkit-mask: url("./nebel-maske.webp") var(--maske-start, 0 0) / 1800px 600px;
+    mask: url("./nebel-maske.webp") var(--maske-start, 0 0) / 1800px 600px;
+    animation: nebel-maske 150s linear infinite;
+  }
+  .nebel .nebel-gegen {
+    inset: auto;
+    width: calc(100% - 1800px);
+    height: calc(100% - 1200px);
+    animation: nebel-gegen 150s linear infinite;
+  }
+  .nebel .nebel-a {
+    right: -1200px;
+    background: url("./nebel-a.webp") var(--a-start, 0 0) / 1200px 500px;
+    animation: nebel-a 45s linear infinite;
+  }
+  .nebel .nebel-b {
+    right: -1600px;
+    background: url("./nebel-b.webp") var(--b-start, 300px 0) / 1600px 700px;
+    animation: nebel-b 45s linear infinite;
+  }
+
+  .nebel-links {
+    --richtung: 90deg;
+    --mx: -1800px;
+    --my: 1200px;
+    --ax: -1200px;
+    --bx: -1600px;
+  }
+  .nebel .nebel-links .nebel-maske {
+    left: 0;
+    top: -1200px;
+    animation-delay: var(--zufall-2, 0s);
+  }
+  .nebel .nebel-links .nebel-gegen {
+    left: 0;
+    top: 1200px;
+    animation-delay: var(--zufall-2, 0s);
+  }
+  .nebel .nebel-links :is(.nebel-a, .nebel-b) {
+    animation-delay: var(--zufall-1, 0s);
+  }
+
+  .nebel-rechts {
+    --richtung: 270deg;
+    --mx: 1800px;
+    --my: -1200px;
+    --ax: 1200px;
+    --bx: 1600px;
+    --maske-start: 900px 300px;
+    --a-start: 600px 250px;
+    --b-start: 900px 350px;
+  }
+  .nebel .nebel-rechts .nebel-maske {
+    left: -1800px;
+    top: 0;
+    animation-delay: var(--zufall-4, 0s);
+  }
+  .nebel .nebel-rechts .nebel-gegen {
+    left: 1800px;
+    top: 0;
+    animation-delay: var(--zufall-4, 0s);
+  }
+  .nebel .nebel-rechts .nebel-a {
+    left: -1200px;
+    right: 0;
+  }
+  .nebel .nebel-rechts .nebel-b {
+    left: -1600px;
+    right: 0;
+  }
+  .nebel .nebel-rechts :is(.nebel-a, .nebel-b) {
+    animation-delay: var(--zufall-3, 0s);
+  }
+  :root:not([data-bewegt="an"]) .nebel div {
     animation: none;
   }
-  :root[data-bewegt="an"][data-muster="nebel"] .hero::before,
-  :root[data-bewegt="an"][data-muster="nebel"] .kopf::before,
-  :root[data-bewegt="an"][data-muster="nebel"] .hero::after,
-  :root[data-bewegt="an"][data-muster="nebel"] .kopf::after {
-    right: auto;
-    width: calc(100% + 1200px);
-    /* fertiges Bild statt feTurbulence: die SVG-Filter zu berechnen kostete bei jedem Seitenaufruf
-       ein Vielfaches des übrigen Malens und hielt Taps und Seitenwechsel auf */
-    background: url("./nebel-handy.webp") 0 0 / 1200px 1000px;
-    -webkit-mask: none;
-    mask: none;
-    will-change: transform, opacity;
-    animation:
-      nebel-schieben 45s linear infinite,
-      nebel-atmen 19s ease-in-out infinite alternate;
-  }
-  :root[data-bewegt="an"][data-muster="nebel"] .hero::before,
-  :root[data-bewegt="an"][data-muster="nebel"] .kopf::before {
-    animation-delay: var(--zufall-1, 0s), var(--zufall-2, 0s);
-  }
-  :root[data-bewegt="an"][data-muster="nebel"] .hero::after,
-  :root[data-bewegt="an"][data-muster="nebel"] .kopf::after {
-    background-position: 600px 400px;
-    animation-direction: reverse, alternate;
-    animation-delay: var(--zufall-3, 0s), var(--zufall-4, 0s);
-  }
 }
-@keyframes nebel-schieben { from { transform: translateX(0); } to { transform: translateX(-1200px); } }
-@keyframes nebel-atmen { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes nebel-maske { to { transform: translate(var(--mx), var(--my)); } }
+@keyframes nebel-gegen { to { transform: translate(calc(-1 * var(--mx)), calc(-1 * var(--my))); } }
+@keyframes nebel-a { to { transform: translateX(var(--ax)); } }
+@keyframes nebel-b { to { transform: translateX(var(--bx)); } }
+/* Wege in Prozent der Kopfbreite, geteilt durch die Breite des Lichts */
+@keyframes licht-x-1 { from { transform: translateX(calc(-8% / 0.9)); } to { transform: translateX(calc(18% / 0.9)); } }
+@keyframes licht-x-2 { from { transform: translateX(calc(15% / 0.8)); } to { transform: translateX(calc(-25% / 0.8)); } }
+@keyframes licht-x-3 { from { transform: none; } to { transform: translateX(calc(-30% / 0.6)); } }
 
 /* Spezifität höher als die Bewegungsregeln ([data-bewegt][data-muster] .hero::before), sonst läuft es trotzdem */
 @media (prefers-reduced-motion: reduce) {
+  :root[data-bewegt][data-muster] .nebel div,
   :root[data-bewegt][data-muster] .hero,
   :root[data-bewegt][data-muster] .kopf,
   :root[data-bewegt][data-muster] .hero::after,

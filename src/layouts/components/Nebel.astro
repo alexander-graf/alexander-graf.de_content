@@ -1,0 +1,22 @@
+---
+// Nebel hinter dem Seitenkopf, nur Desktop. Aussehen und Bewegung: src/styles/farben.css.
+---
+
+<div class="nebel" aria-hidden="true">
+  <div class="nebel-licht licht-1"></div>
+  <div class="nebel-licht licht-2"></div>
+  <div class="nebel-licht licht-3"></div>
+  <div class="nebel-korn"></div>
+  {
+    ["nebel-links", "nebel-rechts"].map((seite) => (
+      <div class={`nebel-seite ${seite}`}>
+        <div class="nebel-maske">
+          <div class="nebel-gegen">
+            <div class="nebel-a" />
+            <div class="nebel-b" />
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</div>
