@@ -356,6 +356,44 @@
 @keyframes licht-x-2 { from { --d2x: 15%; } to { --d2x: -25%; } }
 @keyframes licht-x-3 { from { --d3x: 0%; } to { --d3x: -30%; } }
 
+/* Handy/Tablet: background-position, mask-position und Verläufe zu animieren heißt, den Kopf in jedem
+   Bild neu zu malen; das Scrollen ruckelte dadurch (gemessen 9 statt 60 Bilder/s). Hier wird jede
+   Nebelschicht einmal gemalt und nur noch per transform/opacity bewegt, das erledigt die Grafikeinheit.
+   Alle Kacheln sind 1200px breit, damit die Schleife nahtlos ist. */
+@media (hover: none) and (pointer: coarse) {
+  :root[data-bewegt="an"][data-muster="nebel"] .hero,
+  :root[data-bewegt="an"][data-muster="nebel"] .kopf {
+    animation: none;
+  }
+  :root[data-bewegt="an"][data-muster="nebel"] .hero::before,
+  :root[data-bewegt="an"][data-muster="nebel"] .kopf::before,
+  :root[data-bewegt="an"][data-muster="nebel"] .hero::after,
+  :root[data-bewegt="an"][data-muster="nebel"] .kopf::after {
+    right: auto;
+    width: calc(100% + 1200px);
+    background-size: 1200px 500px, 1200px 700px;
+    -webkit-mask-image: var(--nebel-maske);
+    mask-image: var(--nebel-maske);
+    -webkit-mask-size: 1200px 600px;
+    mask-size: 1200px 600px;
+    will-change: transform, opacity;
+    animation:
+      nebel-schieben 45s linear infinite,
+      nebel-atmen 19s ease-in-out infinite alternate;
+  }
+  :root[data-bewegt="an"][data-muster="nebel"] .hero::before,
+  :root[data-bewegt="an"][data-muster="nebel"] .kopf::before {
+    animation-delay: var(--zufall-1, 0s), var(--zufall-2, 0s);
+  }
+  :root[data-bewegt="an"][data-muster="nebel"] .hero::after,
+  :root[data-bewegt="an"][data-muster="nebel"] .kopf::after {
+    animation-direction: reverse, alternate;
+    animation-delay: var(--zufall-3, 0s), var(--zufall-4, 0s);
+  }
+}
+@keyframes nebel-schieben { from { transform: translateX(0); } to { transform: translateX(-1200px); } }
+@keyframes nebel-atmen { from { opacity: 0.45; } to { opacity: 1; } }
+
 /* Spezifität höher als die Bewegungsregeln ([data-bewegt][data-muster] .hero::before), sonst läuft es trotzdem */
 @media (prefers-reduced-motion: reduce) {
   :root[data-bewegt][data-muster] .hero,
