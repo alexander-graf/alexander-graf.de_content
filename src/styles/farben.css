@@ -371,11 +371,11 @@
   :root[data-bewegt="an"][data-muster="nebel"] .kopf::after {
     right: auto;
     width: calc(100% + 1200px);
-    background-size: 1200px 500px, 1200px 700px;
-    -webkit-mask-image: var(--nebel-maske);
-    mask-image: var(--nebel-maske);
-    -webkit-mask-size: 1200px 600px;
-    mask-size: 1200px 600px;
+    /* fertiges Bild statt feTurbulence: die SVG-Filter zu berechnen kostete bei jedem Seitenaufruf
+       ein Vielfaches des übrigen Malens und hielt Taps und Seitenwechsel auf */
+    background: url("./nebel-handy.webp") 0 0 / 1200px 1000px;
+    -webkit-mask: none;
+    mask: none;
     will-change: transform, opacity;
     animation:
       nebel-schieben 45s linear infinite,
@@ -387,6 +387,7 @@
   }
   :root[data-bewegt="an"][data-muster="nebel"] .hero::after,
   :root[data-bewegt="an"][data-muster="nebel"] .kopf::after {
+    background-position: 600px 400px;
     animation-direction: reverse, alternate;
     animation-delay: var(--zufall-3, 0s), var(--zufall-4, 0s);
   }
@@ -408,4 +409,12 @@
 
 [data-muster="ohne"] {
   --muster: none;
+}
+
+/* Antippen sofort sichtbar quittieren, auch wenn die nächste Seite noch lädt */
+@media (hover: none) and (pointer: coarse) {
+  a:active,
+  button:active {
+    opacity: 0.6;
+  }
 }
