@@ -16,7 +16,10 @@ sections:
     content: "Ich betreue Betriebe mit etwa drei bis dreißig Arbeitsplätzen: zu groß, um die IT nebenbei selbst zu machen, zu klein für eine eigene IT-Abteilung. Dazu gehören Arbeitsplätze mit Windows und Office, E-Mail und Drucker, Server unter Windows und Linux, Netzwerk und Zugriffsrechte, der Rechner mit der Warenwirtschaft und die Datensicherung.\n\nVor größeren Arbeiten bekommen Sie ein Angebot mit festem Umfang und festem Preis. Sie wissen also vorher, was es kostet. Weiteres steht in den [häufigen Fragen](/faq/)."
 
   - title: "PC- und Laptop-Hilfe für Privatleute"
-    content: "Der Rechner ist langsam, startet nicht mehr oder der Drucker streikt? Auch Privatleuten in Lauf, im Nürnberger Land und im Nürnberger Osten helfe ich, per Fernwartung oder vor Ort. Oft genügt eine SSD oder mehr Arbeitsspeicher statt eines neuen Geräts. Handys und Tablets repariere ich nicht. Mehr dazu unter [PC- und Laptop-Hilfe](/pc-hilfe/)."
+    content: "Der Rechner ist langsam, startet nicht mehr oder der Drucker streikt? Auch Privatleuten in Lauf, im Nürnberger Land und im Nürnberger Osten helfe ich, per Fernwartung oder vor Ort. Oft genügt eine SSD oder mehr Arbeitsspeicher statt eines neuen Geräts. Handys und Tablets repariere ich nicht."
+    button:
+      label: "Zur PC- und Laptop-Hilfe"
+      link: "/pc-hilfe/"
 
 offer:
   eyebrow: "Für Betriebe im Nürnberger Land"

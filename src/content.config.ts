@@ -18,7 +18,13 @@ const homepageCollection = defineCollection({
       content: z.string(),
       button: homepageButton,
     }),
-    sections: z.array(z.object({ title: z.string(), content: z.string() })),
+    sections: z.array(
+      z.object({
+        title: z.string(),
+        content: z.string(),
+        button: z.object({ label: z.string(), link: z.string() }).optional(),
+      }),
+    ),
     offer: z.object({
       eyebrow: z.string(),
       title: z.string(),

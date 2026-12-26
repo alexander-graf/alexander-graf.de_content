@@ -1,26 +1,17 @@
+/* Eine Knopfform für die ganze Seite: 10px-Ecken, Text mittig */
 .btn {
-  @apply inline-block font-primary font-bold border px-7 py-[17px] leading-[18px] transition;
+  @apply inline-block rounded-[10px] border px-6 py-4 text-center font-primary font-bold leading-[1.2] transition;
 }
 
 .btn-primary {
-  @apply bg-[#f5a524] text-[#0b0f1a] border-transparent z-[1]  rounded-[30px] relative hover:shadow-[0_12px_24px_-6px_rgba(45,67,121,.1)] transition-all capitalize;
+  @apply border-transparent bg-[#f5a524] text-[#0b0f1a];
 
-  &:after {
-    @apply w-full h-full rounded-[30px] absolute left-1/2 top-1/2 translate-x-[-50%]  translate-y-[-50%] content-[''] bg-[#f5a524] transition-all duration-300 ease-in-out -z-[1];
-  }
-  &:hover::after {
-    @apply w-[110%] h-[110%];
+  &:hover {
+    background: #ffc15a;
     box-shadow: 0 0 32px rgba(245, 165, 36, 0.45);
   }
 }
 
 .btn-outline-primary {
-  @apply relative text-text border-0 bg-transparent rounded-[30px] hover:border-transparent hover:text-[#f5a524];
-
-  &:after {
-    @apply w-full h-full rounded-[30px] absolute left-1/2 top-1/2 translate-x-[-50%]  translate-y-[-50%] content-[''] bg-transparent border border-[#f5a524] transition-all duration-300 ease-in-out z-[0];
-  }
-  &:hover::after {
-    @apply w-[110%] h-[110%];
-  }
+  @apply border-white/25 bg-transparent text-white hover:border-[#f5a524];
 }

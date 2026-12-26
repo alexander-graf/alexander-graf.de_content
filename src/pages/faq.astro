@@ -17,7 +17,7 @@ const { title, description, faqs } = entry.data;
         {
           faqs?.map((faq) => (
             <div class="col-12 mt-6 md:col-6">
-              <div class="h-full border-t-4 border-primary bg-[#141b2c] p-8 pl-14">
+              <div class="h-full rounded-xl border-t-4 border-[#4ade80] bg-[#141b2c] p-8 pl-14">
                 <div class="faq-head relative">
                   <h4 set:html={markdownify(faq.title)} />
                 </div>

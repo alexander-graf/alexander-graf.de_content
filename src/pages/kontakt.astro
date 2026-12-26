@@ -13,8 +13,9 @@ const { title, description, info } = entry.data;
 ---
 
 <Base title={title} description={description}>
-  <SeitenKopf title={title} text="Am schnellsten erreichen Sie mich unter 0179 1577763.">
-    <p class="mt-4 text-white/85">
+  <SeitenKopf title={title} text="Am schnellsten erreichen Sie mich am Telefon, Mo–Fr 9–19 Uhr und Sa 9–14 Uhr.">
+    <a class="btn btn-primary mt-6 text-xl" href="tel:+491791577763">Anrufen: 0179 1577763</a>
+    <p class="mt-6 text-white/85">
       Lieber einen festen Zeitpunkt?
       <a class="underline font-semibold text-white" href="/termin/">Kostenloses Erstgespräch online buchen</a>
       – ich rufe Sie dann an.
@@ -25,7 +26,7 @@ const { title, description, info } = entry.data;
       <div class="row justify-center">
         <!-- Form Section -->
         <div class="col-12 md:col-6 lg:col-7 mb-8 md:mb-0">
-          <div class="bg-[#141b2c] p-4 sm:p-6 md:p-8 rounded-2xl border border-border shadow-sm">
+          <div class="bg-[#141b2c] p-4 sm:p-6 md:p-8 rounded-xl border border-border shadow-sm">
             <!-- Form Tabs -->
             <div class="flex border-b border-border mb-6">
               <button
@@ -108,8 +109,8 @@ const { title, description, info } = entry.data;
         
         <!-- Info Section -->
         <div class="content col-12 md:col-6 lg:col-5">
-          <div class="bg-light/50 p-6 md:p-8 rounded-2xl border border-border">
-            <h4 class="font-semibold mb-4" set:html={markdownify(info?.title)} />
+          <div class="bg-light/50 p-6 md:p-8 rounded-xl border border-border">
+            <h4 class="mt-0! mb-4! text-[1.5rem]! font-semibold" set:html={markdownify(info?.title)} />
             <p class="text-text/80 mb-6" set:html={markdownify(info?.description)} />
             <ul class="contact-list list-none pl-0 space-y-4">
               {

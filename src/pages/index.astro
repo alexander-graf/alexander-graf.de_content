@@ -191,7 +191,12 @@ const stufen: Record<string, string> = {
         sections.map((section) => (
           <div class="abschnitt">
             <h2 class="font-bold">{section.title}</h2>
-            <div class="content" set:html={markdownify(section.content, true)} />
+            <div>
+              <div class="content" set:html={markdownify(section.content, true)} />
+              {section.button && (
+                <a class="knopf-rahmen mt-6" href={section.button.link}>{section.button.label}</a>
+              )}
+            </div>
           </div>
         ))
       }
@@ -391,7 +396,7 @@ const stufen: Record<string, string> = {
   .fenster {
     position: relative;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--karte-glas);
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
     color: #c9d3e1;
@@ -531,6 +536,10 @@ const stufen: Record<string, string> = {
     color: #fff;
     font-weight: 700;
     white-space: nowrap;
+    transition: border-color 0.2s;
+  }
+  .knopf-rahmen:hover {
+    border-color: #f5a524;
   }
   .augenbraue.gruen {
     color: #4ade80;
@@ -555,24 +564,24 @@ const stufen: Record<string, string> = {
     top: -0.85rem;
     right: 1.25rem;
     padding: 0.2rem 0.7rem;
-    border: 1px solid rgba(74, 222, 128, 0.5);
+    border: 1px solid rgba(245, 165, 36, 0.5);
     border-radius: 6px;
     background: var(--grund);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #4ade80;
+    color: #f5a524;
     cursor: pointer;
     transition: background 0.2s, box-shadow 0.2s;
   }
   .befund-stempel:hover {
     /* deckend, sonst scheint der grüne Balken durch */
-    background: linear-gradient(rgba(74, 222, 128, 0.14), rgba(74, 222, 128, 0.14)), var(--grund);
-    box-shadow: 0 0 20px rgba(74, 222, 128, 0.35);
+    background: linear-gradient(rgba(245, 165, 36, 0.14), rgba(245, 165, 36, 0.14)), var(--grund);
+    box-shadow: 0 0 20px rgba(245, 165, 36, 0.35);
   }
   .befund-link {
-    color: #4ade80;
+    color: #f5a524;
     text-decoration: underline;
     cursor: pointer;
   }
@@ -583,7 +592,7 @@ const stufen: Record<string, string> = {
     margin: auto;
     padding: 0;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--karte);
     color: #c9d3e1;
     box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7);
@@ -610,7 +619,7 @@ const stufen: Record<string, string> = {
   }
   .befund-dialog-leiste a {
     white-space: nowrap;
-    color: #4ade80;
+    color: #f5a524;
     text-decoration: underline;
   }
   .befund-dialog-leiste button {
@@ -702,9 +711,8 @@ const stufen: Record<string, string> = {
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .teaser-kasten:hover {
-    border-color: rgba(74, 222, 128, 0.5);
+    border-color: rgba(245, 165, 36, 0.5);
     border-left-color: #4ade80;
-    box-shadow: 0 0 40px rgba(74, 222, 128, 0.12);
   }
   .teaser-zeile {
     font-size: 0.85rem;

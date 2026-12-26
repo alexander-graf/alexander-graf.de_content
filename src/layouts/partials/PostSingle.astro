@@ -5,7 +5,10 @@ import { render } from "astro:content";
 
 const { post, allPosts = [] } = Astro.props;
 const { Content } = await render(post);
-const { title, image } = post.data;
+const { title, image, date } = post.data;
+const datum =
+  date &&
+  new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "UTC" }).format(date);
 
 const postUrls = allPosts
   .filter((p) => p.id !== post.id)
@@ -32,7 +35,10 @@ const staticRandomUrl = postUrls.length > 0
               />
             )
           }
-          <h1 set:html={markdownify(title)} class="h2 text-left my-6" />
+          <h1 set:html={markdownify(title)} class="text-left text-[2rem]! leading-[1.15]! md:text-[2.75rem]!" />
+          <p class="mt-4 mb-10 text-left text-sm text-[#9fb0c8]">
+            Von <a class="text-primary hover:underline" href="/work/">Alexander Graf</a>{datum && <>, <time datetime={date.toISOString().slice(0, 10)}>{datum}</time></>}
+          </p>
 
           <div class="content mb-16 text-left">
             <Content />

@@ -142,7 +142,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
           <FaFilter className="size-4" />
           <span>Kategorien</span>
           {activeTags.size > 0 && (
-            <span className="bg-primary text-white text-xs px-2 py-0.5 rounded-full font-bold">
+            <span className="bg-primary text-[#0b0f1a] text-xs px-2 py-0.5 rounded-full font-bold">
               {activeTags.size}
             </span>
           )}
@@ -171,7 +171,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
 
       {/* Categories Semi-Modal / Drawer */}
       {showDrawer && (
-        <div className="bg-[#141b2c]/95 backdrop-blur p-6 rounded-2xl border border-border shadow-lg mb-6 transition-all duration-300">
+        <div className="bg-[#141b2c]/95 backdrop-blur p-6 rounded-xl border border-border shadow-lg mb-6 transition-all duration-300">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-border">
             <h4 className="h5 font-semibold text-text-dark">Kategorien filtern</h4>
             <div className="flex gap-4">
@@ -202,7 +202,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
                   onClick={() => toggleTag(tag)}
                   className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
                     isActive
-                      ? 'bg-primary border-primary text-white shadow-sm'
+                      ? 'bg-primary border-primary text-[#0b0f1a] shadow-sm'
                       : 'bg-light hover:bg-light/80 text-text border-border'
                   }`}
                 >
@@ -258,7 +258,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
 
       {/* Posts List */}
       {paginatedPosts.length === 0 ? (
-        <div className="text-center py-16 bg-[#141b2c] rounded-2xl border border-border shadow-sm">
+        <div className="text-center py-16 bg-[#141b2c] rounded-xl border border-border shadow-sm">
           <p className="text-text/60 text-lg">Keine Beiträge gefunden.</p>
         </div>
       ) : (
@@ -266,7 +266,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
           {paginatedPosts.map((post) => (
             <div 
               key={post.id} 
-              className="bg-[#141b2c] p-6 md:p-8 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow"
+              className="bg-[#141b2c] p-6 md:p-8 rounded-xl border border-border shadow-sm hover:shadow-md transition-shadow"
             >
               {post.data.image && (
                 <img
@@ -308,7 +308,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
 
                 <a 
                   href={`/blog/${post.id}/`} 
-                  className="btn btn-primary btn-sm rounded-full text-center"
+                  className="btn btn-primary btn-sm"
                 >
                   Weiterlesen
                 </a>
@@ -335,7 +335,7 @@ export default function BlogSearch({ posts, summaryLength }: Props) {
               onClick={() => setCurrentPage(page)}
               className={`w-10 h-10 flex items-center justify-center rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                 currentPage === page
-                  ? 'bg-primary text-white shadow-sm'
+                  ? 'bg-primary text-[#0b0f1a] shadow-sm'
                   : 'bg-[#141b2c] hover:bg-light border border-border text-text'
               }`}
             >
