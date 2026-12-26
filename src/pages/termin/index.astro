@@ -152,6 +152,12 @@ const description =
 </Base>
 
 <style>
+  /* Platz für den klebenden Seitenkopf beim Hinrollen */
+  #auswahl,
+  #formular,
+  #fertig {
+    scroll-margin-top: 6rem;
+  }
   .knoepfe {
     display: flex;
     flex-wrap: wrap;
@@ -310,18 +316,26 @@ const description =
     for (const t of typen) {
       const b = knopf(t.name, `${t.art === "vorort" ? "bis " : ""}${dauerText(t.dauer)} · ${t.kostenlos ? "kostenlos" : "nach Aufwand"}`);
       if (t.id === typ.id) b.setAttribute("aria-pressed", "true");
-      b.addEventListener("click", () => {
-        if (t.id === typ.id) return;
+      b.addEventListener("click", async () => {
+        if (t.id === typ.id) return zurTagwahl();
         druecken(box, b);
         typ = t;
         zeigeTyp();
         history.replaceState(null, "", t === typen[0] ? location.pathname : `?typ=${t.id}`);
-        ladeZeiten();
+        await ladeZeiten();
+        if (t.id === typ.id) zurTagwahl();
       });
       box.append(b);
     }
     $("block-typen").hidden = typen.length < 2;
     zeigeTyp();
+  }
+
+  // Am Handy liegt die Tagwahl unter dem Bildschirmrand: nach dem Antippen dorthin rollen
+  function zurTagwahl() {
+    if ($("auswahl").hidden || !matchMedia("(max-width: 767px)").matches) return;
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("auswahl").scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
   }
 
   function zeigeTyp() {
