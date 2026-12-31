@@ -1,8 +1,12 @@
 ---
 // ENTWURF (Zweig entwurf-nano): G-Bildmarke + Wortmarke statt Schild.
+interface Props {
+  neuerTab?: boolean;
+}
+const { neuerTab = false } = Astro.props;
 ---
 
-<a href="/" class="marke" aria-label="Alexander Graf IT-Service, Startseite">
+<a href="/" target={neuerTab ? "_blank" : undefined} class="marke" aria-label="Alexander Graf IT-Service, Startseite">
   <svg viewBox="0 0 100 100" aria-hidden="true">
     <path class="marke-g" d="M94 10H48A44 44 0 0 0 48 98H64V78H48A24 24 0 0 1 48 30H78Z"></path>
     <path fill="#f5a524" d="M57 46H96V97L79 63H41Z"></path>

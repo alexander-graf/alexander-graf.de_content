@@ -34,10 +34,12 @@ export interface Props {
   // Matomo, kein ClientRouter (sonst bleiben Skripte der Vorseite geladen),
   // und eine CSP, die Verbindungen zu fremden Servern sperrt.
   ohneTracking?: boolean;
+  // Ohne Menü und Fuß: für Seiten, die während der Benutzung offen bleiben müssen.
+  schlank?: boolean;
 }
 
 // destructure frontmatter
-const { title, meta_title, description, image, noindex, jsonLd, ohneTracking } = Astro.props;
+const { title, meta_title, description, image, noindex, jsonLd, ohneTracking, schlank } = Astro.props;
 
 // Im Browser-Tab und bei Google steht der Name hinter dem Seitentitel,
 // außer er steht schon drin (Startseite).
@@ -249,11 +251,11 @@ const canonical =
     }
 
     <TwSizeIndicator />
-    <Header />
+    {!schlank && <Header />}
     <main id="main-content">
       <slot />
     </main>
-    <Footer />
+    {!schlank && <Footer />}
     {!ohneTracking && <CookieNotice />}
     {/* ohne Cookie-Dialog führt der Fuß-Link „Cookie-Einstellungen“ ins Leere */}
     {ohneTracking && <style is:inline set:html={`li:has(> a[href="#cookie-einstellungen"]){display:none}`} />}

@@ -1,0 +1,588 @@
+---
+import Base from "@/layouts/Base.astro";
+import Logo from "@/components/Logo.astro";
+
+const title = "Bildschirm zeigen";
+const description =
+  "Zeigen Sie mir während unseres Telefonats Ihren Bildschirm, ohne etwas zu installieren.";
+const jahr = new Date().getFullYear();
+---
+
+<Base title={title} description={description} noindex ohneTracking schlank>
+  <header class="leiste">
+    <div class="container leiste-innen">
+      <Logo neuerTab />
+      <a class="telefon" href="tel:+491791577763">0179 1577763</a>
+    </div>
+  </header>
+
+  <section class="hilfe">
+    <div class="container">
+      <h1 class="font-bold">Bildschirm zeigen</h1>
+
+      <div class="raster">
+        <div class="karte">
+          <div aria-live="polite">
+            <section data-zustand="bereit">
+              <p class="gross">Klicken Sie nur, wenn Sie gerade mit mir telefonieren.</p>
+              <p>
+                Schließen Sie vorher Ihre Bank und Ihre Mails. Ich sehe alles, was auf
+                Ihrem Bildschirm zu sehen ist, kann aber nichts anklicken oder verändern.
+                Es wird nichts installiert und nichts aufgezeichnet.
+              </p>
+              <button type="button" class="btn btn-primary" data-teilen>Bildschirm zeigen</button>
+              <noscript>
+                <p>In Ihrem Browser ist JavaScript abgeschaltet, deshalb reagiert der Knopf nicht.</p>
+              </noscript>
+            </section>
+
+            <section data-zustand="abgebrochen" hidden>
+              <p class="gross">Es wird nichts übertragen.</p>
+              <p>Die Freigabe wurde abgebrochen oder vom Computer nicht erlaubt.</p>
+              <p data-mac hidden>
+                Am Mac: Öffnen Sie die Systemeinstellungen, dort „Datenschutz &amp;
+                Sicherheit“ und dann „Bildschirmaufnahme“. Schalten Sie Ihren Browser ein
+                und starten Sie ihn neu.
+              </p>
+              <button type="button" class="btn btn-primary" data-teilen>Noch einmal versuchen</button>
+            </section>
+
+            <section data-zustand="falsch" hidden>
+              <p class="gross">Bitte wählen Sie den ganzen Bildschirm.</p>
+              <p>
+                Sie haben nur ein Fenster oder einen Tab ausgewählt. Damit sehe ich nicht
+                alles, was Sie sehen. Es wird noch nichts übertragen.
+              </p>
+              <div class="knoepfe">
+                <button type="button" class="btn btn-primary" data-teilen>Neu auswählen</button>
+                <button type="button" class="btn btn-outline-primary" id="trotzdem">Trotzdem so zeigen</button>
+              </div>
+            </section>
+
+            <section data-zustand="verbindet" hidden>
+              <p class="gross">Die Verbindung wird aufgebaut …</p>
+            </section>
+
+            <section data-zustand="wartet" hidden>
+              <p class="gross">Bitte lesen Sie mir diese Nummer vor:</p>
+              <p class="nummer" id="nummer"></p>
+              <p>Lassen Sie diese Seite offen, solange wir telefonieren.</p>
+            </section>
+
+            <section data-zustand="gesehen" hidden>
+              <p class="gross"><span class="punkt" aria-hidden="true"></span>Herr Graf sieht Ihren Bildschirm.</p>
+              <p>
+                Sie können jetzt andere Fenster öffnen. Lassen Sie nur diese Seite offen,
+                sonst endet die Übertragung.
+              </p>
+            </section>
+
+            <section data-zustand="weg" hidden>
+              <p class="gross">Die Verbindung ist unterbrochen.</p>
+              <p>Sie wird von allein neu aufgebaut. Bitte lassen Sie die Seite offen.</p>
+            </section>
+
+            <section data-zustand="beendet" hidden>
+              <p class="gross" id="grund"></p>
+              <p>Ihr Bildschirm wird nicht mehr übertragen. Sie können diese Seite schließen.</p>
+              <button type="button" class="btn btn-outline-primary" data-teilen>Bildschirm noch einmal zeigen</button>
+            </section>
+
+            <section data-zustand="handy" hidden>
+              <p class="gross">Mit diesem Gerät geht es leider nicht.</p>
+              <p>
+                Handys, Tablets und manche älteren Browser können ihren Bildschirm nicht
+                zeigen. Öffnen Sie die Seite am Computer oder rufen Sie mich an, dann
+                finden wir einen anderen Weg.
+              </p>
+              <a class="btn btn-primary" href="tel:+491791577763">0179 1577763 anrufen</a>
+            </section>
+          </div>
+
+          <button type="button" class="btn beenden" id="beenden" hidden>Beenden</button>
+        </div>
+
+        <aside id="vorschau" class="vorschau">
+          <h2>Danach fragt Ihr Browser nach</h2>
+
+          <div data-browser="chrome">
+            <p>
+              Klicken Sie auf das <strong>Bild Ihres Bildschirms</strong> und dann auf
+              <strong>„Teilen“</strong>. Das Fenster sieht ungefähr so aus:
+            </p>
+            <div class="dialog" aria-hidden="true">
+              <p class="d-titel">Auswählen, was geteilt werden soll</p>
+              <div class="d-reiter"><span>Tab</span><span>Fenster</span><span class="an">Gesamter Bildschirm</span></div>
+              <div class="d-flaeche">
+                <div class="d-schirm"><i></i><i></i><b></b></div>
+                <span class="marke-nr eins">1</span>
+              </div>
+              <div class="d-fuss">
+                <span class="d-knopf voll">Teilen<span class="marke-nr">2</span></span>
+                <span class="d-knopf">Abbrechen</span>
+              </div>
+            </div>
+            <p class="leise">
+              Ist oben nicht „Gesamter Bildschirm“ ausgewählt, klicken Sie zuerst darauf. Haben Sie
+              zwei Bildschirme, nehmen Sie den, um den es geht.
+            </p>
+          </div>
+
+          <div data-browser="firefox" hidden>
+            <p>
+              Wählen Sie in der Liste <strong>„Vollständiger Bildschirm“</strong> und klicken
+              Sie dann auf <strong>„Erlauben“</strong>. Das Fenster erscheint oben links und
+              sieht ungefähr so aus:
+            </p>
+            <div class="dialog" aria-hidden="true">
+              <p class="d-titel">alexandergraf.de erlauben, Ihren Bildschirminhalt zu sehen?</p>
+              <div class="d-liste">Fenster oder Bildschirm auswählen <span>▾</span></div>
+              <div class="d-auswahl">Vollständiger Bildschirm<span class="marke-nr">1</span></div>
+              <div class="d-fuss">
+                <span class="d-knopf voll">Erlauben<span class="marke-nr">2</span></span>
+                <span class="d-knopf">Blockieren</span>
+              </div>
+            </div>
+            <p class="leise">
+              Bei zwei Bildschirmen stehen dort „Bildschirm 1“ und „Bildschirm 2“. Nehmen Sie
+              den, um den es geht.
+            </p>
+          </div>
+
+          <div data-browser="safari" hidden>
+            <p>
+              Safari fragt, ob diese Seite Ihren Bildschirm sehen darf. Erlauben Sie es und
+              wählen Sie den <strong>ganzen Bildschirm</strong>, nicht nur ein Fenster.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="fuss">
+    <div class="container">
+      <span>© {jahr} Alexander Graf IT-Service</span>
+      <a href="/impressum/" target="_blank">Impressum</a>
+      <a href="/datenschutz/" target="_blank">Datenschutz</a>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  type Nachricht = {
+    typ: string;
+    nummer?: string;
+    sitzung?: number;
+    eis?: RTCIceServer[];
+    daten?: { sdp?: RTCSessionDescriptionInit; kandidat?: RTCIceCandidateInit };
+  };
+
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const abschnitte = document.querySelectorAll<HTMLElement>("[data-zustand]");
+
+  let strom: MediaStream | null = null; // der geteilte Bildschirm
+  let ws: WebSocket | null = null;
+  let pc: RTCPeerConnection | null = null;
+  let sitzung = 0;
+  let kette: Promise<unknown> = Promise.resolve(); // Nachrichten streng nacheinander abarbeiten
+  let wiederholung = 0;
+
+  function zeige(zustand: string) {
+    for (const a of abschnitte) a.hidden = a.dataset.zustand !== zustand;
+    $("#beenden").hidden = !strom || zustand === "falsch";
+    // Das Bild vom Auswahlfenster hilft nur, solange die Auswahl noch bevorsteht.
+    $("#vorschau").hidden = !["bereit", "abgebrochen", "falsch"].includes(zustand);
+  }
+
+  async function teilen() {
+    stoppen();
+    let neu: MediaStream;
+    try {
+      neu = await navigator.mediaDevices.getDisplayMedia({
+        video: { displaySurface: "monitor", frameRate: { ideal: 10, max: 15 } },
+        audio: false,
+        monitorTypeSurfaces: "include",
+        selfBrowserSurface: "exclude",
+      } as DisplayMediaStreamOptions);
+    } catch (e) {
+      console.warn("getDisplayMedia:", e);
+      zeige("abgebrochen");
+      return;
+    }
+    stoppen(); // falls inzwischen ein zweiter Klick durchkam
+    strom = neu;
+    const spur = neu.getVideoTracks()[0];
+    spur.contentHint = "text";
+    spur.onended = () => {
+      if (strom === neu) beenden("Die Übertragung ist beendet.");
+    };
+    const flaeche = spur.getSettings().displaySurface;
+    console.info("Geteilt:", flaeche, spur.getSettings());
+    // Sagt der Browser nichts dazu, gilt die Auswahl als richtig.
+    if (flaeche && flaeche !== "monitor") zeige("falsch");
+    else verbinden();
+  }
+
+  function verbinden() {
+    zeige("verbindet");
+    const w = (ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/hilfe-api/kunde"));
+    w.onmessage = (e) => {
+      const n = JSON.parse(e.data) as Nachricht;
+      kette = kette.then(() => (ws === w ? empfangen(n) : null)).catch((f) => console.error(f));
+    };
+    w.onclose = (e) => {
+      if (ws !== w) return;
+      pcZu();
+      if (e.code === 4000) return beenden("Herr Graf hat die Übertragung beendet.");
+      if (e.code === 4001) return beenden("Die Wartezeit ist abgelaufen.");
+      if (e.code === 4002)
+        return beenden("Gerade sind zu viele Verbindungen offen. Bitte versuchen Sie es gleich noch einmal.");
+      zeige("weg");
+      wiederholung = window.setTimeout(verbinden, 2000);
+    };
+  }
+
+  async function empfangen(n: Nachricht) {
+    if (n.typ === "nummer") {
+      $("#nummer").textContent = n.nummer ?? "";
+      zeige("wartet");
+    } else if (n.typ === "warten") {
+      pcZu();
+      zeige("wartet");
+    } else if (n.typ === "zuschauer") {
+      await anbieten(n.sitzung!, n.eis);
+    } else if (n.typ === "signal" && pc && n.sitzung === sitzung) {
+      if (n.daten?.sdp) await pc.setRemoteDescription(n.daten.sdp);
+      else await pc.addIceCandidate(n.daten?.kandidat);
+    }
+  }
+
+  async function anbieten(nr: number, eis: RTCIceServer[] = []) {
+    if (!strom) return;
+    pcZu();
+    sitzung = nr;
+    const p = (pc = new RTCPeerConnection({ iceServers: eis }));
+    const sende = (daten: Nachricht["daten"]) => {
+      if (pc === p) ws?.send(JSON.stringify({ typ: "signal", sitzung: nr, daten }));
+    };
+    p.onicecandidate = (e) => {
+      if (e.candidate) sende({ kandidat: e.candidate });
+    };
+    // „Gesehen“ erst, wenn das Bild wirklich fließen kann.
+    p.onconnectionstatechange = () => {
+      if (pc === p) zeige(p.connectionState === "connected" ? "gesehen" : "wartet");
+    };
+    const sender = p.addTransceiver(strom.getVideoTracks()[0], {
+      direction: "sendonly",
+      streams: [strom],
+    }).sender;
+    await p.setLocalDescription();
+    sende({ sdp: p.localDescription! });
+    // Lieber weniger Bilder als unscharfe Schrift.
+    try {
+      const einst = sender.getParameters() as RTCRtpSendParameters & { degradationPreference?: string };
+      einst.degradationPreference = "maintain-resolution";
+      await sender.setParameters(einst);
+    } catch (e) {
+      console.info("degradationPreference nicht gesetzt:", e);
+    }
+  }
+
+  function pcZu() {
+    pc?.close();
+    pc = null;
+  }
+
+  function stoppen() {
+    clearTimeout(wiederholung);
+    pcZu();
+    const w = ws;
+    ws = null;
+    w?.close();
+    strom?.getTracks().forEach((t) => t.stop());
+    strom = null;
+  }
+
+  function beenden(grund: string) {
+    stoppen();
+    $("#grund").textContent = grund;
+    zeige("beendet");
+  }
+
+  for (const b of document.querySelectorAll<HTMLElement>("[data-teilen]")) b.onclick = teilen;
+  $("#trotzdem").onclick = () => {
+    if (strom) verbinden();
+  };
+  $("#beenden").onclick = () => beenden("Sie haben die Übertragung beendet.");
+  addEventListener("beforeunload", (e) => {
+    if (strom) e.preventDefault();
+  });
+
+  const ua = navigator.userAgent;
+  const browser = ua.includes("Firefox/") ? "firefox" : /Chrome\//.test(ua) ? "chrome" : ua.includes("Safari/") ? "safari" : "chrome";
+  for (const b of document.querySelectorAll<HTMLElement>("[data-browser]")) b.hidden = b.dataset.browser !== browser;
+  $("[data-mac]").hidden = !ua.includes("Mac OS X");
+  zeige("getDisplayMedia" in (navigator.mediaDevices ?? {}) ? "bereit" : "handy");
+</script>
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+  .leiste {
+    border-bottom: 1px solid var(--rand);
+  }
+  .leiste-innen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.9rem;
+  }
+  .telefon {
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .telefon:hover {
+    color: #f5a524;
+  }
+  .hilfe {
+    padding: clamp(1.5rem, 3vw, 2.75rem) 0 3rem;
+    min-height: calc(100vh - 9rem);
+  }
+  h1 {
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  }
+  .raster {
+    display: grid;
+    gap: 2rem 3rem;
+    align-items: start;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .raster:has(.vorschau:not([hidden])) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .karte {
+    max-width: 44rem;
+    border: 1px solid var(--rand);
+    border-radius: 12px;
+    background: var(--karte);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    font-size: 1.125rem;
+  }
+  .karte section p + p,
+  .karte .btn {
+    margin-top: 1rem;
+  }
+  .karte .btn {
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  .btn:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  .gross {
+    color: #fff;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+  }
+  .nummer {
+    color: #fff;
+    font-size: clamp(5rem, 16vw, 9rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .punkt {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    background: #4ade80;
+  }
+  .beenden {
+    width: 100%;
+    border-color: transparent;
+    background: #fff;
+    color: #0b0f1a;
+  }
+  .beenden:hover {
+    background: #dfe5ee;
+  }
+
+  .vorschau h2 {
+    font-size: 1.35rem;
+  }
+  .vorschau p {
+    margin-top: 0.6rem;
+  }
+  .vorschau strong {
+    color: #fff;
+  }
+  .vorschau .leise {
+    font-size: 0.95rem;
+    color: #9fb0c8;
+  }
+
+  /* Nachgezeichnete Auswahlfenster, bewusst hell wie im Browser */
+  .dialog {
+    max-width: 27rem;
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    background: #fff;
+    color: #30343b;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    user-select: none;
+  }
+  .dialog .d-titel {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #16181d;
+  }
+  .d-reiter {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 0.7rem;
+    border-bottom: 1px solid #d5d9e0;
+  }
+  .d-reiter span {
+    padding: 0.35rem 0.4rem;
+  }
+  .d-reiter .an {
+    border-bottom: 3px solid #1a5fd0;
+    color: #1a5fd0;
+    font-weight: 700;
+  }
+  .d-flaeche {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-top: 0.8rem;
+    padding: 0.8rem;
+    border-radius: 8px;
+    background: #eef1f5;
+  }
+  .d-schirm {
+    position: relative;
+    width: 11rem;
+    aspect-ratio: 16 / 9;
+    border-radius: 4px;
+    outline: 3px solid #1a5fd0;
+    outline-offset: 3px;
+    background: #3f6fa8;
+  }
+  .d-schirm i {
+    position: absolute;
+    left: 12%;
+    top: 14%;
+    width: 48%;
+    height: 50%;
+    border-top: 5px solid #c3ccd8;
+    border-radius: 2px;
+    background: #fff;
+  }
+  .d-schirm i + i {
+    left: 42%;
+    top: 30%;
+  }
+  .d-schirm b {
+    position: absolute;
+    inset: auto 0 0;
+    height: 10%;
+    background: #1d2f47;
+  }
+  .d-liste,
+  .d-auswahl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #b9c0cb;
+    border-radius: 4px;
+  }
+  .d-liste {
+    margin-top: 0.8rem;
+  }
+  .d-auswahl {
+    justify-content: flex-start;
+    border-top: 0;
+    background: #dbe7fb;
+    color: #16181d;
+    font-weight: 700;
+  }
+  .d-fuss {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .d-knopf {
+    position: relative;
+    padding: 0.4rem 1rem;
+    border: 1px solid #b9c0cb;
+    border-radius: 6px;
+  }
+  .d-knopf.voll {
+    border-color: #1a5fd0;
+    background: #1a5fd0;
+    color: #fff;
+    font-weight: 700;
+  }
+  .marke-nr {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-left: 0.6rem;
+    border-radius: 50%;
+    background: #f5a524;
+    color: #0b0f1a;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .d-knopf .marke-nr {
+    position: absolute;
+    left: -2.3rem;
+    top: 50%;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .marke-nr.eins {
+    position: absolute;
+    left: calc(50% + 6rem);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .fuss {
+    border-top: 1px solid var(--rand);
+    background: var(--fuss);
+    padding: 1.1rem 0;
+    font-size: 0.9rem;
+    color: #9fb0c8;
+  }
+  .fuss .container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+  }
+  .fuss a:hover {
+    color: #f5a524;
+  }
+</style>

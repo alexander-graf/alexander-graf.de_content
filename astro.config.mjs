@@ -66,6 +66,8 @@ export default defineConfig({
           ws: true,
           rewrite: (p) => p.replace(/^\/zeichnung-sync/, ""),
         },
+        // Bildschirm zeigen lokal: Dienst auf Port 8190 starten
+        "/hilfe-api": { target: "http://127.0.0.1:8190", ws: true },
         // Buchung lokal: Dienst aus dem eigenen Repo auf Port 8788 starten
         "/buchung-api": {
           target: "http://localhost:8788",
@@ -77,10 +79,10 @@ export default defineConfig({
   fonts: fontsConfig,
   integrations: [
     react(),
-    // /zeichnung und /check sind Werkzeuge, /sion-datenschutz gehoert zu einer App —
-    // beides keine Inhaltsseiten, nicht in die Sitemap.
+    // /zeichnung, /check und /hilfe sind Werkzeuge, /sion-datenschutz gehoert zu einer App —
+    // alles keine Inhaltsseiten, nicht in die Sitemap.
     sitemap({
-      filter: (page) => !/\/(zeichnung|check|sion-datenschutz|termin\/absagen|portal)\//.test(page),
+      filter: (page) => !/\/(zeichnung|check|hilfe|sion-datenschutz|termin\/absagen|portal)\//.test(page),
     }),
     AutoImport({
       imports: [
