@@ -16,7 +16,7 @@ faqs:
     answer: Ein kurzer Blick auf zwei Dinge, an denen es erfahrungsgemäß am häufigsten klemmt — ob Ihre Datensicherung im Ernstfall wirklich trägt, und wer in Ihrem Haus auf was zugreifen kann. Per Telefon und Bildschirmfreigabe, ohne dass etwas installiert wird. Sie sehen alles mit und können jederzeit beenden. Danach bekommen Sie einen einseitigen Befund mit Ampel-Bewertung, auch wenn alles in Ordnung ist. Kein Vertrag, keine Folgekosten, kein Vertreterbesuch. Ich mache zehn davon im Monat, für Betriebe im Nürnberger Land.
 
   - title: Muss ich für die Fernwartung Software installieren?
-    answer: Für den Check nicht — der läuft über eine Bildschirmfreigabe, die Sie selbst starten und jederzeit beenden. Für die laufende Betreuung ist ein Fernwartungswerkzeug sinnvoll; welches das ist und wer wann Zugriff hat, besprechen wir vorher.
+    answer: Für den Check nicht — der läuft über eine [Bildschirmfreigabe im Browser](/hilfe/), die Sie selbst starten und jederzeit beenden. Für die laufende Betreuung ist ein Fernwartungswerkzeug sinnvoll; welches das ist und wer wann Zugriff hat, besprechen wir vorher.
 
   - title: Mit wem habe ich es zu tun?
     answer: Mit mir. Kein Callcenter, keine wechselnden Techniker, keine Ticketnummer. Ich betreue seit dem Jahr 2000 die IT kleiner und mittlerer Betriebe; einige Kunden aus meinem ersten Jahr sind heute noch dabei.

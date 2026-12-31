@@ -61,6 +61,14 @@ Auf der Seite /termin/ können Sie ein Gespräch buchen. Dafür geben Sie Ihren 
 
 Einen gebuchten Termin können Sie über den Link in der Bestätigungsmail absagen; die Daten werden dann ebenfalls nach 30 Tagen gelöscht.
 
+#### Bildschirm zeigen
+Auf der Seite /hilfe/ können Sie uns während eines Telefonats Ihren Bildschirm zeigen. Die Übertragung beginnt erst, wenn Sie sie in Ihrem Browser freigeben und wir Ihre Sitzung öffnen. Wir sehen dann alles, was auf dem freigegebenen Bildschirm oder Fenster zu sehen ist, können aber nichts anklicken oder verändern. Sie können die Übertragung jederzeit beenden, auch indem Sie die Seite schließen.
+* **Bildübertragung:** Das Bild wird verschlüsselt per WebRTC übertragen, möglichst direkt von Ihrem Browser zu unserem Gerät. Dabei erfahren beide Seiten technisch bedingt die IP-Adresse der anderen. Ist keine direkte Verbindung möglich, leitet unser eigener Server in Deutschland das weiterhin verschlüsselte Bild weiter (TURN). Server anderer Anbieter sind an der Bildübertragung nicht beteiligt.
+* **Keine Aufzeichnung:** Das Bild wird weder aufgezeichnet noch gespeichert. Ton wird nicht übertragen.
+* **Technische Daten:** Unser Server vergibt für jede Sitzung eine zufällige vierstellige Nummer, die Sie uns am Telefon vorlesen. Protokolliert werden diese Nummer, Browser und Betriebssystem (z. B. „Edge, Windows“) sowie Beginn und Ende. Ihre IP-Adresse hält der Dienst nur für die Dauer der Sitzung im Arbeitsspeicher, um Missbrauch zu begrenzen. Unabhängig davon steht der Aufruf der Seite wie bei jeder anderen Seite in den Server-Log-Dateien.
+* **Benachrichtigung über Telegram:** Damit wir sehen, dass jemand wartet, schickt unser Server uns eine Nachricht über den Messenger Telegram (Telegram FZ-LLC, Dubai, Vereinigte Arabische Emirate). Sie enthält nur die Sitzungsnummer sowie Browser und Betriebssystem, nicht Ihren Namen, Ihre IP-Adresse oder Bildinhalte. Eine Verarbeitung außerhalb der EU ist dabei nicht ausgeschlossen.
+* **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO, soweit wir Ihnen auf Ihre Anfrage oder im Rahmen eines Auftrags helfen, im Übrigen Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, Ihnen schnell und ohne Installation helfen zu können und den Dienst vor Missbrauch zu schützen. Die Nutzung ist freiwillig.
+
 ---
 
 ### 3. Analyse-Tools und Tracking
@@ -69,13 +77,13 @@ Einen gebuchten Termin können Sie über den Link in der Bestätigungsmail absag
 Wir nutzen auf dieser Website den Webanalysedienst Matomo. Matomo ist eine Open-Source-Software, die wir selbst auf unserem eigenen Server hosten (https://matomo.alexandergraf.de). Es findet keine Weitergabe von Daten an Server von Dritten statt.
 * **Einwilligung:** Matomo wird erst geladen und setzt erst Cookies, wenn Sie über den Cookie-Banner Ihre ausdrückliche Einwilligung erteilt haben (Art. 6 Abs. 1 lit. a DSGVO).
 * **Zweck:** Matomo zeigt uns, welche Seiten aufgerufen werden und wie Besucher sich auf der Website bewegen, damit wir das Angebot verbessern können. Erfasst werden dabei unter anderem besuchte Seiten, Verweildauer, Herkunftsseite, Browser und Gerätetyp.
-* **Widerruf:** Sie können Ihre Einwilligung jederzeit für die Zukunft widerrufen, indem Sie unten links auf das **Zahnrad-Symbol** klicken und die Cookie-Einstellungen ändern.
+* **Widerruf:** Sie können Ihre Einwilligung jederzeit für die Zukunft widerrufen, indem Sie am rechten Bildschirmrand auf die Lasche oder unten auf der Seite auf **Cookie-Einstellungen** klicken und Ihre Auswahl ändern.
 
 #### Ratatosk (Newsletter & Formular-Tracking)
 Wir nutzen auf dieser Website die Formular- und Newsletter-Management-Software Ratatosk. Ratatosk ist eine Open-Source-Lösung, die wir selbst auf unserem eigenen Server hosten (https://ratatosk.alexandergraf.de).
 * **Einwilligung:** Die Erfassung, Speicherung und Auswertung der Daten (z. B. aufgerufene Seiten und Klicks) erfolgt ausschließlich, wenn Sie uns über den Cookie-Banner Ihre aktive Einwilligung erteilt haben (Art. 6 Abs. 1 lit. a DSGVO).
 * **Zweck:** Ratatosk hilft uns, Formular-Interaktionen und Besucheraktivitäten zu analysieren, um Newsletter-Anmeldungen zu verwalten und Spam (z. B. über Cloudflare Turnstile) abzuwehren.
-* **Widerruf:** Sie können Ihre Einwilligung jederzeit für die Zukunft widerrufen, indem Sie unten links auf das **Zahnrad-Symbol** klicken und die Cookie-Einstellungen ändern.
+* **Widerruf:** Sie können Ihre Einwilligung jederzeit für die Zukunft widerrufen, indem Sie am rechten Bildschirmrand auf die Lasche oder unten auf der Seite auf **Cookie-Einstellungen** klicken und Ihre Auswahl ändern.
 
 #### Anonyme lokale Server-Statistiken (Cookie-frei)
 Um die Reichweite unseres Blogs stabil, datenschutzfreundlich und unabhängig von Drittanbietern oder AdBlockern zu messen, werten wir die verschlüsselten Server-Logfiles unseres Proxys aus.
